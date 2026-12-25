@@ -8,6 +8,8 @@ import {
   type FormEvent,
 } from "react";
 import {
+  AlertTriangle,
+  Clock,
   Plus,
   X,
   Search,
@@ -17,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { CrmTable } from "@/components/tables/crm-table";
+import { MoveStageMenu } from "@/components/workspace/move-stage-menu";
 import { Button } from "@/components/ui/button";
 import { StatCard, StatRow } from "@/components/ui/stat-card";
 import { PipelineSkeleton } from "@/components/ui/skeleton-loaders";
@@ -35,6 +38,41 @@ import type {
 
 function formatValue(value: string | number) {
   return formatCurrency(value);
+}
+
+/**
+ * Days the deal has spent in its current stage, flagged once it goes stale, so
+ * a board full of cards shows at a glance which ones have stopped moving.
+ */
+function StageAge({
+  daysInStage,
+  isStale,
+}: {
+  daysInStage?: number;
+  isStale?: boolean;
+}) {
+  const { t } = useTranslation();
+  if (daysInStage === undefined) return null;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+        isStale
+          ? "border-destructive/30 bg-destructive/10 text-destructive"
+          : "border-slate-200 bg-slate-50 text-slate-500",
+      )}
+      title={
+        isStale ? t("pipeline.staleHint") : t("pipeline.daysInStageHint")
+      }
+    >
+      {isStale && <AlertTriangle className="size-2.5 shrink-0" aria-hidden />}
+      <Clock className="size-2.5 shrink-0" aria-hidden />
+      {daysInStage}
+      {t("workspace.dayShort")}
+      {isStale && <span className="ml-0.5">{t("pipeline.stale")}</span>}
+    </span>
+  );
 }
 
 export function DealsView() {
@@ -60,6 +98,7 @@ export function DealsView() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [draggingDealId, setDraggingDealId] = useState<string | null>(null);
+  const [movingDealId, setMovingDealId] = useState<string | null>(null);
   const [form, setForm] = useState<NewDeal>({
     name: "",
     value: "",
@@ -189,24 +228,55 @@ export function DealsView() {
     }
   };
 
+  /**
+   * Moves a deal between stages optimistically, restoring the previous board on
+   * failure.
+   *
+   * The card jumps immediately so the gesture feels committed, then the server
+   * confirms. A failure puts the exact prior state back and says why, instead of
+   * refetching and leaving the agent to work out whether the move landed.
+   */
   const moveStage = async (dealId: string, stageId: string) => {
-    setError(null);
-    // Optimistically update UI stage
     const targetStage = stages.find((s) => s.id === stageId);
-    if (targetStage) {
-      setDeals((prev) =>
-        prev.map((d) => (d.id === dealId ? { ...d, stage: targetStage } : d)),
-      );
-    }
+    const current = deals.find((d) => d.id === dealId);
+    if (!targetStage || !current || current.stage.id === stageId) return;
+
+    setError(null);
+    setMovingDealId(dealId);
+
+    // Snapshot for rollback — the whole list, so a concurrent edit elsewhere in
+    // this render is not clobbered by a partial restore.
+    const snapshot = deals;
+
+    setDeals((prev) =>
+      prev.map((d) =>
+        d.id === dealId
+          ? {
+              ...d,
+              stage: targetStage,
+              // The deal has just entered this stage, so its age resets.
+              stageEnteredAt: new Date().toISOString(),
+              daysInStage: 0,
+              isStale: false,
+            }
+          : d,
+      ),
+    );
+
     try {
       await apiFetch(`/deals/${dealId}/stage`, {
         method: "PATCH",
         body: JSON.stringify({ stageId }),
       });
-      await load();
+      success(`${current.name} → ${targetStage.name}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to move deal");
-      await load();
+      setDeals(snapshot);
+      const message =
+        err instanceof Error ? err.message : "Failed to move deal";
+      setError(message);
+      toastError(message);
+    } finally {
+      setMovingDealId(null);
     }
   };
 
@@ -614,19 +684,24 @@ export function DealsView() {
                             </span>
                           </div>
 
-                          {/* Stage Selector Dropdown */}
-                          <select
-                            aria-label="Move stage"
-                            value={deal.stage.id}
-                            onChange={(e) => moveStage(deal.id, e.target.value)}
-                            className="mt-3 h-7 w-full rounded-md border border-slate-200 bg-slate-50 px-2 text-[11px] font-semibold text-slate-700 outline-none hover:border-primary/30"
-                          >
-                            {stages.map((option) => (
-                              <option key={option.id} value={option.id}>
-                                Stage: {option.name}
-                              </option>
-                            ))}
-                          </select>
+                          {/* How long this deal has sat here. Dragging is
+                              unreliable on touch, so the menu below is the
+                              dependable way to move it. */}
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <StageAge
+                              daysInStage={deal.daysInStage}
+                              isStale={deal.isStale}
+                            />
+                          </div>
+
+                          <MoveStageMenu
+                            className="mt-2"
+                            stages={stages}
+                            currentStageId={deal.stage.id}
+                            dealName={deal.name}
+                            busy={movingDealId === deal.id}
+                            onMove={(stageId) => moveStage(deal.id, stageId)}
+                          />
                         </article>
                       ))
                     ) : (

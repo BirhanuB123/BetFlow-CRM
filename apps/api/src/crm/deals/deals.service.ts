@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { STALE_DEAL_DAYS } from '@betflow/shared';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateDealInput, UpdateDealInput } from './deals.types';
 
@@ -17,12 +18,65 @@ const dealInclude = {
 export class DealsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  list() {
-    return this.prisma.deal.findMany({
+  /**
+   * Pipeline deals, each annotated with how long it has sat in its current
+   * stage so the board can mark deals going cold.
+   *
+   * Stage entry time is derived from the `deal.stage_changed` audit entries that
+   * moveStage already writes, rather than a new column — one batched query over
+   * the whole list, no migration, and it stays correct for deals that moved
+   * before this was added.
+   */
+  async list() {
+    const deals = await this.prisma.deal.findMany({
       where: {},
       include: dealInclude,
       orderBy: { createdAt: 'desc' },
     });
+
+    const stageEntry = await this.loadStageEntryTimes(
+      deals.map((deal) => deal.id),
+    );
+    const now = Date.now();
+
+    return deals.map((deal) => {
+      const enteredAt = stageEntry.get(deal.id) ?? deal.createdAt;
+      const daysInStage = Math.max(
+        0,
+        Math.floor((now - enteredAt.getTime()) / 86_400_000),
+      );
+
+      return {
+        ...deal,
+        stageEnteredAt: enteredAt.toISOString(),
+        daysInStage,
+        isStale: daysInStage >= STALE_DEAL_DAYS,
+      };
+    });
+  }
+
+  /** Most recent stage move per deal, in one query for the whole page. */
+  private async loadStageEntryTimes(
+    dealIds: string[],
+  ): Promise<Map<string, Date>> {
+    const map = new Map<string, Date>();
+    if (dealIds.length === 0) return map;
+
+    const logs = await this.prisma.auditLog.findMany({
+      where: {
+        entityType: 'Deal',
+        entityId: { in: dealIds },
+        action: 'deal.stage_changed',
+      },
+      select: { entityId: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    for (const log of logs) {
+      if (!map.has(log.entityId)) map.set(log.entityId, log.createdAt);
+    }
+
+    return map;
   }
 
   listStages() {

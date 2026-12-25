@@ -53,6 +53,8 @@ import type { PaginatedResponse } from "@betflow/shared";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CommandPalette } from "@/components/workspace/command-palette";
+import { BottomNav } from "@/components/layout/bottom-nav";
+import { CreateSheet } from "@/components/layout/create-sheet";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n/language-context";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
@@ -765,6 +767,7 @@ export function DashboardShell({
 
   const [counts, setCounts] = useState<SidebarCounts>({});
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [createSheetOpen, setCreateSheetOpen] = useState(false);
 
   // Ctrl/Cmd+K opens the palette from anywhere, except while the user is
   // typing into a field — a plain "k" must stay a "k".
@@ -829,6 +832,14 @@ export function DashboardShell({
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
+      />
+      <CreateSheet
+        open={createSheetOpen}
+        onClose={() => setCreateSheetOpen(false)}
+      />
+      <BottomNav
+        onOpenSearch={() => setPaletteOpen(true)}
+        onOpenCreate={() => setCreateSheetOpen(true)}
       />
       <div
         ref={shellRef}
@@ -1249,7 +1260,11 @@ export function DashboardShell({
           </div>
         ) : null}
 
-        <main className="px-3 py-4 sm:px-6 lg:px-8 w-full max-w-full overflow-x-hidden">{children}</main>
+        {/* pb-24 on phones reserves room for the fixed bottom nav so the last
+            row of any list stays reachable above it. */}
+        <main className="w-full max-w-full overflow-x-hidden px-3 pb-24 pt-4 sm:px-6 md:pb-4 lg:px-8">
+          {children}
+        </main>
       </div>
     </div>
     </SidebarCountsContext.Provider>

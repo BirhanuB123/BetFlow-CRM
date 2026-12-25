@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { OfflineDraftBanner } from "@/components/ui/offline-draft-banner";
+import type { SubmitState } from "@/hooks/use-offline-form-draft";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { formatDualDate } from "@betflow/shared";
@@ -64,6 +65,11 @@ interface CreateReservationModalProps {
   hasDraft?: boolean;
   onRestoreDraft?: () => void;
   onClearDraft?: () => void;
+  submitState?: SubmitState;
+  submitError?: string | null;
+  attempts?: number;
+  onRetry?: () => void;
+  onDiscardQueued?: () => void;
 }
 
 export function CreateReservationModal({
@@ -78,6 +84,11 @@ export function CreateReservationModal({
   hasDraft,
   onRestoreDraft,
   onClearDraft,
+  submitState,
+  submitError,
+  attempts,
+  onRetry,
+  onDiscardQueued,
 }: CreateReservationModalProps) {
   const [kycStatus, setKycStatus] = useState<KycStatusResult | null>(null);
   const [loadingKyc, setLoadingKyc] = useState(false);
@@ -131,6 +142,11 @@ export function CreateReservationModal({
         hasDraft={hasDraft}
         onRestoreDraft={onRestoreDraft}
         onClearDraft={onClearDraft}
+        submitState={submitState}
+        submitError={submitError}
+        attempts={attempts}
+        onRetry={onRetry}
+        onDiscardQueued={onDiscardQueued}
       />
       <div className="flex items-center justify-between border-b border-[#233b66]/10 pb-3 mb-4">
         <h3 className="text-xs font-bold text-[#233b66] uppercase tracking-wider flex items-center gap-2">

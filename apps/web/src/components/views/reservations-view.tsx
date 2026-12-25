@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/use-debounce";
 import { formatDate as fmtDate, daysRemaining } from "@/lib/date";
 import { CreateReservationModal } from "@/features/reservations/create-reservation-modal";
+import { useOfflineFormDraft } from "@/hooks/use-offline-form-draft";
 import { ReservationVoucherModal } from "@/features/reservations/reservation-voucher-modal";
 import { useTranslation } from "@/lib/i18n/language-context";
 
@@ -108,7 +109,12 @@ export function ReservationsView() {
     null,
   );
 
-  const [form, setForm] = useState({
+  /**
+   * The reservation form submits through the offline draft queue: agents place
+   * holds from site visits on weak connections, and losing a deposit entry to a
+   * dropped request means re-keying it from paper.
+   */
+  const draft = useOfflineFormDraft("reservation-create", {
     reservationNumber: "",
     customerId: "",
     unitId: "",
@@ -118,6 +124,8 @@ export function ReservationsView() {
     receiptNumber: "",
     notes: "",
   });
+  const form = draft.formState;
+  const setForm = draft.setFormState;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -185,32 +193,39 @@ export function ReservationsView() {
     setSaving(true);
     setError(null);
     try {
-      await apiFetch<ApiReservation>("/reservations", {
-        method: "POST",
-        body: JSON.stringify({
-          reservationNumber: form.reservationNumber || undefined,
-          customerId: form.customerId,
-          unitId: form.unitId,
-          amount: form.amount,
-          holdPeriodDays: Number(form.holdPeriodDays) || 14,
-          paymentMethod: form.paymentMethod,
-          receiptNumber: form.receiptNumber || undefined,
-          notes: form.notes || undefined,
-        }),
+      // Goes through the queue: offline it is held and replayed on reconnect,
+      // and a failure keeps the entry retryable rather than discarding it.
+      const sent = await draft.submit(async (data) => {
+        await apiFetch<ApiReservation>("/reservations", {
+          method: "POST",
+          body: JSON.stringify({
+            reservationNumber: data.reservationNumber || undefined,
+            customerId: data.customerId,
+            unitId: data.unitId,
+            amount: data.amount,
+            holdPeriodDays: Number(data.holdPeriodDays) || 14,
+            paymentMethod: data.paymentMethod,
+            receiptNumber: data.receiptNumber || undefined,
+            notes: data.notes || undefined,
+          }),
+        });
       });
-      setForm({
-        reservationNumber: "",
-        customerId: "",
-        unitId: "",
-        amount: "",
-        holdPeriodDays: "14",
-        paymentMethod: "BANK_TRANSFER",
-        receiptNumber: "",
-        notes: "",
-      });
-      setShowForm(false);
-      success("Unit reservation created successfully. Inventory locked!");
-      await load();
+
+      if (sent) {
+        setForm({
+          reservationNumber: "",
+          customerId: "",
+          unitId: "",
+          amount: "",
+          holdPeriodDays: "14",
+          paymentMethod: "BANK_TRANSFER",
+          receiptNumber: "",
+          notes: "",
+        });
+        setShowForm(false);
+        success("Unit reservation created successfully. Inventory locked!");
+        await load();
+      }
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Failed to create reservation";
@@ -348,6 +363,15 @@ export function ReservationsView() {
           selectedUnitDetails={selectedUnitDetails}
           saving={saving}
           onSubmit={handleCreate}
+          isOffline={draft.isOffline}
+          hasDraft={draft.hasDraft}
+          onRestoreDraft={() => draft.restoreDraft()}
+          onClearDraft={draft.clearDraft}
+          submitState={draft.submitState}
+          submitError={draft.submitError}
+          attempts={draft.attempts}
+          onRetry={() => void draft.retry()}
+          onDiscardQueued={draft.discardQueued}
         />
       )}
 

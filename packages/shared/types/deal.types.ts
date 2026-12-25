@@ -72,7 +72,20 @@ export type ApiDeal = {
   customer: DealCustomer;
   account?: DealAccount | null;
   unit?: DealUnit | null;
+  /**
+   * When the deal entered its current stage, derived from the most recent
+   * `deal.stage_changed` audit entry and falling back to creation time for a
+   * deal that has never moved.
+   */
+  stageEnteredAt?: string;
+  /** Whole days the deal has sat in its current stage. */
+  daysInStage?: number;
+  /** True once daysInStage passes the staleness threshold for the pipeline. */
+  isStale?: boolean;
 };
+
+/** Days in one stage after which a deal is flagged as going cold. */
+export const STALE_DEAL_DAYS = 14;
 
 export type NewDeal = {
   name: string;
