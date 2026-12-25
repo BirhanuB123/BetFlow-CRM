@@ -60,14 +60,14 @@ type SubscriptionData = {
 };
 
 const statusClass = {
-  current: "bg-success/10 text-success border-success/20",
+  current: "bg-success/10 text-success-strong border-success/20",
   available: "bg-zinc-100 text-zinc-600 border-zinc-200",
-  paid: "bg-success/10 text-success border-success/20",
-  due: "bg-warning/10 text-warning border-warning/20",
+  paid: "bg-success/10 text-success-strong border-success/20",
+  due: "bg-warning/10 text-warning-strong border-warning/20",
   failed: "bg-destructive/10 text-destructive border-destructive/20",
-  Active: "bg-success/10 text-success border-success/20",
+  Active: "bg-success/10 text-success-strong border-success/20",
   Expired: "bg-destructive/10 text-destructive border-destructive/20",
-  Converted: "bg-success/10 text-success border-success/20",
+  Converted: "bg-success/10 text-success-strong border-success/20",
 };
 
 export default function SubscriptionPage() {

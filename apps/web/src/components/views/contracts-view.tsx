@@ -62,9 +62,9 @@ type UnitOption = {
 };
 
 const statusClass: Record<string, string> = {
-  ACTIVE: "bg-info/10 text-info border-info/20",
-  PENDING_SIGNATURE: "bg-warning/10 text-warning border-warning/20",
-  SIGNED: "bg-success/10 text-success border-success/20 font-bold",
+  ACTIVE: "bg-info/10 text-info-strong border-info/20",
+  PENDING_SIGNATURE: "bg-warning/10 text-warning-strong border-warning/20",
+  SIGNED: "bg-success/10 text-success-strong border-success/20 font-bold",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
@@ -155,7 +155,7 @@ export function ContractsView() {
     try {
       const [contractsData, customersData, unitsData] = await Promise.all([
         apiFetch<ApiContract[]>("/contracts"),
-        apiFetch<CustomerOption[]>("/customers"),
+        apiFetch<CustomerOption[]>("/customers/options"),
         apiFetch<UnitOption[]>("/units"),
       ]);
       setContracts(contractsData);
@@ -535,13 +535,13 @@ export function ContractsView() {
               {/* Non-blocking KYC Warning / Status Notice */}
               {kycStatus && !kycStatus.isKycComplete && (
                 <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-slate-800 flex items-start gap-2.5 shadow-2xs">
-                  <AlertCircle className="size-4 text-warning shrink-0 mt-0.5" />
+                  <AlertCircle className="size-4 text-warning-strong shrink-0 mt-0.5" />
                   <div className="flex-1 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="font-bold text-slate-900">
                         Notice: Customer KYC Incomplete ({kycStatus.buyerType === "DIASPORA" ? "✈️ Diaspora Preset" : "🇪🇹 Local Preset"})
                       </span>
-                      <span className="font-bold text-warning text-[11px] bg-warning/20 px-2 py-0.5 rounded-md border border-warning/30">
+                      <span className="font-bold text-warning-strong text-[11px] bg-warning/20 px-2 py-0.5 rounded-md border border-warning/30">
                         {kycStatus.verifiedCount}/{kycStatus.totalRequired} Verified
                       </span>
                     </div>
@@ -553,9 +553,9 @@ export function ContractsView() {
               )}
 
               {kycStatus && kycStatus.isKycComplete && (
-                <div className="rounded-xl border border-success/30 bg-success/10 p-2.5 text-xs text-success flex items-center justify-between shadow-2xs">
+                <div className="rounded-xl border border-success/30 bg-success/10 p-2.5 text-xs text-success-strong flex items-center justify-between shadow-2xs">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="size-4 text-success" />
+                    <ShieldCheck className="size-4 text-success-strong" />
                     <span className="font-bold">
                       ✓ Customer KYC Fully Verified ({kycStatus.buyerType === "DIASPORA" ? "Diaspora Preset" : "Local Preset"})
                     </span>
@@ -596,7 +596,7 @@ export function ContractsView() {
                       setForm({ ...form, downPaymentAmt: e.target.value })
                     }
                     placeholder="e.g. 30% initial deposit"
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-extrabold text-success outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-extrabold text-success-strong outline-none focus:border-[#233b66]"
                   />
                 </div>
               </div>
@@ -851,7 +851,7 @@ export function ContractsView() {
                 </div>
                 <div>
                   <span className="text-slate-400 block font-semibold">Down Payment</span>
-                  <span className="font-extrabold text-success">
+                  <span className="font-extrabold text-success-strong">
                     {formatCurrency(activeModalContract.downPaymentAmt || 0)}
                   </span>
                 </div>
@@ -875,7 +875,7 @@ export function ContractsView() {
               {activeModalContract.notes && (
                 <div>
                   <span className="text-slate-400 block font-semibold">Special Terms</span>
-                  <p className="font-medium text-slate-800 bg-warning/10/60 p-2.5 rounded border border-warning/20">
+                  <p className="font-medium text-slate-800 bg-warning/10 p-2.5 rounded border border-warning/20">
                     {activeModalContract.notes}
                   </p>
                 </div>

@@ -17,12 +17,12 @@ type Activity = {
 };
 
 const typeClass: Record<string, string> = {
-  Call: "bg-info/10 text-info",
-  Email: "bg-info text-info",
-  Assignment: "bg-info/10 text-info",
-  Task: "bg-warning/10 text-warning",
+  Call: "bg-info/10 text-info-strong",
+  Email: "bg-info text-info-strong",
+  Assignment: "bg-info/10 text-info-strong",
+  Task: "bg-warning/10 text-warning-strong",
   Note: "bg-zinc-100 text-zinc-700",
-  Deal: "bg-success/10 text-success",
+  Deal: "bg-success/10 text-success-strong",
   Lead: "bg-destructive/10 text-destructive",
   Customer: "bg-primary/10 text-primary",
   System: "bg-slate-100 text-slate-700",

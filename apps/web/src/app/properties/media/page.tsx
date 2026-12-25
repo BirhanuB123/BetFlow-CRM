@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { projects, propertyMedia } from "@/features/properties/inventory-data";
 
 const mediaClass = {
-  Photo: "bg-info/10 text-info",
-  "Floor plan": "bg-success/10 text-success",
+  Photo: "bg-info/10 text-info-strong",
+  "Floor plan": "bg-success/10 text-success-strong",
   Document: "bg-zinc-100 text-zinc-700",
-  "Virtual tour": "bg-info/10 text-info",
+  "Virtual tour": "bg-info/10 text-info-strong",
 };
 
 export default function PropertyMediaPage() {

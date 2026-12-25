@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Calculator, Grid, Table as TableIcon, X, SquareStack, Building } from "lucide-react";
+import { Calculator, Grid, Table as TableIcon, X, SquareStack } from "lucide-react";
 
 import { CrmTable } from "@/components/tables/crm-table";
 import { Button } from "@/components/ui/button";
@@ -82,15 +82,15 @@ type StackingBuilding = {
 };
 
 const statusClass: Record<string, string> = {
-  AVAILABLE: "bg-success/10 text-success border-success/30",
-  RESERVED: "bg-warning/10 text-warning border-warning/30",
+  AVAILABLE: "bg-success/10 text-success-strong border-success/30",
+  RESERVED: "bg-warning/10 text-warning-strong border-warning/30",
   SOLD: "bg-destructive/10 text-destructive border-destructive/30",
 };
 
 const statusTileBg: Record<string, string> = {
   AVAILABLE:
-    "bg-success/10 text-success border-success/30 hover:bg-success/10",
-  RESERVED: "bg-warning/10 text-warning border-warning/30 hover:bg-warning/10",
+    "bg-success/10 text-success-strong border-success/30 hover:bg-success/10",
+  RESERVED: "bg-warning/10 text-warning-strong border-warning/30 hover:bg-warning/10",
   SOLD: "bg-destructive/10 text-destructive border-destructive/30 hover:bg-destructive/10",
 };
 
@@ -104,8 +104,7 @@ interface UnitsViewProps {
 
 export function UnitsView({ projectId }: UnitsViewProps) {
   const { t } = useTranslation();
-  const { success } = useToast();
-  const [selectedUnit, setSelectedUnit] = useState<ApiUnit | null>(null);
+  const { error: toastError } = useToast();
   const [units, setUnits] = useState<ApiUnit[]>([]);
   const [stackingPlan, setStackingPlan] = useState<StackingBuilding[]>([]);
   const [viewMode, setViewMode] = useState<"STACKING_PLAN" | "TABLE">(
@@ -121,6 +120,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
   const [months, setMonths] = useState<number>(24);
   const [planCalc, setPlanCalc] = useState<PaymentPlanCalculation | null>(null);
   const [calculating, setCalculating] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -186,9 +186,10 @@ export function UnitsView({ projectId }: UnitsViewProps) {
     }
   };
 
-  const handleCalculatePlan = async () => {
+  const handleCalculatePlan = useCallback(async () => {
     if (!calcUnit) return;
     setCalculating(true);
+    setPlanError(null);
     try {
       const res = await apiFetch<PaymentPlanCalculation>(
         `/units/${calcUnit.id}/calculate-plan`,
@@ -202,19 +203,24 @@ export function UnitsView({ projectId }: UnitsViewProps) {
       );
       setPlanCalc(res);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to calculate plan");
+      const message =
+        err instanceof Error ? err.message : "Failed to calculate plan";
+      setPlanError(message);
+      setPlanCalc(null);
+      toastError(message);
     } finally {
       setCalculating(false);
     }
-  };
+  }, [calcUnit, downpaymentPct, months, toastError]);
 
   useEffect(() => {
     if (calcUnit) {
       void handleCalculatePlan();
     } else {
       setPlanCalc(null);
+      setPlanError(null);
     }
-  }, [calcUnit, downpaymentPct, months]);
+  }, [calcUnit, handleCalculatePlan]);
 
   return (
     <div className="space-y-6">
@@ -241,11 +247,11 @@ export function UnitsView({ projectId }: UnitsViewProps) {
 
         {/* Legend */}
         <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-          <span className="flex items-center gap-1 text-success">
+          <span className="flex items-center gap-1 text-success-strong">
             <span className="size-2.5 rounded-full bg-success" />
             {t("units.statusAvailable")} ({counts.AVAILABLE})
           </span>
-          <span className="flex items-center gap-1 text-warning">
+          <span className="flex items-center gap-1 text-warning-strong">
             <span className="size-2.5 rounded-full bg-warning" />
             {t("units.statusReserved")} ({counts.RESERVED})
           </span>
@@ -286,7 +292,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                         {b.name}
                       </h3>
                       {b.project?.stageInfo && (
-                        <span className="inline-flex items-center rounded-full bg-info/10 px-2.5 py-0.5 text-xs font-semibold text-info border border-info/20">
+                        <span className="inline-flex items-center rounded-full bg-info/10 px-2.5 py-0.5 text-xs font-semibold text-info-strong border border-info/20">
                           {b.project.stageInfo.badge} ({b.project.stageInfo.progressPercentage}%)
                         </span>
                       )}
@@ -315,15 +321,14 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                           <button
                             type="button"
                             key={u.id}
+                            aria-label={`Unit ${u.unitNumber}, ${u.type}, ${u.status.toLowerCase()}, ${formatPrice(u.price)} — open payment estimator`}
                             className={cn(
-                              "group relative flex cursor-pointer flex-col justify-between rounded-lg border p-2.5 shadow-2xs transition-all hover:scale-105 min-w-[125px] text-left",
+                              "group relative flex cursor-pointer flex-col justify-between rounded-lg border p-2.5 text-left shadow-2xs transition-all hover:scale-105 min-w-[125px]",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                               statusTileBg[u.status] ??
                                 "bg-white border-slate-200",
                             )}
-                            onClick={() => {
-                              const fullUnit = units.find((apiU) => apiU.id === u.id);
-                              if (fullUnit) setSelectedUnit(fullUnit);
-                            }}
+                            onClick={() => setCalcUnit(u)}
                           >
                             <div className="flex items-center justify-between text-xs font-bold">
                               <span>Unit {u.unitNumber}</span>
@@ -336,21 +341,16 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                             </div>
                             {u.stageInfo && (
                               <div className="mt-1">
-                                <span className="inline-block rounded bg-info/10/80 px-1.5 py-0.5 text-[9px] font-semibold text-info">
+                                <span className="inline-block rounded bg-info/10 px-1.5 py-0.5 text-[9px] font-semibold text-info-strong">
                                   {u.stageInfo.badge}
                                 </span>
                               </div>
                             )}
                             <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500">
                               <span>{u.area ? `${u.area} m²` : "—"}</span>
-                              <span 
-                                className="font-semibold text-primary group-hover:underline flex items-center gap-0.5"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setCalcUnit(u);
-                                }}
-                              >
-                                <Calculator className="size-3" /> Plan
+                              <span className="flex items-center gap-0.5 font-semibold text-primary group-hover:underline">
+                                <Calculator className="size-3" aria-hidden />{" "}
+                                {t("units.plan")}
                               </span>
                             </div>
                           </button>
@@ -430,7 +430,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                 <div key="project-stage">
                   <div className="font-medium text-slate-800">{unit.floor.building.project.name}</div>
                   {unit.stageInfo && (
-                    <div className="text-[10px] font-semibold text-info">
+                    <div className="text-[10px] font-semibold text-info-strong">
                       {unit.stageInfo.badge} ({unit.stageInfo.progressPercentage}%)
                     </div>
                   )}
@@ -482,14 +482,16 @@ export function UnitsView({ projectId }: UnitsViewProps) {
           <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Calculator className="size-5 text-[#233b66]" />
+                <Calculator className="size-5 text-primary" />
                 <h3 className="text-base font-bold text-slate-900">
                   Unit {calcUnit.unitNumber} Payment Estimator
                 </h3>
               </div>
               <button
+                type="button"
+                aria-label="Close payment estimator"
                 onClick={() => setCalcUnit(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="size-4" />
               </button>
@@ -512,7 +514,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                   step="5"
                   value={downpaymentPct}
                   onChange={(e) => setDownpaymentPct(Number(e.target.value))}
-                  className="w-full accent-[#233b66]"
+                  className="w-full accent-primary"
                 />
               </div>
 
@@ -527,15 +529,36 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                   step="6"
                   value={months}
                   onChange={(e) => setMonths(Number(e.target.value))}
-                  className="w-full accent-[#233b66]"
+                  className="w-full accent-primary"
                 />
               </div>
+
+              {planError && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs font-semibold text-destructive"
+                >
+                  {t("units.planFailed")}
+                </p>
+              )}
+
+              {calculating && !planCalc && !planError && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-xl border border-primary/20 bg-primary/5 p-4"
+                >
+                  <div className="h-3 w-2/3 animate-pulse rounded bg-primary/20" />
+                  <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-primary/20" />
+                  <div className="mt-2 h-3 w-3/5 animate-pulse rounded bg-primary/20" />
+                </div>
+              )}
 
               {planCalc && (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
                   <div className="flex justify-between items-center text-slate-700">
                     <span>Downpayment Amount:</span>
-                    <span className="font-bold text-[#233b66]">{formatPrice(planCalc.downPaymentAmount || 0)}</span>
+                    <span className="font-bold text-primary">{formatPrice(planCalc.downPaymentAmount || 0)}</span>
                   </div>
                   <div className="flex justify-between items-center text-slate-700">
                     <span>Handover Amount:</span>
@@ -543,7 +566,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                   </div>
                   <div className="flex justify-between items-center border-t border-primary/20 pt-2 text-slate-900 font-bold">
                     <span>Installment Amount:</span>
-                    <span className="text-success text-sm">{formatPrice(planCalc.installmentAmount || 0)}</span>
+                    <span className="text-success-strong text-sm">{formatPrice(planCalc.installmentAmount || 0)}</span>
                   </div>
                 </div>
               )}

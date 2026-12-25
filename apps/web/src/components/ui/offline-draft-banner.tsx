@@ -19,21 +19,21 @@ export function OfflineDraftBanner({
   if (!isOffline && !hasDraft) return null;
 
   return (
-    <div className="mb-4 overflow-hidden rounded-xl border border-warning/20 bg-warning/10/90 p-3.5 text-xs text-warning shadow-xs dark:border-warning dark:bg-warning dark:text-warning">
+    <div className="mb-4 overflow-hidden rounded-xl border border-warning/20 bg-warning/10 p-3.5 text-xs text-warning-strong shadow-xs dark:border-warning dark:bg-warning dark:text-warning-strong">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {isOffline ? (
-            <span className="flex items-center gap-1.5 font-bold text-warning dark:text-warning">
-              <WifiOff className="size-4 text-warning animate-pulse" />
+            <span className="flex items-center gap-1.5 font-bold text-warning-strong dark:text-warning-strong">
+              <WifiOff className="size-4 text-warning-strong animate-pulse" />
               Offline Mode Detected
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 font-bold text-warning dark:text-warning">
-              <Save className="size-4 text-warning" />
+            <span className="flex items-center gap-1.5 font-bold text-warning-strong dark:text-warning-strong">
+              <Save className="size-4 text-warning-strong" />
               Unsaved Draft Detected
             </span>
           )}
-          <span className="text-warning/80 dark:text-warning/80">
+          <span className="text-warning-strong/80 dark:text-warning-strong/80">
             {isOffline
               ? "Your inputs are auto-saved locally so no work is lost."
               : "You have a previously saved form draft."}
@@ -56,7 +56,7 @@ export function OfflineDraftBanner({
               <button
                 type="button"
                 onClick={onClearDraft}
-                className="text-[11px] font-medium text-warning underline hover:text-warning dark:text-warning"
+                className="text-[11px] font-medium text-warning-strong underline hover:text-warning-strong dark:text-warning-strong"
               >
                 Discard
               </button>

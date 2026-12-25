@@ -186,7 +186,7 @@ export default function AgentPerformancePage() {
                 </span>,
                 <span
                   key="conv"
-                  className="inline-flex rounded-full bg-info/10 text-info border border-info/20 px-2.5 py-0.5 text-xs font-bold"
+                  className="inline-flex rounded-full bg-info/10 text-info-strong border border-info/20 px-2.5 py-0.5 text-xs font-bold"
                 >
                   {agent.conversion}
                 </span>,

@@ -22,6 +22,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import {
+  NextActionModal,
+  type NextActionTarget,
+} from "@/components/workspace/next-action-modal";
 import { useTranslation } from "@/lib/i18n/language-context";
 import { toEthiopianDate } from "@betflow/shared";
 
@@ -45,10 +49,10 @@ type CustomerOption = { id: string; firstName: string; lastName: string };
 type LeadOption = { id: string; firstName: string; lastName: string };
 
 const statusClass: Record<string, string> = {
-  SCHEDULED: "bg-info/10 text-info border-info/20",
-  COMPLETED: "bg-success/10 text-success border-success/20",
+  SCHEDULED: "bg-info/10 text-info-strong border-info/20",
+  COMPLETED: "bg-success/10 text-success-strong border-success/20",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
-  NO_SHOW: "bg-warning/10 text-warning border-warning/20",
+  NO_SHOW: "bg-warning/10 text-warning-strong border-warning/20",
 };
 
 const meetingTypeIcons: Record<string, typeof Building> = {
@@ -93,6 +97,8 @@ export function MeetingsView() {
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [nextActionTarget, setNextActionTarget] =
+    useState<NextActionTarget | null>(null);
 
   const [form, setForm] = useState({
     title: "",
@@ -112,8 +118,8 @@ export function MeetingsView() {
     try {
       const [meetingsData, customersData, leadsData] = await Promise.all([
         apiFetch<ApiMeeting[]>("/meetings").catch(() => []),
-        apiFetch<CustomerOption[]>("/customers").catch(() => []),
-        apiFetch<LeadOption[]>("/leads").catch(() => []),
+        apiFetch<CustomerOption[]>("/customers/options").catch(() => []),
+        apiFetch<LeadOption[]>("/leads/options").catch(() => []),
       ]);
       setMeetings(meetingsData);
       setCustomers(customersData);
@@ -176,12 +182,26 @@ export function MeetingsView() {
 
   const changeStatus = async (id: string, status: string) => {
     setError(null);
+    const meeting = meetings.find((m) => m.id === id);
     try {
       await apiFetch(`/meetings/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
       await load();
+
+      // Once a meeting is marked done, prompt for the agreed next step so the
+      // contact keeps a scheduled follow-up.
+      if (status === "COMPLETED") {
+        const person = meeting?.customer ?? meeting?.lead;
+        if (person) {
+          setNextActionTarget({
+            entityType: meeting?.customer ? "Customer" : "Lead",
+            entityId: person.id,
+            contactName: `${person.firstName} ${person.lastName}`.trim(),
+          });
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update meeting");
     }
@@ -202,6 +222,12 @@ export function MeetingsView() {
 
   return (
     <div className="space-y-6">
+      <NextActionModal
+        target={nextActionTarget}
+        onClose={() => setNextActionTarget(null)}
+        onSaved={() => void load()}
+      />
+
       {/* Schedule Header & Action */}
       <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -506,7 +532,7 @@ export function MeetingsView() {
                             <div className="flex flex-col gap-0.5">
                               <span className="font-semibold text-slate-900">{dt.gc}</span>
                               {dt.ecText && (
-                                <span className="text-[10px] font-bold text-info bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
+                                <span className="text-[10px] font-bold text-info-strong bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
                                   🇪🇹 {dt.ecText}
                                 </span>
                               )}
@@ -574,7 +600,7 @@ export function MeetingsView() {
                                 onClick={() =>
                                   changeStatus(meeting.id, "NO_SHOW")
                                 }
-                                className="border-warning/30 text-warning hover:bg-warning/10 h-7 text-[11px] px-2"
+                                className="border-warning/30 text-warning-strong hover:bg-warning/10 h-7 text-[11px] px-2"
                               >
                                 No-show
                               </Button>

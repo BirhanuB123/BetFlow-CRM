@@ -38,13 +38,13 @@ const STATUS_CONFIG: Record<
 > = {
   PENDING_DOWNPAYMENT: {
     label: "Pending Downpayment",
-    badgeClass: "bg-warning/10 text-warning border-warning/20",
+    badgeClass: "bg-warning/10 text-warning-strong border-warning/20",
     icon: Clock,
   },
 
   ELIGIBLE_FOR_PAYOUT: {
     label: "Ready for Payout",
-    badgeClass: "bg-info/10 text-info border-info/20",
+    badgeClass: "bg-info/10 text-info-strong border-info/20",
     icon: CheckCircle2,
   },
   PARTIALLY_PAID: {
@@ -54,7 +54,7 @@ const STATUS_CONFIG: Record<
   },
   PAID: {
     label: "Paid Out",
-    badgeClass: "bg-success/10 text-success border-success/20",
+    badgeClass: "bg-success/10 text-success-strong border-success/20",
     icon: Award,
   },
   CANCELLED: {
@@ -260,27 +260,27 @@ export default function CommissionsReportPage() {
 
               <div className="rounded-xl border border-info/30 bg-info/5 p-5 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-info">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-info-strong">
                     Ready for Payout
                   </p>
-                  <CheckCircle2 className="size-4 text-info" />
+                  <CheckCircle2 className="size-4 text-info-strong" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-info">
+                <p className="mt-2 text-2xl font-extrabold text-info-strong">
                   {fmt(data.totalCommissionPending)}
                 </p>
-                <p className="mt-1 text-xs text-info/90 font-medium">
+                <p className="mt-1 text-xs text-info-strong/90 font-medium">
                   {data.eligiblePayoutsCount} contract(s) with cleared downpayment
                 </p>
               </div>
 
               <div className="rounded-xl border border-success/30 bg-success/5 p-5 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-success">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-success-strong">
                     Paid Out Commissions
                   </p>
-                  <Award className="size-4 text-success" />
+                  <Award className="size-4 text-success-strong" />
                 </div>
-                <p className="mt-2 text-2xl font-bold text-success">
+                <p className="mt-2 text-2xl font-bold text-success-strong">
                   {fmt(data.totalCommissionPaid)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -361,7 +361,7 @@ export default function CommissionsReportPage() {
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                             <span>Paid out ({payoutRatio}%)</span>
-                            <span className="font-semibold text-info">
+                            <span className="font-semibold text-info-strong">
                               Pending: {fmt(agent.pendingPayout)}
                             </span>
                           </div>

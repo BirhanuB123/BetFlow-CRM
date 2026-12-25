@@ -121,7 +121,7 @@ export default function FeatureFlagsPage() {
       )}
 
       {successMsg && (
-        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success">
+        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success-strong">
           <Check className="size-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
@@ -159,12 +159,12 @@ export default function FeatureFlagsPage() {
                 {togglingKey === flag.key ? (
                   <RotateCw className="size-5 animate-spin text-zinc-400" />
                 ) : flag.enabled ? (
-                  <ToggleRight className="size-7 text-success" />
+                  <ToggleRight className="size-7 text-success-strong" />
                 ) : (
                   <ToggleLeft className="size-7 text-zinc-400" />
                 )}
                 <span
-                  className={`text-xs font-semibold uppercase ${flag.enabled ? "text-success" : "text-zinc-600"}`}
+                  className={`text-xs font-semibold uppercase ${flag.enabled ? "text-success-strong" : "text-zinc-600"}`}
                 >
                   {flag.enabled ? "Enabled" : "Disabled"}
                 </span>

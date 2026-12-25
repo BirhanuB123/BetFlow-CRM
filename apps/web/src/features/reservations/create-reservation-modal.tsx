@@ -104,10 +104,27 @@ export function CreateReservationModal({
     };
   }, [form.customerId]);
 
+  // Derived in an effect rather than during render: Date.now() is impure, so
+  // calling it inline both trips the React Compiler purity rule and risks an
+  // SSR/client hydration mismatch on the rendered deadline.
+  const [holdDeadline, setHoldDeadline] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!form.holdPeriodDays) {
+      setHoldDeadline(null);
+      return;
+    }
+    setHoldDeadline(
+      formatDualDate(
+        new Date(Date.now() + Number(form.holdPeriodDays) * 86_400_000),
+      ),
+    );
+  }, [form.holdPeriodDays]);
+
   return (
     <form
       onSubmit={onSubmit}
-      className="mt-6 rounded-xl border border-primary/20 bg-gradient-to-br from-[#233b66]/5 via-primary/10/30 to-slate-50/50 p-5 shadow-inner transition-all"
+      className="mt-6 rounded-xl border border-primary/20 bg-gradient-to-br from-[#233b66]/5 via-primary/10 to-slate-50/50 p-5 shadow-inner transition-all"
     >
       <OfflineDraftBanner
         isOffline={isOffline}
@@ -121,7 +138,7 @@ export function CreateReservationModal({
           Unit Lock & Holding Deposit Details
         </h3>
         {selectedUnitDetails && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-[11px] font-bold text-success border border-success/20">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-[11px] font-bold text-success-strong border border-success/20">
             <Building className="size-3" />
             Unit {selectedUnitDetails.unitNumber} ({selectedUnitDetails.type}) · {formatCurrency(selectedUnitDetails.price)}
           </span>
@@ -131,13 +148,13 @@ export function CreateReservationModal({
       {/* Non-blocking KYC Warning / Status Banner */}
       {kycStatus && !kycStatus.isKycComplete && (
         <div className="mb-4 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-slate-800 flex items-start gap-2.5 shadow-2xs">
-          <AlertCircle className="size-4 text-warning shrink-0 mt-0.5" />
+          <AlertCircle className="size-4 text-warning-strong shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="font-bold text-slate-900">
                 Notice: Customer KYC Incomplete ({kycStatus.buyerType === "DIASPORA" ? "✈️ Diaspora Preset" : "🇪🇹 Local Preset"})
               </span>
-              <span className="font-bold text-warning text-[11px] bg-warning/20 px-2 py-0.5 rounded-md border border-warning/30">
+              <span className="font-bold text-warning-strong text-[11px] bg-warning/20 px-2 py-0.5 rounded-md border border-warning/30">
                 {kycStatus.verifiedCount}/{kycStatus.totalRequired} Verified
               </span>
             </div>
@@ -149,9 +166,9 @@ export function CreateReservationModal({
       )}
 
       {kycStatus && kycStatus.isKycComplete && (
-        <div className="mb-4 rounded-xl border border-success/30 bg-success/10 p-2.5 text-xs text-success flex items-center justify-between shadow-2xs">
+        <div className="mb-4 rounded-xl border border-success/30 bg-success/10 p-2.5 text-xs text-success-strong flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="size-4 text-success" />
+            <ShieldCheck className="size-4 text-success-strong" />
             <span className="font-bold">
               ✓ Customer KYC Fully Verified ({kycStatus.buyerType === "DIASPORA" ? "Diaspora Preset" : "Local Preset"})
             </span>
@@ -281,12 +298,10 @@ export function CreateReservationModal({
             </option>
             <option value="30">30 Days Diaspora Buyer Window</option>
           </select>
-          {form.holdPeriodDays && (
+          {holdDeadline && (
             <p className="mt-1.5 text-[11px] font-medium text-[#233b66] bg-[#233b66]/5 px-2.5 py-1.5 rounded-lg border border-[#233b66]/10 flex items-center gap-1.5">
               <Sparkles className="size-3 text-[#233b66] shrink-0" />
-              <span>
-                Deadline: {formatDualDate(new Date(Date.now() + Number(form.holdPeriodDays) * 86400000))}
-              </span>
+              <span>Deadline: {holdDeadline}</span>
             </p>
           )}
         </div>

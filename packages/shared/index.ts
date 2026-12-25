@@ -20,7 +20,13 @@ export * from "./validations/index.js";
 // All utilities
 export { formatDate, daysRemaining, timeAgo } from "./utils/date.utils.js";
 export { formatStatusLabel, formatCurrencyAmount } from "./utils/format.utils.js";
-export { normalizePhone, classifyLeadOrigin, type LeadOriginInfo } from "./utils/phone.utils.js";
+export {
+  normalizePhone,
+  classifyLeadOrigin,
+  looksLikePhone,
+  phoneSearchDigits,
+  type LeadOriginInfo,
+} from "./utils/phone.utils.js";
 export { getTransliteratedVariants } from "./utils/transliteration.utils.js";
 export {
   toEthiopianDate,

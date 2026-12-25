@@ -18,14 +18,14 @@ type CustomDomain = {
 };
 
 const dnsStatusClass = {
-  verified: "bg-success/10 text-success border-success/20",
-  pending_dns: "bg-warning/10 text-warning border-warning/20",
+  verified: "bg-success/10 text-success-strong border-success/20",
+  pending_dns: "bg-warning/10 text-warning-strong border-warning/20",
   failed: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
 const sslStatusClass = {
-  active: "bg-success/10 text-success border-success/20",
-  pending: "bg-warning/10 text-warning border-warning/20",
+  active: "bg-success/10 text-success-strong border-success/20",
+  pending: "bg-warning/10 text-warning-strong border-warning/20",
 };
 
 export default function DomainsPage() {
@@ -142,7 +142,7 @@ export default function DomainsPage() {
       )}
 
       {successMsg && (
-        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success">
+        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success-strong">
           <Check className="size-4 shrink-0" />
           <span>{successMsg}</span>
         </div>

@@ -47,7 +47,9 @@ async function bootstrap() {
     'http://127.0.0.1:3001',
   ];
 
-  const allowedOrigins = Array.from(new Set([...defaultOrigins, ...rawOrigins]));
+  const allowedOrigins = Array.from(
+    new Set([...defaultOrigins, ...rawOrigins]),
+  );
   const allowAll =
     process.env.ALLOWED_ORIGINS === '*' ||
     process.env.CORS_ALLOW_ALL === 'true';

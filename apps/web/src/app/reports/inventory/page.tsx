@@ -218,12 +218,12 @@ export default function InventoryReportPage() {
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Available Stock
               </p>
-              <CheckCircle2 className="size-4 text-success" />
+              <CheckCircle2 className="size-4 text-success-strong" />
             </div>
-            <p className="mt-2 text-2xl font-bold text-success">
+            <p className="mt-2 text-2xl font-bold text-success-strong">
               {totalAvailable}
             </p>
-            <p className="mt-1 text-xs text-success font-medium">
+            <p className="mt-1 text-xs text-success-strong font-medium">
               Ready for reservation
             </p>
           </div>
@@ -233,12 +233,12 @@ export default function InventoryReportPage() {
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Reserved Holds
               </p>
-              <BookmarkCheck className="size-4 text-warning" />
+              <BookmarkCheck className="size-4 text-warning-strong" />
             </div>
-            <p className="mt-2 text-2xl font-bold text-warning">
+            <p className="mt-2 text-2xl font-bold text-warning-strong">
               {totalReserved}
             </p>
-            <p className="mt-1 text-xs text-warning font-medium">
+            <p className="mt-1 text-xs text-warning-strong font-medium">
               Pending deposit payment
             </p>
           </div>
@@ -314,12 +314,12 @@ export default function InventoryReportPage() {
                           {row.totalUnits}
                         </td>
                         <td className="px-5 py-3">
-                          <span className="inline-flex items-center rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-xs font-bold text-success">
+                          <span className="inline-flex items-center rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-xs font-bold text-success-strong">
                             {row.available}
                           </span>
                         </td>
                         <td className="px-5 py-3">
-                          <span className="inline-flex items-center rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-xs font-bold text-warning">
+                          <span className="inline-flex items-center rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-xs font-bold text-warning-strong">
                             {row.reserved}
                           </span>
                         </td>

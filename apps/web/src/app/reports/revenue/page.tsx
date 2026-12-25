@@ -237,13 +237,13 @@ export default function RevenueReportPage() {
                 </span>,
                 <span
                   key="collected"
-                  className="font-semibold text-success"
+                  className="font-semibold text-success-strong"
                 >
                   {row.collected}
                 </span>,
                 <span
                   key="outstanding"
-                  className="font-semibold text-warning"
+                  className="font-semibold text-warning-strong"
                 >
                   {row.outstanding}
                 </span>,

@@ -1,10 +1,7 @@
 /**
  * Shared deal types used by both apps/api and apps/web.
- * Extracted from:
- *   - apps/api/src/deals/deals.types.ts
- *   - apps/web/src/features/leads/crm-data.ts
+ * Extracted from apps/api/src/crm/deals/deals.types.ts.
  */
-import type { LeadStage } from "./lead.types.js";
 
 // ─── Input Types (API) ─────────────────────────────────────────────────────────
 
@@ -32,19 +29,6 @@ export type MoveDealStageInput = {
 
 // ─── Display Types (UI) ───────────────────────────────────────────────────────
 
-/** Deal shape used on the frontend to display in pipeline / tables */
-export type Deal = {
-  id: string;
-  leadId: string;
-  customer: string;
-  property: string;
-  value: string;
-  stage: LeadStage;
-  probability: number;
-  closeDate: string;
-  owner: string;
-};
-
 export type DealStage = {
   id: string;
   name: string;
@@ -64,19 +48,30 @@ export type DealUnit = {
   type: string;
 };
 
+export type DealAccount = {
+  id: string;
+  name: string;
+};
+
+/**
+ * A deal exactly as `GET /deals` returns it. Mirrors the scalar columns on the
+ * Prisma `Deal` model plus the `dealInclude` relations in deals.service.ts.
+ * The model has no owner, probability, or property field — probability lives on
+ * `stage`, and the linked inventory is `unit`.
+ */
 export type ApiDeal = {
   id: string;
   name: string;
   value: string;
-  title?: string;
-  amount?: number;
-  status?: string;
-  expectedCloseDate?: string | null;
+  stageId: string;
+  customerId: string;
+  accountId: string | null;
+  unitId: string | null;
+  createdAt: string;
   stage: DealStage;
   customer: DealCustomer;
+  account?: DealAccount | null;
   unit?: DealUnit | null;
-  createdAt?: string;
-  updatedAt?: string;
 };
 
 export type NewDeal = {
@@ -85,9 +80,6 @@ export type NewDeal = {
   customerId: string;
   stageId: string;
   unitId?: string;
-  expectedCloseDate?: string;
-  title?: string;
-  amount?: string;
 };
 
 

@@ -112,7 +112,7 @@ export default function ContractVerificationPage() {
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success border border-success/30 flex items-center gap-1.5">
+          <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success-strong border border-success/30 flex items-center gap-1.5">
             <span className="relative flex size-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75"></span>
               <span className="relative inline-flex size-2 rounded-full bg-success"></span>
@@ -142,9 +142,9 @@ export default function ContractVerificationPage() {
             {/* Authenticity Badge Banner */}
             <div className="rounded-xl border border-success/40 bg-gradient-to-r from-success to-slate-900 p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <FileCheck className="size-8 text-success shrink-0" />
+                <FileCheck className="size-8 text-success-strong shrink-0" />
                 <div>
-                  <h2 className="text-sm font-bold text-success">
+                  <h2 className="text-sm font-bold text-success-strong">
                     Official Authentic Sales Agreement
                   </h2>
                   <p className="text-xs text-slate-300 mt-0.5">
@@ -188,9 +188,9 @@ export default function ContractVerificationPage() {
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                  <Hash className="size-3 text-success" /> Agreed Value (ETB)
+                  <Hash className="size-3 text-success-strong" /> Agreed Value (ETB)
                 </p>
-                <p className="mt-1 text-xs font-bold text-success">
+                <p className="mt-1 text-xs font-bold text-success-strong">
                   {formatCurrency(data.totalAmt)}
                 </p>
               </div>

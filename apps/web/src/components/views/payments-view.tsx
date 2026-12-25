@@ -97,9 +97,9 @@ const methodLabels: Record<string, string> = {
 };
 
 const statusClass: Record<string, string> = {
-  PAID: "bg-success/10 text-success border-success/20 font-bold",
-  PARTIALLY_PAID: "bg-info/10 text-info border-info/20 font-semibold",
-  PENDING: "bg-warning/10 text-warning border-warning/20",
+  PAID: "bg-success/10 text-success-strong border-success/20 font-bold",
+  PARTIALLY_PAID: "bg-info/10 text-info-strong border-info/20 font-semibold",
+  PENDING: "bg-warning/10 text-warning-strong border-warning/20",
   OVERDUE: "bg-destructive/10 text-destructive border-destructive/20 font-bold",
 };
 
@@ -211,7 +211,7 @@ export function PaymentsView() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-success/10 text-success">
+              <div className="flex size-9 items-center justify-center rounded-lg bg-success/10 text-success-strong">
                 <Coins className="size-5" />
               </div>
               <div>
@@ -273,7 +273,7 @@ export function PaymentsView() {
           <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Receipt className="size-5 text-success" />
+                <Receipt className="size-5 text-success-strong" />
                 Record Buyer Payment Receipt
               </h3>
               <button
@@ -323,7 +323,7 @@ export function PaymentsView() {
                       setForm({ ...form, amount: e.target.value })
                     }
                     placeholder="Payment amount"
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-extrabold text-success outline-none focus:border-success"
+                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-extrabold text-success-strong outline-none focus:border-success"
                   />
                 </div>
 
@@ -446,7 +446,7 @@ export function PaymentsView() {
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success font-extrabold text-[11px]">
+                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success-strong font-extrabold text-[11px]">
                               {sched.percentage}%
                             </span>
                             <div>
@@ -479,7 +479,7 @@ export function PaymentsView() {
 
                         <td className="px-4 py-3">
                           <div>
-                            <span className="font-extrabold text-success block">
+                            <span className="font-extrabold text-success-strong block">
                               {formatCurrency(paid)} paid
                             </span>
                             {rem > 0 && (
@@ -571,7 +571,7 @@ export function PaymentsView() {
                       <tr key={p.id} className="hover:bg-slate-50/80">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success font-extrabold text-[11px]">
+                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success-strong font-extrabold text-[11px]">
                               💳
                             </span>
                             <div>
@@ -599,7 +599,7 @@ export function PaymentsView() {
                           )}
                         </td>
 
-                        <td className="px-4 py-3 font-extrabold text-success">
+                        <td className="px-4 py-3 font-extrabold text-success-strong">
                           {formatCurrency(p.amount)}
                         </td>
 
@@ -612,8 +612,8 @@ export function PaymentsView() {
                         </td>
 
                         <td className="px-4 py-3">
-                          <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-xs font-bold text-success">
-                            <ShieldCheck className="size-3 text-success" />
+                          <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-xs font-bold text-success-strong">
+                            <ShieldCheck className="size-3 text-success-strong" />
                             VERIFIED
                           </span>
                         </td>

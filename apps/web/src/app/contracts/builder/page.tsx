@@ -107,7 +107,7 @@ export default function ContractBuilderPage() {
     setLoading(true);
     try {
       const [cRes, uRes] = await Promise.all([
-        apiFetch<CustomerOption[]>("/customers").catch(() => []),
+        apiFetch<CustomerOption[]>("/customers/options").catch(() => []),
         apiFetch<UnitOption[]>("/units?status=AVAILABLE").catch(() => []),
       ]);
       setCustomers(cRes);
@@ -239,7 +239,7 @@ export default function ContractBuilderPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-[11px] font-extrabold text-success border border-success/20">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-[11px] font-extrabold text-success-strong border border-success/20">
               <span className="size-2 rounded-full bg-success animate-pulse shrink-0" />
               SHA-256 PDF Engine Ready
             </span>
@@ -273,13 +273,13 @@ export default function ContractBuilderPage() {
               {/* Non-blocking KYC Warning / Status Banner */}
               {kycStatus && !kycStatus.isKycComplete && (
                 <div className="mt-2.5 rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-xs text-slate-800 flex items-start gap-2 shadow-2xs">
-                  <AlertCircle className="size-4 text-warning shrink-0 mt-0.5" />
+                  <AlertCircle className="size-4 text-warning-strong shrink-0 mt-0.5" />
                   <div className="flex-1 space-y-0.5">
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="font-bold text-slate-900 text-[11px]">
                         Notice: KYC Incomplete ({kycStatus.buyerType === "DIASPORA" ? "✈️ Diaspora" : "🇪🇹 Local"})
                       </span>
-                      <span className="font-bold text-warning text-[10px] bg-warning/20 px-1.5 py-0.5 rounded border border-warning/30">
+                      <span className="font-bold text-warning-strong text-[10px] bg-warning/20 px-1.5 py-0.5 rounded border border-warning/30">
                         {kycStatus.verifiedCount}/{kycStatus.totalRequired} Verified
                       </span>
                     </div>
@@ -291,9 +291,9 @@ export default function ContractBuilderPage() {
               )}
 
               {kycStatus && kycStatus.isKycComplete && (
-                <div className="mt-2.5 rounded-lg border border-success/30 bg-success/10 p-2 text-xs text-success flex items-center justify-between shadow-2xs">
+                <div className="mt-2.5 rounded-lg border border-success/30 bg-success/10 p-2 text-xs text-success-strong flex items-center justify-between shadow-2xs">
                   <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="size-3.5 text-success" />
+                    <ShieldCheck className="size-3.5 text-success-strong" />
                     <span className="font-bold text-[11px]">
                       ✓ KYC Fully Verified ({kycStatus.buyerType === "DIASPORA" ? "Diaspora" : "Local"})
                     </span>
@@ -448,10 +448,10 @@ export default function ContractBuilderPage() {
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold uppercase ${
                       signatures.length > 0
-                        ? "bg-success/10 text-success border border-success/30"
+                        ? "bg-success/10 text-success-strong border border-success/30"
                         : generatedResult.requiresApproval
-                          ? "bg-warning/10 text-warning border border-warning/30"
-                          : "bg-info/10 text-info border border-info"
+                          ? "bg-warning/10 text-warning-strong border border-warning/30"
+                          : "bg-info/10 text-info-strong border border-info"
                     }`}
                   >
                     {signatures.length > 0 ? (
@@ -476,12 +476,12 @@ export default function ContractBuilderPage() {
             {generatedResult ? (
               <div className="space-y-4">
                 {generatedResult.requiresApproval ? (
-                  <div className="rounded-lg bg-warning/10 p-3.5 border border-warning/20 text-xs text-warning flex items-start gap-2">
-                    <AlertCircle className="size-4 text-warning shrink-0 mt-0.5" />
+                  <div className="rounded-lg bg-warning/10 p-3.5 border border-warning/20 text-xs text-warning-strong flex items-start gap-2">
+                    <AlertCircle className="size-4 text-warning-strong shrink-0 mt-0.5" />
                     <div>
                       <p className="font-bold">Management Approval Required</p>
                       <p className="mt-0.5">{generatedResult.approvalReason}</p>
-                      <p className="mt-1 text-[11px] text-warning font-semibold">
+                      <p className="mt-1 text-[11px] text-warning-strong font-semibold">
                         Contract submitted to Manager Approval Queue
                         (/approvals).
                       </p>
@@ -517,7 +517,7 @@ export default function ContractBuilderPage() {
             <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs space-y-3">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-success" />
+                  <ShieldCheck className="size-4 text-success-strong" />
                   <h3 className="text-sm font-bold text-zinc-900">
                     E-Signature Verification Audit Trail
                   </h3>
@@ -558,7 +558,7 @@ export default function ContractBuilderPage() {
                               ({sig.signerRole})
                             </span>
                           </p>
-                          <span className="text-[10px] font-mono bg-info/10 text-info px-2 py-0.5 rounded-full font-semibold">
+                          <span className="text-[10px] font-mono bg-info/10 text-info-strong px-2 py-0.5 rounded-full font-semibold">
                             SHA-256 Verified
                           </span>
                         </div>

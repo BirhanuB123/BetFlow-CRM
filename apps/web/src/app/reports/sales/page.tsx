@@ -229,9 +229,9 @@ export default function SalesReportPage() {
       value: "$250,000",
       detail: "Active contracts",
       badge: "+14.2% vs last mo.",
-      badgeColor: "bg-success/10 text-success border-success/20",
+      badgeColor: "bg-success/10 text-success-strong border-success/20",
       icon: DollarSign,
-      iconBg: "bg-success/10 text-success border-success/20",
+      iconBg: "bg-success/10 text-success-strong border-success/20",
       accentBar: "from-success to-success",
     },
     {
@@ -249,9 +249,9 @@ export default function SalesReportPage() {
       value: "$93,000",
       detail: "Projected revenue / day",
       badge: "High Pace",
-      badgeColor: "bg-warning/10 text-warning border-warning/20",
+      badgeColor: "bg-warning/10 text-warning-strong border-warning/20",
       icon: Zap,
-      iconBg: "bg-warning/10 text-warning border-warning/20",
+      iconBg: "bg-warning/10 text-warning-strong border-warning/20",
       accentBar: "from-warning to-warning",
     },
     {
@@ -259,9 +259,9 @@ export default function SalesReportPage() {
       value: "3",
       detail: "Awaiting conversion",
       badge: "Active Pipeline",
-      badgeColor: "bg-info/10 text-info border-info/20",
+      badgeColor: "bg-info/10 text-info-strong border-info/20",
       icon: Users,
-      iconBg: "bg-info/10 text-info border-info/20",
+      iconBg: "bg-info/10 text-info-strong border-info/20",
       accentBar: "from-info to-info",
     },
   ];
@@ -440,7 +440,7 @@ export default function SalesReportPage() {
               <div className="flex items-center gap-2">
                 <h3 className="text-xl font-bold tracking-tight text-white">
                   Revenue Target:{" "}
-                  <span className="text-success">
+                  <span className="text-success-strong">
                     {formatCurrency(revenueTarget)}
                   </span>
                 </h3>
@@ -491,7 +491,7 @@ export default function SalesReportPage() {
             <div className="w-full max-w-xs space-y-2 rounded-lg bg-white/10 p-3.5 backdrop-blur-xs border border-white/10">
               <div className="flex justify-between text-xs font-semibold">
                 <span className="text-slate-300">Progress</span>
-                <span className="text-success font-bold">
+                <span className="text-success-strong font-bold">
                   {targetProgressPct.toFixed(1)}%
                 </span>
               </div>
@@ -518,7 +518,7 @@ export default function SalesReportPage() {
           <div className="flex flex-col gap-3 border-b border-slate-200/80 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <Trophy className="size-4.5 text-warning" />
+                <Trophy className="size-4.5 text-warning-strong" />
                 <h2 className="text-sm font-bold text-slate-900">
                   Top Sales Contributors
                 </h2>
@@ -578,14 +578,14 @@ export default function SalesReportPage() {
                         key={agent.agentId || agent.agent}
                         className={cn(
                           "transition-colors hover:bg-slate-50/80",
-                          isTopPerformer && "bg-warning/10/30",
+                          isTopPerformer && "bg-warning/10",
                         )}
                       >
                         {/* Rank Badge */}
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">
                             {index === 0 ? (
-                              <span className="flex size-6 items-center justify-center rounded-full bg-warning/10 text-warning font-extrabold text-xs shadow-2xs border border-warning/20">
+                              <span className="flex size-6 items-center justify-center rounded-full bg-warning/10 text-warning-strong font-extrabold text-xs shadow-2xs border border-warning/20">
                                 👑 1
                               </span>
                             ) : (
@@ -617,8 +617,8 @@ export default function SalesReportPage() {
                                   {agent.agent}
                                 </span>
                                 {isTopPerformer && (
-                                  <span className="inline-flex items-center rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-[10px] font-extrabold text-warning shadow-2xs">
-                                    <Award className="size-3 mr-1 text-warning" />
+                                  <span className="inline-flex items-center rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-[10px] font-extrabold text-warning-strong shadow-2xs">
+                                    <Award className="size-3 mr-1 text-warning-strong" />
                                     Top Contributor
                                   </span>
                                 )}
@@ -654,7 +654,7 @@ export default function SalesReportPage() {
                         {/* Revenue */}
                         <td className="px-5 py-3.5 text-right font-extrabold text-slate-900">
                           {agent.revenue !== "$0" ? (
-                            <span className="text-success font-bold">
+                            <span className="text-success-strong font-bold">
                               {agent.revenue}
                             </span>
                           ) : (
@@ -686,7 +686,7 @@ export default function SalesReportPage() {
                               className={cn(
                                 "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-bold",
                                 conversionNum > 25
-                                  ? "bg-success/10 text-success border-success/20"
+                                  ? "bg-success/10 text-success-strong border-success/20"
                                   : conversionNum > 0
                                     ? "bg-primary/10 text-primary border-primary/20"
                                     : "bg-slate-100 text-slate-600 border-slate-200",

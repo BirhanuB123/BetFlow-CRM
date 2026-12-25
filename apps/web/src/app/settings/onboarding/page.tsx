@@ -17,8 +17,8 @@ type OnboardingStep = {
 };
 
 const statusClass = {
-  Complete: "bg-success/10 text-success border-success/20",
-  "In progress": "bg-info/10 text-info border-info/20",
+  Complete: "bg-success/10 text-success-strong border-success/20",
+  "In progress": "bg-info/10 text-info-strong border-info/20",
   Blocked: "bg-destructive/10 text-destructive border-destructive/20",
   "Not started": "bg-zinc-100 text-zinc-600 border-zinc-200",
 };
@@ -122,7 +122,7 @@ export default function OnboardingPage() {
       )}
 
       {successMsg && (
-        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success">
+        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success-strong">
           <Check className="size-4 shrink-0" />
           <span>{successMsg}</span>
         </div>

@@ -869,7 +869,7 @@ function compressImageFile(file: File, maxDimension = 256): Promise<string> {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Security Status</span>
-                      <span className="font-semibold text-success">
+                      <span className="font-semibold text-success-strong">
                         Protected
                       </span>
                     </div>
@@ -1032,7 +1032,7 @@ function compressImageFile(file: File, maxDimension = 256): Promise<string> {
 
                     <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2">
                       {profileSaved ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-success">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-success-strong">
                           <CheckCircle2 className="size-4" /> Profile updated
                           successfully
                         </span>
@@ -1071,7 +1071,7 @@ function compressImageFile(file: File, maxDimension = 256): Promise<string> {
                       className={cn(
                         "mb-4 rounded-xl border p-3.5 text-xs font-semibold shadow-2xs",
                         passwordFeedback.type === "success"
-                          ? "border-success/20 bg-success/10 text-success"
+                          ? "border-success/20 bg-success/10 text-success-strong"
                           : "border-destructive/20 bg-destructive/10 text-destructive",
                       )}
                     >
@@ -1279,7 +1279,7 @@ function compressImageFile(file: File, maxDimension = 256): Promise<string> {
 
                       <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2">
                         {tenantSaved ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-success">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-success-strong">
                             <CheckCircle2 className="size-4" /> Workspace
                             updated
                           </span>
@@ -1749,13 +1749,13 @@ function compressImageFile(file: File, maxDimension = 256): Promise<string> {
                                   handleToggleUserStatus(user.id, user.status)
                                 }
                                 disabled={updatingUserStatusId === user.id}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-bold text-success border border-success/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-bold text-success-strong border border-success/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors cursor-pointer"
                                 title="Click to deactivate user account"
                               >
                                 {updatingUserStatusId === user.id ? (
-                                  <RotateCw className="size-3 animate-spin text-success" />
+                                  <RotateCw className="size-3 animate-spin text-success-strong" />
                                 ) : (
-                                  <CheckCircle2 className="size-3 text-success" />
+                                  <CheckCircle2 className="size-3 text-success-strong" />
                                 )}
                                 <span>ACTIVE</span>
                               </button>
@@ -1766,13 +1766,13 @@ function compressImageFile(file: File, maxDimension = 256): Promise<string> {
                                   handleToggleUserStatus(user.id, user.status)
                                 }
                                 disabled={updatingUserStatusId === user.id}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-bold text-warning border border-warning/30 hover:bg-success hover:text-white transition-colors cursor-pointer shadow-2xs group"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-bold text-warning-strong border border-warning/30 hover:bg-success hover:text-white transition-colors cursor-pointer shadow-2xs group"
                                 title="Click to approve & activate this user account"
                               >
                                 {updatingUserStatusId === user.id ? (
-                                  <RotateCw className="size-3 animate-spin text-warning" />
+                                  <RotateCw className="size-3 animate-spin text-warning-strong" />
                                 ) : (
-                                  <ShieldAlert className="size-3 text-warning group-hover:text-white" />
+                                  <ShieldAlert className="size-3 text-warning-strong group-hover:text-white" />
                                 )}
                                 <span>INACTIVE (Click to Activate)</span>
                               </button>

@@ -59,6 +59,43 @@ export function normalizePhone(phone?: string | null): string | null {
 }
 
 /**
+ * True when a search query looks like someone typing a phone number rather than
+ * a name — digits, spaces, dashes, parentheses, dots and a leading plus.
+ */
+export function looksLikePhone(query?: string | null): boolean {
+  if (!query) return false;
+  const trimmed = query.trim();
+  if (trimmed.length < 3) return false;
+  if (!/^\+?[\d\s\-().]+$/.test(trimmed)) return false;
+  return trimmed.replace(/\D/g, '').length >= 3;
+}
+
+/**
+ * Reduces a phone query to the significant subscriber digits used for matching.
+ *
+ * Ethiopian numbers reach the CRM in three shapes — `0911…`, `+251911…` and
+ * bare `911…` — and are stored normalized as `+251911223344`. Stripping the
+ * country code and trunk zero leaves `911223344`, so a substring match finds the
+ * record whichever way the agent typed it, including a partial like `0911`.
+ *
+ * Returns null when there is nothing useful left to match on.
+ */
+export function phoneSearchDigits(query?: string | null): string | null {
+  if (!query) return null;
+
+  let digits = query.replace(/\D/g, '');
+  if (!digits) return null;
+
+  // 00251… international prefix, then the 251 country code itself.
+  if (digits.startsWith('00251')) digits = digits.slice(5);
+  else if (digits.startsWith('251')) digits = digits.slice(3);
+  // Local trunk prefix: 0911… / 0711…
+  else if (digits.startsWith('0')) digits = digits.replace(/^0+/, '');
+
+  return digits.length >= 3 ? digits : null;
+}
+
+/**
  * Classifies lead origin based on country code in normalized phone number.
  */
 export function classifyLeadOrigin(phone?: string | null): LeadOriginInfo {

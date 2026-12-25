@@ -66,8 +66,8 @@ type UnitOption = {
 };
 
 const statusClass: Record<string, string> = {
-  PENDING: "bg-warning/10 text-warning border-warning/20 font-medium",
-  APPROVED: "bg-success/10 text-success border-success/20 font-bold",
+  PENDING: "bg-warning/10 text-warning-strong border-warning/20 font-medium",
+  APPROVED: "bg-success/10 text-success-strong border-success/20 font-bold",
   CONVERTED_TO_CONTRACT:
     "bg-primary/10 text-primary border-primary/20 font-bold",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
@@ -125,7 +125,7 @@ export function ReservationsView() {
     try {
       const [reservationsData, customersData, unitsData] = await Promise.all([
         apiFetch<ApiReservation[]>("/reservations"),
-        apiFetch<CustomerOption[]>("/customers"),
+        apiFetch<CustomerOption[]>("/customers/options"),
         apiFetch<UnitOption[]>("/units?status=AVAILABLE"),
       ]);
       setReservations(reservationsData);
@@ -324,7 +324,7 @@ export function ReservationsView() {
         </div>
 
         {availableUnits.length === 0 && !loading && (
-          <div className="mt-4 rounded-lg border border-warning/20 bg-warning/10/60 p-3 text-xs font-semibold text-warning flex items-center justify-between">
+          <div className="mt-4 rounded-lg border border-warning/20 bg-warning/10 p-3 text-xs font-semibold text-warning-strong flex items-center justify-between">
             <span>
               Notice: All units are currently reserved or sold. No AVAILABLE inventory available to lock.
             </span>
@@ -458,7 +458,7 @@ export function ReservationsView() {
                         {/* Amount */}
                         <td className="px-4 py-3">
                           <div>
-                            <span className="font-extrabold text-success text-xs block">
+                            <span className="font-extrabold text-success-strong text-xs block">
                               {formatCurrency(reservation.amount)}
                             </span>
                             <span className="text-[10px] text-slate-400">
@@ -479,7 +479,7 @@ export function ReservationsView() {
                           {isActive ? (
                             <div>
                               <div className="flex items-center gap-1.5">
-                                <Clock className="size-3.5 text-warning" />
+                                <Clock className="size-3.5 text-warning-strong" />
                                 <span
                                   className={cn(
                                     "font-bold text-xs",

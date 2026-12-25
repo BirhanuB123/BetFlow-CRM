@@ -1,21 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import {
+  formatCurrencyAmount,
   formatDualDate,
   toEthiopianDate,
   EC_MONTHS_AMHARIC,
-} from '@betflow/shared';
-import type {
-  CommissionReport,
-  CommissionRecord,
-  CommissionPayoutStatus,
-  AgentCommissionSummary,
-  RevenueForecastReport,
-  MonthlyCashFlowForecast,
+  type CommissionReport,
+  type CommissionRecord,
+  type CommissionPayoutStatus,
+  type AgentCommissionSummary,
+  type RevenueForecastReport,
+  type MonthlyCashFlowForecast,
 } from '@betflow/shared';
 
 @Injectable()
 export class ReportsService {
+  private static readonly CURRENCY_TTL_MS = 60_000;
+  private currencyCache: { code: string; at: number } | null = null;
+
   constructor(private readonly prisma: PrismaService) {}
 
   // --------------------------------------------------------
@@ -95,6 +97,8 @@ export class ReportsService {
     const salesVelocity =
       (allDealsCount * winRate * avgDealValue) / avgSalesCycleLength;
 
+    const currency = await this.tenantCurrency();
+
     return {
       bookedRevenue,
       collectedPayments,
@@ -103,20 +107,21 @@ export class ReportsService {
       activeContracts: contractCount,
       openLeads: leadCount,
       salesVelocity: Math.round(salesVelocity),
+      currency,
       metrics: [
         {
           label: 'Booked revenue',
-          value: this.formatCurrency(bookedRevenue),
+          value: this.formatCurrency(bookedRevenue, currency),
           detail: 'Active contracts',
         },
         {
           label: 'Collected',
-          value: this.formatCurrency(collectedPayments),
+          value: this.formatCurrency(collectedPayments, currency),
           detail: 'Completed payments',
         },
         {
           label: 'Sales Velocity',
-          value: this.formatCurrency(Math.round(salesVelocity)),
+          value: this.formatCurrency(Math.round(salesVelocity), currency),
           detail: 'Projected revenue / day',
         },
         {
@@ -205,6 +210,8 @@ export class ReportsService {
       }
     }
 
+    const currency = await this.tenantCurrency();
+
     const rows = [...allOwnerIds].map((ownerId) => {
       const leads = leadMap.get(ownerId) ?? 0;
       const visits = visitMap.get(ownerId) ?? 0;
@@ -219,7 +226,7 @@ export class ReportsService {
         leads,
         visits,
         reservations: converted,
-        revenue: this.formatCurrency(revenue),
+        revenue: this.formatCurrency(revenue, currency),
         conversion: conversionRate,
       };
     });
@@ -309,29 +316,31 @@ export class ReportsService {
       }
     }
 
+    const currency = await this.tenantCurrency();
+
     return [
       {
         bucket: 'Current (not yet due)',
         invoices: buckets.current.count,
-        amount: this.formatCurrency(buckets.current.total),
+        amount: this.formatCurrency(buckets.current.total, currency),
         risk: 'Low',
       },
       {
         bucket: '1–15 days overdue',
         invoices: buckets['1-15'].count,
-        amount: this.formatCurrency(buckets['1-15'].total),
+        amount: this.formatCurrency(buckets['1-15'].total, currency),
         risk: 'Medium',
       },
       {
         bucket: '16–30 days overdue',
         invoices: buckets['16-30'].count,
-        amount: this.formatCurrency(buckets['16-30'].total),
+        amount: this.formatCurrency(buckets['16-30'].total, currency),
         risk: 'High',
       },
       {
         bucket: '31+ days overdue',
         invoices: buckets['31+'].count,
-        amount: this.formatCurrency(buckets['31+'].total),
+        amount: this.formatCurrency(buckets['31+'].total, currency),
         risk: 'Critical',
       },
     ];
@@ -384,6 +393,7 @@ export class ReportsService {
     // Rolling outstanding
     let cumulativeBooked = 0;
     let cumulativeCollected = 0;
+    const currency = await this.tenantCurrency();
 
     return sortedEntries.map(([period, data]) => {
       cumulativeBooked += data.booked;
@@ -393,10 +403,10 @@ export class ReportsService {
 
       return {
         period,
-        booked: this.formatCurrency(data.booked),
-        collected: this.formatCurrency(data.collected),
-        outstanding: this.formatCurrency(outstanding),
-        forecast: this.formatCurrency(forecast),
+        booked: this.formatCurrency(data.booked, currency),
+        collected: this.formatCurrency(data.collected, currency),
+        outstanding: this.formatCurrency(outstanding, currency),
+        forecast: this.formatCurrency(forecast, currency),
       };
     });
   }
@@ -667,7 +677,6 @@ export class ReportsService {
       const contractDate = contract.createdAt.toISOString();
       const contractDateDual = formatDualDate(contract.createdAt, 'am');
 
-
       const customerName =
         `${contract.customer.firstName} ${contract.customer.lastName}`.trim();
       const unitNumber = contract.unit?.unitNumber || 'N/A';
@@ -747,8 +756,7 @@ export class ReportsService {
       records.length > 0
         ? Number(
             (
-              records.reduce((s, r) => s + r.commissionRate, 0) /
-              records.length
+              records.reduce((s, r) => s + r.commissionRate, 0) / records.length
             ).toFixed(2),
           )
         : 2.0;
@@ -764,7 +772,6 @@ export class ReportsService {
       records,
     };
   }
-
 
   // --------------------------------------------------------
   // 7. INVENTORY POSITION (Real database Prisma queries)
@@ -847,11 +854,36 @@ export class ReportsService {
   // --------------------------------------------------------
   // Utility
   // --------------------------------------------------------
-  private formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0,
-    }).format(value);
+
+  /**
+   * Resolve the tenant's reporting currency, defaulting to ETB. Cached briefly
+   * so a single report does not re-query it for every formatted figure.
+   */
+  private async tenantCurrency(): Promise<string> {
+    const now = Date.now();
+    if (
+      this.currencyCache &&
+      now - this.currencyCache.at < ReportsService.CURRENCY_TTL_MS
+    ) {
+      return this.currencyCache.code;
+    }
+
+    let code = 'ETB';
+    try {
+      const tenant = await this.prisma.tenant.findFirst({
+        select: { currency: true },
+        orderBy: { createdAt: 'asc' },
+      });
+      if (tenant?.currency) code = tenant.currency.toUpperCase();
+    } catch {
+      // Fall back to ETB when the tenant row is unavailable.
+    }
+
+    this.currencyCache = { code, at: now };
+    return code;
+  }
+
+  private formatCurrency(value: number, currency: string): string {
+    return formatCurrencyAmount(value, currency);
   }
 }

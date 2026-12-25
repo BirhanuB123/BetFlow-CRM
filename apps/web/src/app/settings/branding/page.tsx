@@ -17,8 +17,8 @@ type BrandingSetting = {
 };
 
 const statusClass = {
-  live: "bg-success/10 text-success border-success/20",
-  draft: "bg-warning/10 text-warning border-warning/20",
+  live: "bg-success/10 text-success-strong border-success/20",
+  draft: "bg-warning/10 text-warning-strong border-warning/20",
 };
 
 export default function BrandingPage() {
@@ -153,7 +153,7 @@ export default function BrandingPage() {
       )}
 
       {successMsg && (
-        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success">
+        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success-strong">
           <Check className="size-4 shrink-0" />
           <span>{successMsg}</span>
         </div>

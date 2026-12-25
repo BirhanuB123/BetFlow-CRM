@@ -232,7 +232,7 @@ export default function ReservationDetailPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
                     <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
                       <span className="text-slate-400 block font-semibold">Deposit Amount</span>
-                      <span className="font-extrabold text-success text-sm mt-0.5 block truncate">
+                      <span className="font-extrabold text-success-strong text-sm mt-0.5 block truncate">
                         {formatCurrency(reservation.amount)}
                       </span>
                     </div>
@@ -280,7 +280,7 @@ export default function ReservationDetailPage() {
                     <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <Building className="size-3.5 text-info shrink-0" />
+                          <Building className="size-3.5 text-info-strong shrink-0" />
                           Locked Unit
                         </span>
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-200 text-slate-700">

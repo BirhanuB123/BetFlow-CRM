@@ -28,6 +28,12 @@ import {
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { CrmTable } from "@/components/tables/crm-table";
 import { ActivityTimeline } from "@/components/activity/activity-timeline";
+import { ContactTimeline } from "@/components/workspace/contact-timeline";
+import { QuickActions } from "@/components/workspace/quick-actions";
+import {
+  NextActionModal,
+  type NextActionTarget,
+} from "@/components/workspace/next-action-modal";
 import { NotesPanel } from "@/components/notes/notes-panel";
 import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { apiFetch } from "@/lib/api";
@@ -102,12 +108,12 @@ function money(value: string | number) {
 }
 
 const statusTone: Record<string, string> = {
-  SIGNED: "bg-success/10 text-success border-success/20",
-  APPROVED: "bg-success/10 text-success border-success/20",
-  COMPLETED: "bg-success/10 text-success border-success/20",
-  PAID: "bg-success/10 text-success border-success/20",
-  PENDING: "bg-warning/10 text-warning border-warning/20",
-  PENDING_SIGNATURE: "bg-warning/10 text-warning border-warning/20",
+  SIGNED: "bg-success/10 text-success-strong border-success/20",
+  APPROVED: "bg-success/10 text-success-strong border-success/20",
+  COMPLETED: "bg-success/10 text-success-strong border-success/20",
+  PAID: "bg-success/10 text-success-strong border-success/20",
+  PENDING: "bg-warning/10 text-warning-strong border-warning/20",
+  PENDING_SIGNATURE: "bg-warning/10 text-warning-strong border-warning/20",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
   EXPIRED: "bg-slate-100 text-slate-600 border-slate-200",
 };
@@ -123,7 +129,7 @@ function StatusBadge({ status }: { status: string }) {
       {status === "SIGNED" ||
       status === "APPROVED" ||
       status === "COMPLETED" ? (
-        <CheckCircle2 className="size-3 text-success" />
+        <CheckCircle2 className="size-3 text-success-strong" />
       ) : null}
       {status.replace(/_/g, " ")}
     </span>
@@ -142,6 +148,8 @@ export default function CustomerDetailPage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [timelineKey, setTimelineKey] = useState(0);
+  const [nextActionTarget, setNextActionTarget] =
+    useState<NextActionTarget | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -366,6 +374,12 @@ export default function CustomerDetailPage() {
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-3">
+            <NextActionModal
+              target={nextActionTarget}
+              onClose={() => setNextActionTarget(null)}
+              onSaved={() => setTimelineKey((k) => k + 1)}
+            />
+
             {/* Main Left Content Panel */}
             <div className="space-y-6 lg:col-span-2">
               {/* Header Profile Card */}
@@ -382,8 +396,8 @@ export default function CustomerDetailPage() {
                         <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
                           {customer.firstName} {customer.lastName}
                         </h2>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 border border-success/20 px-2.5 py-0.5 text-[11px] font-bold text-success shadow-2xs">
-                          <UserCheck className="size-3 text-success" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 border border-success/20 px-2.5 py-0.5 text-[11px] font-bold text-success-strong shadow-2xs">
+                          <UserCheck className="size-3 text-success-strong" />
                           Active Client
                         </span>
                         {kycStatus && (
@@ -391,8 +405,8 @@ export default function CustomerDetailPage() {
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold border shadow-2xs",
                               kycStatus.isKycComplete
-                                ? "bg-success/10 text-success border-success/20"
-                                : "bg-warning/10 text-warning border-warning/20",
+                                ? "bg-success/10 text-success-strong border-success/20"
+                                : "bg-warning/10 text-warning-strong border-warning/20",
                             )}
                           >
                             <ShieldCheck className="size-3" />
@@ -420,7 +434,7 @@ export default function CustomerDetailPage() {
                               title="Copy Email"
                             >
                               {copiedEmail ? (
-                                <Check className="size-3 text-success" />
+                                <Check className="size-3 text-success-strong" />
                               ) : (
                                 <Copy className="size-3" />
                               )}
@@ -443,7 +457,7 @@ export default function CustomerDetailPage() {
                               title="Copy Phone"
                             >
                               {copiedPhone ? (
-                                <Check className="size-3 text-success" />
+                                <Check className="size-3 text-success-strong" />
                               ) : (
                                 <Copy className="size-3" />
                               )}
@@ -463,6 +477,22 @@ export default function CustomerDetailPage() {
                           </div>
                         )}
                       </div>
+
+                      {/* Call / SMS / Telegram / WhatsApp hand off to an
+                          external app; Log outcome is what actually records
+                          that the conversation happened. */}
+                      <QuickActions
+                        phone={customer.phone}
+                        onLogOutcome={() =>
+                          setNextActionTarget({
+                            entityType: "Customer",
+                            entityId: customer.id,
+                            contactName:
+                              `${customer.firstName} ${customer.lastName}`.trim(),
+                          })
+                        }
+                        className="mt-3"
+                      />
 
                       <p className="mt-2 text-[11px] text-slate-400">
                         Customer relationship established on{" "}
@@ -484,7 +514,7 @@ export default function CustomerDetailPage() {
                     <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                       Pipeline
                     </span>
-                    <div className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success border border-success/20">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success-strong border border-success/20">
                       <Briefcase className="size-3.5" />
                     </div>
                   </div>
@@ -506,7 +536,7 @@ export default function CustomerDetailPage() {
                       <CheckCircle2 className="size-3.5" />
                     </div>
                   </div>
-                  <h3 className="mt-1.5 text-lg font-extrabold text-success">
+                  <h3 className="mt-1.5 text-lg font-extrabold text-success-strong">
                     {money(totals.paid)}
                   </h3>
                   <p className="mt-1 text-[11px] font-semibold text-slate-500">
@@ -520,7 +550,7 @@ export default function CustomerDetailPage() {
                     <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                       Contracts
                     </span>
-                    <div className="flex size-7 items-center justify-center rounded-lg bg-info/10 text-info border border-info">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-info/10 text-info-strong border border-info">
                       <FileText className="size-3.5" />
                     </div>
                   </div>
@@ -538,7 +568,7 @@ export default function CustomerDetailPage() {
                     <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                       Reservations
                     </span>
-                    <div className="flex size-7 items-center justify-center rounded-lg bg-warning/10 text-warning border border-warning/20">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-warning/10 text-warning-strong border border-warning/20">
                       <BookmarkCheck className="size-3.5" />
                     </div>
                   </div>
@@ -623,7 +653,7 @@ export default function CustomerDetailPage() {
               <section className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
                 <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/70 p-4">
                   <div className="flex items-center gap-2">
-                    <FileText className="size-4 text-info" />
+                    <FileText className="size-4 text-info-strong" />
                     <h3 className="text-sm font-bold text-slate-900">
                       Contracts ({customer.contracts.length})
                     </h3>
@@ -672,7 +702,7 @@ export default function CustomerDetailPage() {
               <section className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
                 <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/70 p-4">
                   <div className="flex items-center gap-2">
-                    <BookmarkCheck className="size-4 text-warning" />
+                    <BookmarkCheck className="size-4 text-warning-strong" />
                     <h3 className="text-sm font-bold text-slate-900">
                       Reservations ({customer.reservations.length})
                     </h3>
@@ -721,7 +751,7 @@ export default function CustomerDetailPage() {
               <section className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
                 <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/70 p-4">
                   <div className="flex items-center gap-2">
-                    <DollarSign className="size-4 text-success" />
+                    <DollarSign className="size-4 text-success-strong" />
                     <h3 className="text-sm font-bold text-slate-900">
                       Payments ({customer.payments.length})
                     </h3>
@@ -747,7 +777,7 @@ export default function CustomerDetailPage() {
                       "Status",
                     ]}
                     rows={customer.payments.map((payment) => [
-                      <span key="a" className="font-extrabold text-success">
+                      <span key="a" className="font-extrabold text-success-strong">
                         {money(payment.amount)}
                       </span>,
                       <span
@@ -804,8 +834,8 @@ export default function CustomerDetailPage() {
                         className={cn(
                           "font-bold px-2 py-0.5 rounded-md text-[11px] border",
                           kycStatus.isKycComplete
-                            ? "bg-success/10 text-success border-success/20"
-                            : "bg-warning/10 text-warning border-warning/20",
+                            ? "bg-success/10 text-success-strong border-success/20"
+                            : "bg-warning/10 text-warning-strong border-warning/20",
                         )}
                       >
                         {kycStatus.isKycComplete
@@ -843,9 +873,9 @@ export default function CustomerDetailPage() {
                             className={cn(
                               "text-[10px] font-bold px-2 py-0.5 rounded border shrink-0",
                               req.status === "VERIFIED" &&
-                                "bg-success/10 text-success border-success/20",
+                                "bg-success/10 text-success-strong border-success/20",
                               req.status === "PENDING_REVIEW" &&
-                                "bg-warning/10 text-warning border-warning/20",
+                                "bg-warning/10 text-warning-strong border-warning/20",
                               req.status === "EXPIRED" &&
                                 "bg-destructive/10 text-destructive border-destructive/20",
                               req.status === "MISSING" &&
@@ -895,12 +925,24 @@ export default function CustomerDetailPage() {
                   onChange={() => setTimelineKey((k) => k + 1)}
                 />
               </div>
+              {/* The single contact timeline: calls, SMS, meetings, visits,
+                  notes, documents and stage changes in one feed, including the
+                  history carried over from the originating lead. */}
+              <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs">
+                <ContactTimeline
+                  entityType="Customer"
+                  entityId={customer.id}
+                  refreshKey={timelineKey}
+                />
+              </div>
+
+              {/* The raw audit trail stays available alongside it. */}
               <div className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden p-4">
                 <ActivityTimeline
                   key={timelineKey}
                   entityType="Customer"
                   entityId={customer.id}
-                  title="Customer Activity History"
+                  title="Customer Audit Log"
                 />
               </div>
             </div>

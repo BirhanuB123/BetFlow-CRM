@@ -212,7 +212,7 @@ export default function DealDetailPage() {
 
                     <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
                       <span className="text-slate-400 block font-semibold">Win Probability</span>
-                      <span className="font-extrabold text-success text-sm mt-0.5 block truncate">
+                      <span className="font-extrabold text-success-strong text-sm mt-0.5 block truncate">
                         {deal.stage.probability}%
                       </span>
                     </div>
@@ -254,7 +254,7 @@ export default function DealDetailPage() {
                     <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <Building className="size-3.5 text-info shrink-0" />
+                          <Building className="size-3.5 text-info-strong shrink-0" />
                           Property Unit
                         </span>
                       </div>
@@ -340,7 +340,7 @@ export default function DealDetailPage() {
                               <span className="text-slate-400 block font-semibold">
                                 Deposit Amount
                               </span>
-                              <span className="font-extrabold text-success">
+                              <span className="font-extrabold text-success-strong">
                                 {formatCurrency(deal.reservation.amount)}
                               </span>
                             </div>
@@ -413,7 +413,7 @@ export default function DealDetailPage() {
                               <span className="text-slate-400 block font-semibold">
                                 Down Payment
                               </span>
-                              <span className="font-extrabold text-success">
+                              <span className="font-extrabold text-success-strong">
                                 {formatCurrency(
                                   deal.contract.downPaymentAmt || 0,
                                 )}
@@ -469,7 +469,7 @@ export default function DealDetailPage() {
                                     {p.receiptNumber ||
                                       `REC-${p.id.slice(0, 8)}`}
                                   </td>
-                                  <td className="px-4 py-2.5 font-extrabold text-success">
+                                  <td className="px-4 py-2.5 font-extrabold text-success-strong">
                                     {formatCurrency(p.amount)}
                                   </td>
                                   <td className="px-4 py-2.5 text-slate-600">
@@ -479,7 +479,7 @@ export default function DealDetailPage() {
                                     {fmtDate(p.date)}
                                   </td>
                                   <td className="px-4 py-2.5">
-                                    <span className="inline-flex items-center gap-1 text-success font-bold text-xs">
+                                    <span className="inline-flex items-center gap-1 text-success-strong font-bold text-xs">
                                       <ShieldCheck className="size-3" />{" "}
                                       VERIFIED
                                     </span>

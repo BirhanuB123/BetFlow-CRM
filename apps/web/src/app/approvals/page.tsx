@@ -6,13 +6,14 @@ import { Check, CheckCircle2, ShieldAlert, X, XCircle } from "lucide-react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
-import { formatCurrency } from "@/lib/currency";
 import { useTranslation } from "@/lib/i18n/language-context";
+import { formatCurrencyAmount } from "@betflow/shared/utils/format.utils";
 import type { ApprovalRequestItem } from "@betflow/shared";
 
+// An approval carries the currency it was raised in, so format in that currency
+// rather than the viewing tenant's.
 function fmt(val: number, curr: "ETB" | "USD") {
-  if (curr === "USD") return formatCurrency(val);
-  return `${val.toLocaleString()} ETB`;
+  return formatCurrencyAmount(val, curr);
 }
 
 export default function ApprovalWorkflowsPage() {
@@ -73,7 +74,7 @@ export default function ApprovalWorkflowsPage() {
       <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs space-y-4">
         <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="size-5 text-warning" />
+            <ShieldAlert className="size-5 text-warning-strong" />
             <div>
               <h2 className="text-base font-bold text-zinc-900">
                 Pending Manager Approvals
@@ -84,7 +85,7 @@ export default function ApprovalWorkflowsPage() {
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-bold text-warning">
+          <span className="rounded-full bg-warning/10 px-3 py-1 text-xs font-bold text-warning-strong">
             {pending.length} Pending
           </span>
         </div>
@@ -100,14 +101,14 @@ export default function ApprovalWorkflowsPage() {
             {pending.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-warning/20 bg-warning/10/40 p-4 shadow-xs"
+                className="flex flex-col justify-between rounded-xl border border-warning/20 bg-warning/10 p-4 shadow-xs"
               >
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] font-bold text-zinc-400">
                       ID: {item.id}
                     </span>
-                    <span className="rounded-full bg-warning/20 px-2.5 py-0.5 text-[10px] font-bold text-warning">
+                    <span className="rounded-full bg-warning/20 px-2.5 py-0.5 text-[10px] font-bold text-warning-strong">
                       PENDING REVIEW
                     </span>
                   </div>
@@ -135,7 +136,7 @@ export default function ApprovalWorkflowsPage() {
                         {item.discountPercent}%
                       </span>
                     </p>
-                    <div className="mt-2 border-t border-zinc-100 pt-1 text-[11px] text-warning">
+                    <div className="mt-2 border-t border-zinc-100 pt-1 text-[11px] text-warning-strong">
                       <strong>Reason:</strong> {item.reason}
                     </div>
                   </div>
@@ -183,7 +184,7 @@ export default function ApprovalWorkflowsPage() {
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold ${
                     item.status === "APPROVED"
-                      ? "bg-success/10 text-success"
+                      ? "bg-success/10 text-success-strong"
                       : "bg-destructive/10 text-destructive"
                   }`}
                 >

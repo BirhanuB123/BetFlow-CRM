@@ -68,12 +68,12 @@ const statusClass: Record<string, string> = {
   TODO: "bg-slate-100 text-slate-700 border-slate-200",
   IN_PROGRESS:
     "bg-primary/10 text-[#233b66] border-primary/20 font-semibold",
-  DONE: "bg-success/10 text-success border-success/20",
+  DONE: "bg-success/10 text-success-strong border-success/20",
 };
 
 const priorityClass: Record<string, string> = {
   HIGH: "bg-destructive/10 text-destructive border-destructive/20 font-bold",
-  MEDIUM: "bg-warning/10 text-warning border-warning/20 font-medium",
+  MEDIUM: "bg-warning/10 text-warning-strong border-warning/20 font-medium",
   LOW: "bg-slate-100 text-slate-600 border-slate-200 font-normal",
 };
 
@@ -418,7 +418,7 @@ export function TasksView() {
         <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500 text-xs mb-1 font-medium">
             <span>{t("tasks.pendingTasks")}</span>
-            <Clock className="size-4 text-info" />
+            <Clock className="size-4 text-info-strong" />
           </div>
           <p className="text-xl font-extrabold text-slate-900 font-mono">
             {metrics.open}
@@ -438,9 +438,9 @@ export function TasksView() {
         <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500 text-xs mb-1 font-medium">
             <span>{t("dashboard.openTasks")}</span>
-            <Sparkles className="size-4 text-warning" />
+            <Sparkles className="size-4 text-warning-strong" />
           </div>
-          <p className="text-xl font-extrabold text-warning font-mono">
+          <p className="text-xl font-extrabold text-warning-strong font-mono">
             {metrics.dueToday}
           </p>
         </div>
@@ -448,9 +448,9 @@ export function TasksView() {
         <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500 text-xs mb-1 font-medium">
             <span>{t("tasks.completedTasks")}</span>
-            <CheckCircle2 className="size-4 text-success" />
+            <CheckCircle2 className="size-4 text-success-strong" />
           </div>
-          <p className="text-xl font-extrabold text-success font-mono">
+          <p className="text-xl font-extrabold text-success-strong font-mono">
             {metrics.done}
           </p>
         </div>
@@ -684,7 +684,7 @@ export function TasksView() {
                 size="xs"
                 variant="outline"
                 onClick={() => void handleBulkStatusChange("DONE")}
-                className="bg-white hover:bg-success/10 hover:text-success border-slate-300 text-slate-700 text-[11px]"
+                className="bg-white hover:bg-success/10 hover:text-success-strong border-slate-300 text-slate-700 text-[11px]"
               >
                 Mark Selected Done
               </Button>
@@ -748,7 +748,7 @@ export function TasksView() {
                       key={task.id}
                       className={cn(
                         "hover:bg-slate-50/70 transition-colors",
-                        isSelected && "bg-primary/10/30",
+                        isSelected && "bg-primary/10",
                       )}
                     >
                       <td className="px-4 py-3 text-center">

@@ -64,8 +64,8 @@ const CATEGORIES = [
   "OTHER",
 ];
 const statusClass: Record<DocumentStatus, string> = {
-  PENDING_REVIEW: "bg-warning/10 text-warning border border-warning/20",
-  VERIFIED: "bg-success/10 text-success border border-success/20",
+  PENDING_REVIEW: "bg-warning/10 text-warning-strong border border-warning/20",
+  VERIFIED: "bg-success/10 text-success-strong border border-success/20",
   REJECTED: "bg-destructive/10 text-destructive border border-destructive/20",
   EXPIRED: "bg-slate-100 text-slate-700 border border-slate-200",
 };
@@ -132,7 +132,7 @@ export default function DocumentsPage() {
       const [documentsData, customers, reservations, contracts, payments] =
         await Promise.all([
           apiFetch<DocumentRecord[]>("/documents"),
-          apiFetch<Customer[]>("/customers"),
+          apiFetch<Customer[]>("/customers/options"),
           apiFetch<Reservation[]>("/reservations"),
           apiFetch<Contract[]>("/contracts"),
           apiFetch<Payment[]>("/payments"),
@@ -333,8 +333,8 @@ export default function DocumentsPage() {
                   className={cn(
                     "text-xs font-extrabold px-3 py-1 rounded-full border",
                     kycStatus.isKycComplete
-                      ? "bg-success/20 text-success border-success/40"
-                      : "bg-warning/20 text-warning border-warning/40",
+                      ? "bg-success/20 text-success-strong border-success/40"
+                      : "bg-warning/20 text-warning-strong border-warning/40",
                   )}
                 >
                   {kycStatus.isKycComplete
@@ -375,9 +375,9 @@ export default function DocumentsPage() {
                         className={cn(
                           "text-[10px] font-bold px-2 py-0.5 rounded border",
                           req.status === "VERIFIED" &&
-                            "bg-success/20 text-success border-success/40",
+                            "bg-success/20 text-success-strong border-success/40",
                           req.status === "PENDING_REVIEW" &&
-                            "bg-warning/20 text-warning border-warning/40",
+                            "bg-warning/20 text-warning-strong border-warning/40",
                           req.status === "EXPIRED" &&
                             "bg-destructive/20 text-destructive border-destructive/40",
                           req.status === "MISSING" &&
@@ -655,7 +655,7 @@ export default function DocumentsPage() {
                     <>
                       <button
                         type="button"
-                        className="rounded-md p-1.5 text-success hover:bg-success/10"
+                        className="rounded-md p-1.5 text-success-strong hover:bg-success/10"
                         onClick={() => void review(doc.id, "VERIFIED")}
                         title="Approve & Verify"
                       >

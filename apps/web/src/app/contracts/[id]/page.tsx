@@ -257,8 +257,8 @@ export default function ContractDetailPage() {
                           className={cn(
                             "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold border",
                             compliance.isComplete
-                              ? "bg-success/10 text-success border-success/20"
-                              : "bg-warning/10 text-warning border-warning/20",
+                              ? "bg-success/10 text-success-strong border-success/20"
+                              : "bg-warning/10 text-warning-strong border-warning/20",
                           )}
                         >
                           <ShieldCheck className="size-3.5 shrink-0" />
@@ -283,7 +283,7 @@ export default function ContractDetailPage() {
 
                     <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
                       <span className="text-slate-400 block font-semibold">Down Payment</span>
-                      <span className="font-extrabold text-success text-sm mt-0.5 block truncate">
+                      <span className="font-extrabold text-success-strong text-sm mt-0.5 block truncate">
                         {formatCurrency(contract.downPaymentAmt || 0)}
                       </span>
                     </div>
@@ -325,7 +325,7 @@ export default function ContractDetailPage() {
                     <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <Building className="size-3.5 text-info shrink-0" />
+                          <Building className="size-3.5 text-info-strong shrink-0" />
                           Bound Property Unit
                         </span>
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-200 text-slate-700">
@@ -374,8 +374,8 @@ export default function ContractDetailPage() {
                           className={cn(
                             "size-5",
                             compliance.isComplete
-                              ? "text-success"
-                              : "text-warning",
+                              ? "text-success-strong"
+                              : "text-warning-strong",
                           )}
                         />
                         <div>
@@ -391,8 +391,8 @@ export default function ContractDetailPage() {
                         className={cn(
                           "text-xs font-extrabold",
                           compliance.isComplete
-                            ? "text-success"
-                            : "text-warning",
+                            ? "text-success-strong"
+                            : "text-warning-strong",
                         )}
                       >
                         {compliance.completionPercentage}%
@@ -443,12 +443,12 @@ export default function ContractDetailPage() {
 
                           <div className="shrink-0">
                             {req.status === "VERIFIED" && (
-                              <span className="inline-flex items-center gap-1 rounded bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success border border-success/30">
+                              <span className="inline-flex items-center gap-1 rounded bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success-strong border border-success/30">
                                 Verified
                               </span>
                             )}
                             {req.status === "PENDING_REVIEW" && (
-                              <span className="inline-flex items-center gap-1 rounded bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning border border-warning/30">
+                              <span className="inline-flex items-center gap-1 rounded bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning-strong border border-warning/30">
                                 Review
                               </span>
                             )}

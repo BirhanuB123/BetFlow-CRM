@@ -99,9 +99,9 @@ const stageLabels: Record<string, string> = {
 
 const statusClass: Record<string, string> = {
   PLANNING: "bg-slate-100 text-slate-700 border-slate-200",
-  ACTIVE: "bg-info/10 text-info border-info/20 font-medium",
-  SELLING: "bg-success/10 text-success border-success/20 font-bold",
-  COMPLETED: "bg-info/10 text-info border-info",
+  ACTIVE: "bg-info/10 text-info-strong border-info/20 font-medium",
+  SELLING: "bg-success/10 text-success-strong border-success/20 font-bold",
+  COMPLETED: "bg-info/10 text-info-strong border-info",
   ON_HOLD: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
@@ -930,7 +930,7 @@ export default function ProjectsPage() {
                       </div>
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-                        <Building2 className="size-10 text-primary/80/60 mb-2" />
+                        <Building2 className="size-10 text-primary/80 mb-2" />
                         <span className="text-xs font-semibold text-slate-300">
                           {categoryLabels[
                             project.category ?? "RESIDENTIAL_TOWER"
@@ -976,7 +976,7 @@ export default function ProjectsPage() {
                     </div>
 
                     {project.estimatedDelivery && (
-                      <div className="absolute bottom-3 right-3 rounded-md bg-slate-900/80 px-2 py-1 text-[10px] font-semibold text-warning backdrop-blur-md border border-warning/30/30">
+                      <div className="absolute bottom-3 right-3 rounded-md bg-slate-900/80 px-2 py-1 text-[10px] font-semibold text-warning backdrop-blur-md border border-warning/30">
                         Delivery: {project.estimatedDelivery}
                       </div>
                     )}
@@ -1029,7 +1029,7 @@ export default function ProjectsPage() {
                           <Building className="size-3.5" />
                           {project._count.buildings} Blocks
                         </span>
-                        <span className="flex items-center gap-1 text-success font-bold">
+                        <span className="flex items-center gap-1 text-success-strong font-bold">
                           <CheckCircle2 className="size-3.5" />
                           {project.availableUnitsCount ?? 0} Avail
                         </span>

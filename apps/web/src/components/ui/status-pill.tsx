@@ -27,7 +27,7 @@ export function StatusPill({
     case "APPROVED":
     case "PAID":
     case "WON":
-      bgClass = "bg-success/10 text-success border-success/20 dark:bg-success/20 dark:border-success/40";
+      bgClass = "bg-success/10 text-success-strong border-success/20 dark:bg-success/20 dark:border-success/40";
       pulseDotClass = "bg-success";
       break;
 
@@ -39,7 +39,7 @@ export function StatusPill({
     case "QUALIFIED":
     case "PROPOSAL":
     case "WARM_LEADS":
-      bgClass = "bg-warning/10 text-warning border-warning/20 dark:bg-warning/20 dark:border-warning/40";
+      bgClass = "bg-warning/10 text-warning-strong border-warning/20 dark:bg-warning/20 dark:border-warning/40";
       pulseDotClass = "bg-warning";
       break;
 
@@ -47,7 +47,7 @@ export function StatusPill({
     case "CONVERTED_TO_CONTRACT":
     case "TITLE_DEED":
     case "HANDOVER_KEYS":
-      bgClass = "bg-info/10 text-info border-info/20 dark:bg-info/20 dark:border-info/40";
+      bgClass = "bg-info/10 text-info-strong border-info/20 dark:bg-info/20 dark:border-info/40";
       pulseDotClass = "bg-info";
       break;
 

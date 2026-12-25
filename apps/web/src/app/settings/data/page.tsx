@@ -26,8 +26,8 @@ type ExcelImportTemplate = {
 };
 
 const statusClass = {
-  ready: "bg-success/10 text-success border-success/20",
-  processing: "bg-info/10 text-info border-info/20",
+  ready: "bg-success/10 text-success-strong border-success/20",
+  processing: "bg-info/10 text-info-strong border-info/20",
   failed: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
@@ -111,7 +111,7 @@ export default function DataTransferPage() {
       )}
 
       {successMsg && (
-        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success">
+        <div className="mb-4 flex items-center gap-2 rounded-md border border-success/20 bg-success/10 px-4 py-3 text-sm text-success-strong">
           <Check className="size-4 shrink-0" />
           <span>{successMsg}</span>
         </div>

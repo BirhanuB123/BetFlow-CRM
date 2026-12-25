@@ -49,8 +49,10 @@ import {
   UsersRound,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import type { PaginatedResponse } from "@betflow/shared";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CommandPalette } from "@/components/workspace/command-palette";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n/language-context";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
@@ -196,8 +198,6 @@ const createItems = [
   { label: "New Task", href: "/tasks", icon: ClipboardList },
   { label: "New Meeting", href: "/meetings", icon: CalendarDays },
 ];
-
-const searchIndex = [...primaryNavItems, ...moduleNavItems];
 
 type NavItem = {
   label: string;
@@ -561,77 +561,42 @@ function ModuleGridLink({ item }: { item: NavItem }) {
   );
 }
 
-function SearchRecords() {
-  const router = useRouter();
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  const results = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return [];
-    return searchIndex
-      .filter((item) => item.label.toLowerCase().includes(term))
-      .slice(0, 6);
-  }, [query]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node))
-        setOpen(false);
-    };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [open]);
-
-  const go = (href: string) => {
-    setQuery("");
-    setOpen(false);
-    router.push(href);
-  };
+/**
+ * Opens the command palette. Shows as a search field from xl up, and as an
+ * icon button below that — previously there was no search at all under 1280px.
+ */
+function SearchRecords({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation();
+  const isMac =
+    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
-    <div ref={ref} className="relative hidden xl:block">
-      <label className="flex h-9 w-[250px] items-center gap-2 rounded-full border border-slate-200 bg-slate-100/90 px-3.5 text-slate-500 focus-within:bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all shadow-2xs">
-        <Search className="size-3.5 text-slate-400 shrink-0" />
-        <input
-          aria-label="Search records"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && results[0]) go(results[0].href);
-          }}
-          className="w-full bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400 font-medium"
-          placeholder="Search records or modules..."
-        />
-        <kbd className="hidden sm:inline-flex select-none items-center rounded border border-slate-200 bg-slate-50 px-1.5 font-mono text-[10px] font-semibold text-slate-400">
-          ⌘K
+    <>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={t("palette.title")}
+        aria-keyshortcuts="Control+K Meta+K"
+        className="hidden h-9 w-[250px] items-center gap-2 rounded-full border border-slate-200 bg-slate-100/90 px-3.5 text-left text-slate-500 shadow-2xs transition-all hover:border-primary/40 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 xl:flex"
+      >
+        <Search className="size-3.5 shrink-0 text-slate-400" aria-hidden />
+        <span className="flex-1 truncate text-xs font-medium text-slate-400">
+          {t("palette.placeholder")}
+        </span>
+        <kbd className="select-none rounded border border-slate-200 bg-slate-50 px-1.5 font-mono text-[10px] font-semibold text-slate-400">
+          {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
-      </label>
-      {open && results.length > 0 ? (
-        <div className="absolute right-0 top-full z-40 mt-2 w-[280px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in duration-150">
-          {results.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={`${item.href}-${item.label}`}
-                type="button"
-                onClick={() => go(item.href)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-primary transition-colors"
-              >
-                <Icon className="size-4 text-primary" />
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
+      </button>
+
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={t("palette.title")}
+        className="flex size-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 xl:hidden"
+      >
+        <Search className="size-4" aria-hidden />
+      </button>
+    </>
   );
 }
 
@@ -799,18 +764,49 @@ export function DashboardShell({
   };
 
   const [counts, setCounts] = useState<SidebarCounts>({});
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Ctrl/Cmd+K opens the palette from anywhere, except while the user is
+  // typing into a field — a plain "k" must stay a "k".
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k") return;
+      if (!event.metaKey && !event.ctrlKey) return;
+
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      setPaletteOpen(true);
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (!session?.accessToken) return;
     let cancelled = false;
 
     Promise.all([
-      apiFetch<unknown[]>("/leads", { suppressAuthRedirect: true }).catch(() => []),
+      // /leads is paginated, so the badge reads `total` rather than counting a
+      // page. limit=1 keeps the payload to a single row.
+      apiFetch<PaginatedResponse<unknown>>("/leads?limit=1", {
+        suppressAuthRedirect: true,
+      }).catch(() => null),
       apiFetch<unknown[]>("/tasks?open=true", { suppressAuthRedirect: true }).catch(() => []),
     ]).then(([leadsData, tasksData]) => {
       if (cancelled) return;
       setCounts({
-        leadsCount: Array.isArray(leadsData) ? leadsData.length : 0,
+        leadsCount: typeof leadsData?.total === "number" ? leadsData.total : 0,
         tasksCount: Array.isArray(tasksData) ? tasksData.length : 0,
       });
     });
@@ -830,6 +826,10 @@ export function DashboardShell({
 
   return (
     <SidebarCountsContext.Provider value={counts}>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+      />
       <div
         ref={shellRef}
         className={cn(
@@ -1026,7 +1026,7 @@ export function DashboardShell({
             </div>
 
             <div className="flex min-w-0 items-center justify-end gap-2">
-              <SearchRecords />
+              <SearchRecords onOpen={() => setPaletteOpen(true)} />
               <LanguageSwitcher variant="light" />
 
               {/* Quick Create Button with Text Label */}

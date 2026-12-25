@@ -35,9 +35,9 @@ type InboxNotification = {
 };
 
 const channelClass = {
-  SMS: "bg-success/10 text-success",
-  Telegram: "bg-info/10 text-info",
-  Email: "bg-info/10 text-info",
+  SMS: "bg-success/10 text-success-strong",
+  Telegram: "bg-info/10 text-info-strong",
+  Email: "bg-info/10 text-info-strong",
 };
 
 export default function NotificationsPage() {
@@ -207,11 +207,11 @@ export default function NotificationsPage() {
       )}
 
       {auditResult && (
-        <div className="mt-4 rounded-xl border border-success/20 bg-success/10 p-3.5 text-xs font-semibold text-success flex items-center justify-between shadow-2xs">
+        <div className="mt-4 rounded-xl border border-success/20 bg-success/10 p-3.5 text-xs font-semibold text-success-strong flex items-center justify-between shadow-2xs">
           <span>{auditResult}</span>
           <button
             onClick={() => setAuditResult(null)}
-            className="text-xs text-success/80 hover:text-success underline ml-4 font-bold cursor-pointer"
+            className="text-xs text-success-strong/80 hover:text-success-strong underline ml-4 font-bold cursor-pointer"
           >
             Dismiss
           </button>
@@ -250,7 +250,7 @@ export default function NotificationsPage() {
                   className={cn(
                     "rounded-md px-2.5 py-1 transition-colors cursor-pointer flex-1 sm:flex-none flex items-center justify-center gap-1",
                     inboxFilter === "DOCUMENTS"
-                      ? "bg-white text-warning shadow-2xs font-extrabold"
+                      ? "bg-white text-warning-strong shadow-2xs font-extrabold"
                       : "text-slate-500 hover:text-slate-900",
                   )}
                 >
@@ -277,7 +277,7 @@ export default function NotificationsPage() {
                 size="sm"
                 onClick={runExpiryAudit}
                 disabled={auditing}
-                className="w-full sm:w-auto h-8 text-xs font-bold border-warning/30 bg-warning/10 text-warning hover:bg-warning/20 shadow-2xs justify-center"
+                className="w-full sm:w-auto h-8 text-xs font-bold border-warning/30 bg-warning/10 text-warning-strong hover:bg-warning/20 shadow-2xs justify-center"
               >
                 <RotateCw className={cn("size-3.5 mr-1.5 shrink-0", auditing && "animate-spin")} />
                 {auditing ? "Scanning Documents…" : "Scan Document Expiries"}
@@ -308,7 +308,7 @@ export default function NotificationsPage() {
                         🚨 Expired
                       </span>
                     ) : isExpiringSoon ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning border border-warning/30">
+                      <span className="inline-flex items-center gap-1 rounded bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning-strong border border-warning/30">
                         ⚠️ Expiring Soon
                       </span>
                     ) : isKyc ? (
@@ -327,7 +327,7 @@ export default function NotificationsPage() {
                       "rounded-md px-2 py-1 text-xs font-bold",
                       item.isRead
                         ? "bg-slate-100 text-slate-500"
-                        : "bg-success/15 text-success border border-success/30",
+                        : "bg-success/15 text-success-strong border border-success/30",
                     )}
                   >
                     {item.isRead ? "Read" : "Unread"}

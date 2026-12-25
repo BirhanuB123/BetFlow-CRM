@@ -9,6 +9,10 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "lint:colors": "turbo run lint:colors",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test",
+    "verify": "turbo run lint lint:colors type-check test build",
     "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
   "devDependencies": {

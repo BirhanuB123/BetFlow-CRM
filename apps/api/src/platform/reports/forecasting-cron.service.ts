@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { formatCurrencyAmount } from '@betflow/shared';
 import { ReportsService } from './reports.service';
 import { PrismaService } from '../../database/prisma.service';
 
@@ -32,11 +33,21 @@ export class ForecastingCronService {
       });
 
       if (admins.length > 0) {
+        const currency = salesDash.currency;
+        const weighted = formatCurrencyAmount(
+          forecast.totalWeightedPipeline,
+          currency,
+        );
+        const velocity = formatCurrencyAmount(
+          salesDash.salesVelocity,
+          currency,
+        );
+
         await this.prisma.notification.createMany({
           data: admins.map((admin) => ({
             userId: admin.id,
             title: 'Daily Forecast Ready',
-            message: `Pipeline Weighted Value: $${forecast.totalWeightedPipeline.toLocaleString()}. Sales Velocity: $${salesDash.salesVelocity}/day`,
+            message: `Pipeline Weighted Value: ${weighted}. Sales Velocity: ${velocity}/day`,
           })),
         });
       }

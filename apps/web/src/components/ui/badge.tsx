@@ -14,11 +14,11 @@ const badgeVariants = cva(
         destructive:
           "border-destructive/20 bg-destructive/10 text-destructive dark:bg-destructive/20 dark:border-destructive/40",
         success:
-          "border-success/20 bg-success/10 text-success dark:bg-success/20 dark:border-success/40",
+          "border-success/20 bg-success/10 text-success-strong dark:bg-success/20 dark:border-success/40",
         warning:
-          "border-warning/20 bg-warning/10 text-warning dark:bg-warning/20 dark:border-warning/40",
+          "border-warning/20 bg-warning/10 text-warning-strong dark:bg-warning/20 dark:border-warning/40",
         info:
-          "border-info/20 bg-info/10 text-info dark:bg-info/20 dark:border-info/40",
+          "border-info/20 bg-info/10 text-info-strong dark:bg-info/20 dark:border-info/40",
         outline: "text-foreground border-border",
       },
     },

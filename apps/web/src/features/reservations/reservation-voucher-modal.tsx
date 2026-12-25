@@ -38,8 +38,8 @@ export type ApiReservation = {
 };
 
 const statusClass: Record<string, string> = {
-  PENDING: "bg-warning/10 text-warning border-warning/20 font-medium",
-  APPROVED: "bg-success/10 text-success border-success/20 font-bold",
+  PENDING: "bg-warning/10 text-warning-strong border-warning/20 font-medium",
+  APPROVED: "bg-success/10 text-success-strong border-success/20 font-bold",
   CONVERTED_TO_CONTRACT:
     "bg-primary/10 text-primary border-primary/20 font-bold",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
@@ -92,7 +92,7 @@ export function ReservationVoucherModal({
         {/* Voucher Content */}
         <div className="mt-5 space-y-4 text-xs">
           {/* Header Banner */}
-          <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-[#233b66]/10 via-primary/10/50 to-slate-50 p-4 border border-[#233b66]/10">
+          <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-[#233b66]/10 via-primary/10 to-slate-50 p-4 border border-[#233b66]/10">
             <div>
               <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                 Reservation Reference
@@ -136,17 +136,17 @@ export function ReservationVoucherModal({
 
             <div className="rounded-xl border border-slate-100 p-3.5 bg-slate-50/60">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <Coins className="size-3 text-success" />
+                <Coins className="size-3 text-success-strong" />
                 Deposit Paid (ETB)
               </p>
-              <p className="mt-1 text-sm font-bold text-success">
+              <p className="mt-1 text-sm font-bold text-success-strong">
                 {formatCurrency(voucher.amount)}
               </p>
             </div>
 
             <div className="rounded-xl border border-slate-100 p-3.5 bg-slate-50/60">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <CalendarDays className="size-3 text-warning" />
+                <CalendarDays className="size-3 text-warning-strong" />
                 Hold Expiration
               </p>
               <p className="mt-1 text-xs font-bold text-slate-900">
@@ -189,7 +189,7 @@ export function ReservationVoucherModal({
 
           <div className="flex items-center justify-between rounded-xl bg-slate-100/70 px-4 py-2 text-[11px] text-slate-500">
             <span className="flex items-center gap-1">
-              <ShieldCheck className="size-3.5 text-success" />
+              <ShieldCheck className="size-3.5 text-success-strong" />
               Official BetFlow CRM Property Lock Record
             </span>
             <span className="font-mono">

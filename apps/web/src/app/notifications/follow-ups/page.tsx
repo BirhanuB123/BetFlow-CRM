@@ -62,8 +62,8 @@ type LeadOption = {
 };
 
 const statusClass: Record<string, string> = {
-  PENDING: "bg-info/10 text-info border-info/20",
-  COMPLETED: "bg-success/10 text-success border-success/20",
+  PENDING: "bg-info/10 text-info-strong border-info/20",
+  COMPLETED: "bg-success/10 text-success-strong border-success/20",
   OVERDUE: "bg-destructive/10 text-destructive border-destructive/20",
   SKIPPED: "bg-slate-100 text-slate-700 border-slate-200",
 };
@@ -156,8 +156,8 @@ export default function FollowUpsPage() {
     try {
       const [callsData, customersData, leadsData] = await Promise.all([
         apiFetch<ApiCallLog[]>("/calls").catch(() => []),
-        apiFetch<CustomerOption[]>("/customers").catch(() => []),
-        apiFetch<LeadOption[]>("/leads").catch(() => []),
+        apiFetch<CustomerOption[]>("/customers/options").catch(() => []),
+        apiFetch<LeadOption[]>("/leads/options").catch(() => []),
       ]);
       setCalls(callsData);
       setCustomers(customersData);
@@ -671,7 +671,7 @@ export default function FollowUpsPage() {
                         </td>
 
                         <td className="px-5 py-3">
-                          <span className="rounded-md bg-primary/10/70 text-primary px-2 py-0.5 text-[11px] font-medium border border-primary/10">
+                          <span className="rounded-md bg-primary/10 text-primary px-2 py-0.5 text-[11px] font-medium border border-primary/10">
                             {purposeLabels[call.callPurpose] ??
                               call.callPurpose}
                           </span>

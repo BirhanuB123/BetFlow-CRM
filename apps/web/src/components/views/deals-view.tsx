@@ -14,19 +14,16 @@ import {
   GripVertical,
   Trash2,
   Pencil,
-  LayoutGrid,
-  List,
 } from "lucide-react";
 
 import { CrmTable } from "@/components/tables/crm-table";
-import { PipelineBoard } from "@/components/tables/pipeline-board";
 import { Button } from "@/components/ui/button";
 import { StatCard, StatRow } from "@/components/ui/stat-card";
 import { PipelineSkeleton } from "@/components/ui/skeleton-loaders";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { useToast } from "@/components/ui/toast";
 import { apiFetch } from "@/lib/api";
-import { formatCurrency } from "@/lib/currency";
+import { currentCurrency, formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n/language-context";
 import type {
@@ -43,7 +40,6 @@ function formatValue(value: string | number) {
 export function DealsView() {
   const { t } = useTranslation();
   const { success, error: toastError } = useToast();
-  const [viewMode, setViewMode] = useState<"KANBAN" | "BOARD">("KANBAN");
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     title: string;
@@ -85,7 +81,7 @@ export function DealsView() {
       const [dealsData, stagesData, customersData] = await Promise.all([
         apiFetch<ApiDeal[]>("/deals"),
         apiFetch<Stage[]>("/deals/stages"),
-        apiFetch<CustomerOption[]>("/customers"),
+        apiFetch<CustomerOption[]>("/customers/options"),
       ]);
       setDeals(dealsData);
       setStages(stagesData);
@@ -283,7 +279,7 @@ export function DealsView() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Deal Value Amount (ETB) *
+                  Deal Value Amount ({currentCurrency()}) *
                 </label>
                 <input
                   required
@@ -407,36 +403,6 @@ export function DealsView() {
         </label>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          {/* View Mode Toggle Button */}
-          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 w-full sm:w-auto justify-between sm:justify-start">
-            <button
-              type="button"
-              onClick={() => setViewMode("KANBAN")}
-              className={cn(
-                "flex-1 sm:flex-none flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 sm:py-1 text-xs font-bold transition-colors cursor-pointer",
-                viewMode === "KANBAN"
-                  ? "bg-white text-primary shadow-xs"
-                  : "text-slate-600 hover:text-slate-900",
-              )}
-            >
-              <LayoutGrid className="size-3.5 shrink-0" />
-              <span>Full Pipeline</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("BOARD")}
-              className={cn(
-                "flex-1 sm:flex-none flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 sm:py-1 text-xs font-bold transition-colors cursor-pointer",
-                viewMode === "BOARD"
-                  ? "bg-white text-primary shadow-xs"
-                  : "text-slate-600 hover:text-slate-900",
-              )}
-            >
-              <List className="size-3.5 shrink-0" />
-              <span>Compact Board</span>
-            </button>
-          </div>
-
           <Button
             onClick={() => setShowForm((value) => !value)}
             disabled={customers.length === 0 || stages.length === 0}
@@ -472,7 +438,7 @@ export function DealsView() {
             step="0.01"
             value={form.value}
             onChange={(e) => setForm({ ...form, value: e.target.value })}
-            placeholder="Deal Value ($) *"
+            placeholder={`Deal Value (${currentCurrency()}) *`}
             className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
           />
           <select
@@ -521,10 +487,7 @@ export function DealsView() {
         </p>
       )}
 
-      {/* Render View Mode */}
-      {viewMode === "BOARD" ? (
-        <PipelineBoard />
-      ) : loading ? (
+      {loading ? (
         <PipelineSkeleton columns={4} />
       ) : (
         <>
@@ -642,7 +605,7 @@ export function DealsView() {
                             <span className="font-extrabold text-primary">
                               {formatValue(deal.value)}
                             </span>
-                            <span className="text-[11px] font-semibold text-success bg-success/10 border border-success/20 px-1.5 py-0.5 rounded">
+                            <span className="text-[11px] font-semibold text-success-strong bg-success/10 border border-success/20 px-1.5 py-0.5 rounded">
                               {Math.round(
                                 (Number(deal.value) || 0) *
                                   (stage.probability / 100),
@@ -722,7 +685,7 @@ export function DealsView() {
                       {deal.stage?.name}
                     </span>,
                     `${deal.stage?.probability ?? 0}%`,
-                    <span key="weighted" className="font-bold text-success">
+                    <span key="weighted" className="font-bold text-success-strong">
                       {formatValue(weighted)}
                     </span>,
                     <div key="actions" className="flex items-center gap-2">

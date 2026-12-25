@@ -30,10 +30,32 @@ import {
 import { AccessRestricted } from "@/components/ui/access-restricted";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { SmartListBar } from "@/components/workspace/smart-list-bar";
+import { ResponseTimeBadge } from "@/components/workspace/response-time-badge";
+import { NextActionCell } from "@/components/workspace/next-action-cell";
 import { useToast } from "@/components/ui/toast";
+import { useDebounce } from "@/hooks/use-debounce";
 import { apiFetch, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n/language-context";
+import {
+  NextActionModal,
+  type NextActionTarget,
+} from "@/components/workspace/next-action-modal";
+import {
+  RecordDrawer,
+  type DrawerRecord,
+} from "@/components/workspace/record-drawer";
+import { DuplicateWarning } from "@/components/workspace/duplicate-warning";
+import type {
+  NextAction,
+  PaginatedResponse,
+  ResponseTime,
+  SavedFilterCriteria,
+  SavedFilterSummary,
+  SmartListKey,
+  SmartListsResponse,
+} from "@betflow/shared";
 
 const LEAD_STATUSES = [
   "NEW",
@@ -74,16 +96,20 @@ type ApiLead = {
     suggestedNextAction: string;
     recommendedPriority: "High" | "Medium" | "Low";
   };
+  /** How long this lead waited (or has been waiting) for a first contact. */
+  responseTime?: ResponseTime | null;
+  /** The agreed next step, or null when nothing is scheduled. */
+  nextAction?: NextAction | null;
 };
 
 type SortKey = "name" | "company" | "email" | "source" | "status" | "owner";
 
 const statusClass: Record<string, string> = {
-  NEW: "bg-info/10 text-info",
+  NEW: "bg-info/10 text-info-strong",
   CONTACTED: "bg-primary/10 text-primary",
-  QUALIFIED: "bg-success/10 text-success",
-  FOLLOW_UP: "bg-warning/10 text-warning",
-  WON: "bg-success/10 text-success",
+  QUALIFIED: "bg-success/10 text-success-strong",
+  FOLLOW_UP: "bg-warning/10 text-warning-strong",
+  WON: "bg-success/10 text-success-strong",
   LOST: "bg-destructive/10 text-destructive",
 };
 
@@ -130,16 +156,16 @@ function SocialSourceBadge({
   let bg = "bg-zinc-100 text-zinc-700 border-zinc-200";
   let icon = "🌐";
   if (lower.includes("facebook") || lower.includes("meta")) {
-    bg = "bg-info/10 text-info border-info/20 font-semibold";
+    bg = "bg-info/10 text-info-strong border-info/20 font-semibold";
     icon = "🟦";
   } else if (lower.includes("instagram")) {
     bg = "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 font-semibold";
     icon = "📸";
   } else if (lower.includes("telegram")) {
-    bg = "bg-info/10 text-info border-info/20 font-semibold";
+    bg = "bg-info/10 text-info-strong border-info/20 font-semibold";
     icon = "✈️";
   } else if (lower.includes("referral")) {
-    bg = "bg-success/10 text-success border-success/20 font-semibold";
+    bg = "bg-success/10 text-success-strong border-success/20 font-semibold";
     icon = "🤝";
   }
   return (
@@ -162,6 +188,7 @@ export function LeadsView() {
   const [isForbidden, setIsForbidden] = useState(false);
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [originFilter, setOriginFilter] = useState<"ALL" | "DIASPORA" | "LOCAL">("ALL");
   const [statusFilter, setStatusFilter] = useState<Set<string>>(new Set());
   const [sourceFilter, setSourceFilter] = useState<Set<string>>(new Set());
@@ -169,12 +196,26 @@ export function LeadsView() {
   const [showSocialDrawer, setShowSocialDrawer] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
+  // Smart lists and saved views (server-side).
+  const [smartLists, setSmartLists] = useState<SmartListsResponse | null>(null);
+  const [activeSmartList, setActiveSmartList] = useState<SmartListKey | null>(
+    null,
+  );
+  const [activeSavedFilterId, setActiveSavedFilterId] = useState<string | null>(
+    null,
+  );
+  const [smartListsLoading, setSmartListsLoading] = useState(false);
+
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({
     key: "name",
     dir: "asc",
   });
   const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [nextActionTarget, setNextActionTarget] =
+    useState<NextActionTarget | null>(null);
+  const [drawerRecord, setDrawerRecord] = useState<DrawerRecord | null>(null);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -198,15 +239,42 @@ export function LeadsView() {
     onConfirm: () => {},
   });
 
+  /**
+   * Filtering, sorting and paging all happen server side now, so the table
+   * never holds more than one page and the counts stay honest across pages.
+   */
+  const query = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set("page", String(page + 1));
+    params.set("limit", String(PAGE_SIZE));
+    if (debouncedSearch.trim()) params.set("q", debouncedSearch.trim());
+    if (originFilter !== "ALL") params.set("origin", originFilter);
+    // The API takes a single status and source; the chips are single-select.
+    const status = [...statusFilter][0];
+    if (status) params.set("status", status);
+    const sourceId = [...sourceFilter][0];
+    if (sourceId) params.set("sourceId", sourceId);
+    if (activeSmartList) params.set("smartList", activeSmartList);
+    return params.toString();
+  }, [
+    page,
+    debouncedSearch,
+    originFilter,
+    statusFilter,
+    sourceFilter,
+    activeSmartList,
+  ]);
+
   const loadLeads = useCallback(async () => {
     try {
       setError(null);
       setIsForbidden(false);
       const [leadData, sourceData] = await Promise.all([
-        apiFetch<ApiLead[]>("/leads"),
+        apiFetch<PaginatedResponse<ApiLead>>(`/leads?${query}`),
         apiFetch<LeadSource[]>("/leads/sources"),
       ]);
-      setLeads(leadData);
+      setLeads(leadData.data);
+      setTotal(leadData.total);
       setSources(sourceData);
     } catch (err) {
       if (err instanceof ApiError && err.isForbidden) {
@@ -216,6 +284,18 @@ export function LeadsView() {
     } finally {
       setLoading(false);
     }
+  }, [query]);
+
+  const loadSmartLists = useCallback(async () => {
+    setSmartListsLoading(true);
+    try {
+      setSmartLists(await apiFetch<SmartListsResponse>("/leads/smart-lists"));
+    } catch {
+      // Counts are a convenience; the table still works without them.
+      setSmartLists(null);
+    } finally {
+      setSmartListsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -223,6 +303,103 @@ export function LeadsView() {
       void loadLeads();
     });
   }, [loadLeads]);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      void loadSmartLists();
+    });
+  }, [loadSmartLists]);
+
+  // Any filter change invalidates the current page offset.
+  useEffect(() => {
+    setPage(0);
+  }, [debouncedSearch, originFilter, statusFilter, sourceFilter, activeSmartList]);
+
+  /**
+   * Opens the side panel. Deliberately does not navigate, so the table keeps
+   * its scroll position, filters and page while the agent reads the record.
+   */
+  const openDrawer = (lead: ApiLead) => {
+    setDrawerRecord({
+      entityType: "Lead",
+      entityId: lead.id,
+      name: fullName(lead),
+      subtitle: lead.company ?? lead.source?.name ?? null,
+      phone: lead.phone,
+      email: lead.email,
+      status: lead.status,
+      responseTime: lead.responseTime,
+      nextAction: lead.nextAction,
+      href: lead.convertedCustomerId
+        ? `/customers/${lead.convertedCustomerId}`
+        : undefined,
+    });
+  };
+
+  const applySmartList = (key: SmartListKey | null) => {
+    setActiveSmartList(key);
+    setActiveSavedFilterId(null);
+  };
+
+  const applySavedFilter = (filter: SavedFilterSummary) => {
+    const { criteria } = filter;
+    setActiveSavedFilterId(filter.id);
+    setActiveSmartList(criteria.smartList ?? null);
+    setSearch(criteria.q ?? "");
+    setStatusFilter(criteria.status ? new Set([criteria.status]) : new Set());
+    setSourceFilter(
+      criteria.sourceId ? new Set([criteria.sourceId]) : new Set(),
+    );
+  };
+
+  const currentCriteria = useMemo<SavedFilterCriteria | null>(() => {
+    const criteria: SavedFilterCriteria = {};
+    if (debouncedSearch.trim()) criteria.q = debouncedSearch.trim();
+    const status = [...statusFilter][0];
+    if (status) criteria.status = status;
+    const sourceId = [...sourceFilter][0];
+    if (sourceId) criteria.sourceId = sourceId;
+    if (activeSmartList) criteria.smartList = activeSmartList;
+    return Object.keys(criteria).length > 0 ? criteria : null;
+  }, [debouncedSearch, statusFilter, sourceFilter, activeSmartList]);
+
+  const saveCurrentView = async (name: string) => {
+    if (!currentCriteria) return;
+    try {
+      await apiFetch<SavedFilterSummary>("/workspace/saved-filters", {
+        method: "POST",
+        body: JSON.stringify({
+          name,
+          entityType: "Lead",
+          criteria: currentCriteria,
+        }),
+      });
+      toast.success(t("smartLists.savedCreated"));
+      await loadSmartLists();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : t("smartLists.savedFailed"),
+      );
+    }
+  };
+
+  const deleteSavedView = async (filter: SavedFilterSummary) => {
+    try {
+      await apiFetch(`/workspace/saved-filters/${filter.id}`, {
+        method: "DELETE",
+      });
+      if (activeSavedFilterId === filter.id) {
+        setActiveSavedFilterId(null);
+        setActiveSmartList(null);
+      }
+      toast.success(t("smartLists.savedDeleted"));
+      await loadSmartLists();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : t("smartLists.savedFailed"),
+      );
+    }
+  };
 
   const toggleSet = (
     setState: React.Dispatch<React.SetStateAction<Set<string>>>,
@@ -237,32 +414,12 @@ export function LeadsView() {
     setPage(0);
   };
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return leads.filter((lead) => {
-      if (originFilter === "DIASPORA" && !lead.diasporaTag?.isDiaspora) return false;
-      if (originFilter === "LOCAL" && lead.diasporaTag?.isDiaspora) return false;
-      if (statusFilter.size > 0 && !statusFilter.has(lead.status)) return false;
-      if (sourceFilter.size > 0 && !sourceFilter.has(lead.source?.id ?? "")) {
-        return false;
-      }
-      if (!term) return true;
-      return [
-        fullName(lead),
-        lead.company ?? "",
-        lead.email ?? "",
-        lead.phone ?? "",
-        lead.diasporaTag?.originCountry ?? "",
-        lead.source?.name ?? "",
-        ownerName(lead),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(term);
-    });
-  }, [leads, search, originFilter, statusFilter, sourceFilter]);
-
-  const sorted = useMemo(() => {
+  /**
+   * Sorting stays client-side and therefore orders the current page only. The
+   * API orders by creation date; adding a server-side sort parameter is the
+   * follow-up needed to make these headers authoritative across pages.
+   */
+  const pageRows = useMemo(() => {
     const value = (lead: ApiLead) => {
       switch (sort.key) {
         case "company":
@@ -279,20 +436,16 @@ export function LeadsView() {
           return fullName(lead);
       }
     };
-    return [...filtered].sort((a, b) => {
+    return [...leads].sort((a, b) => {
       const cmp = value(a).localeCompare(value(b), undefined, {
         sensitivity: "base",
       });
       return sort.dir === "asc" ? cmp : -cmp;
     });
-  }, [filtered, sort]);
+  }, [leads, sort]);
 
-  const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount - 1);
-  const pageRows = sorted.slice(
-    currentPage * PAGE_SIZE,
-    currentPage * PAGE_SIZE + PAGE_SIZE,
-  );
 
   const allOnPageSelected =
     pageRows.length > 0 && pageRows.every((lead) => selected.has(lead.id));
@@ -418,6 +571,41 @@ export function LeadsView() {
 
   return (
     <div className="space-y-4">
+      <NextActionModal
+        target={nextActionTarget}
+        onClose={() => setNextActionTarget(null)}
+        onSaved={() => {
+          void loadLeads();
+          void loadSmartLists();
+        }}
+      />
+
+      <RecordDrawer
+        record={drawerRecord}
+        onClose={() => setDrawerRecord(null)}
+        onChanged={() => {
+          void loadLeads();
+          void loadSmartLists();
+        }}
+      />
+
+      {/* Smart lists: built-in views with live server-side counts, plus saved views */}
+      {smartLists && (
+        <SmartListBar
+          lists={smartLists.lists}
+          saved={smartLists.saved}
+          activeSmartList={activeSmartList}
+          activeSavedFilterId={activeSavedFilterId}
+          scopedToTeam={smartLists.scopedToTeam}
+          loading={smartListsLoading}
+          saveableCriteria={currentCriteria}
+          onSelectSmartList={applySmartList}
+          onSelectSavedFilter={applySavedFilter}
+          onSaveCurrentView={saveCurrentView}
+          onDeleteSavedFilter={deleteSavedView}
+        />
+      )}
+
       {/* Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 rounded-t-lg border border-zinc-200 bg-white p-3 sm:p-4 shadow-2xs">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 w-full lg:w-auto custom-scrollbar">
@@ -439,8 +627,8 @@ export function LeadsView() {
             className={cn(
               "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors border flex items-center gap-1 shrink-0 cursor-pointer",
               originFilter === "DIASPORA"
-                ? "bg-warning/10 text-warning border-warning/30 font-bold"
-                : "bg-warning/10/60 text-warning border-warning/20 hover:bg-warning/10/70",
+                ? "bg-warning/10 text-warning-strong border-warning/30 font-bold"
+                : "bg-warning/10 text-warning-strong border-warning/20 hover:bg-warning/10",
             )}
           >
             <span>🌍</span> Diaspora Leads
@@ -451,8 +639,8 @@ export function LeadsView() {
             className={cn(
               "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors border flex items-center gap-1 shrink-0 cursor-pointer",
               originFilter === "LOCAL"
-                ? "bg-success/10 text-success border-success/30 font-bold"
-                : "bg-success/10/60 text-success border-success/20 hover:bg-success/10/70",
+                ? "bg-success/10 text-success-strong border-success/30 font-bold"
+                : "bg-success/10 text-success-strong border-success/20 hover:bg-success/10",
             )}
           >
             <span>🇪🇹</span> Local Leads
@@ -464,7 +652,7 @@ export function LeadsView() {
               "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors border shrink-0 cursor-pointer",
               showSocialDrawer
                 ? "bg-info text-white border-info shadow-sm"
-                : "bg-info/10 text-info border-info/20 hover:bg-info/10",
+                : "bg-info/10 text-info-strong border-info/20 hover:bg-info/10",
             )}
           >
             <Webhook className="size-3.5" />
@@ -556,7 +744,7 @@ export function LeadsView() {
                 <span className="flex size-6 items-center justify-center rounded-full bg-info text-white text-xs font-bold">
                   ⚡
                 </span>
-                <h3 className="text-sm font-bold text-info">
+                <h3 className="text-sm font-bold text-info-strong">
                   Ethio-Real Estate Social Lead Automation Endpoint
                 </h3>
               </div>
@@ -574,11 +762,11 @@ export function LeadsView() {
                   setCopiedUrl(true);
                   setTimeout(() => setCopiedUrl(false), 2000);
                 }}
-                className="flex items-center gap-1.5 rounded-md border border-info/20 bg-white px-3 py-1.5 text-xs font-semibold text-info hover:bg-info/10 shadow-2xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 rounded-md border border-info/20 bg-white px-3 py-1.5 text-xs font-semibold text-info-strong hover:bg-info/10 shadow-2xs transition-colors cursor-pointer"
               >
                 {copiedUrl ? (
                   <>
-                    <Check className="size-3.5 text-success" />
+                    <Check className="size-3.5 text-success-strong" />
                     <span>Copied Webhook URL</span>
                   </>
                 ) : (
@@ -784,6 +972,8 @@ export function LeadsView() {
                       ) : null}
                     </div>
                   </th>
+                  <th className="px-3 py-3">{t("workspace.responseTime")}</th>
+                  <th className="px-3 py-3">{t("workspace.nextAction")}</th>
                   <th className="px-3 py-3">AI Score & Action</th>
                   <th
                     onClick={() => toggleSort("owner")}
@@ -838,33 +1028,37 @@ export function LeadsView() {
                           />
                         </td>
                         <td className="px-3 py-3 font-semibold text-zinc-900">
-                          <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openDrawer(lead)}
+                            className="flex w-full items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                          >
                             <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary text-[11px] font-extrabold shrink-0">
                               {initials(fullName(lead))}
                             </span>
-                            <div className="min-w-0">
-                              <p className="truncate font-semibold text-zinc-900">
+                            <span className="min-w-0">
+                              <span className="block truncate font-semibold text-zinc-900 group-hover:text-primary group-hover:underline">
                                 {fullName(lead)}
-                              </p>
+                              </span>
                               {lead.email || lead.phone ? (
-                                <p className="truncate text-[11px] text-zinc-400 font-normal">
+                                <span className="block truncate text-[11px] text-zinc-400 font-normal">
                                   {[lead.phone, lead.email].filter(Boolean).join(" · ")}
-                                </p>
+                                </span>
                               ) : null}
-                            </div>
-                          </div>
+                            </span>
+                          </button>
                         </td>
                         <td className="px-3 py-3 text-zinc-600 font-medium">
                           {lead.company || "—"}
                         </td>
                         <td className="px-3 py-3">
                           {isDiaspora ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-bold text-warning border border-warning/20">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-bold text-warning-strong border border-warning/20">
                               <span>{lead.diasporaTag?.flag || "🌍"}</span>
                               <span>{lead.diasporaTag?.originCountry}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success border border-success/20/60">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success-strong border border-success/20">
                               <span>🇪🇹</span> Local Ethiopia
                             </span>
                           )}
@@ -883,6 +1077,21 @@ export function LeadsView() {
                           </span>
                         </td>
                         <td className="px-3 py-3">
+                          <ResponseTimeBadge responseTime={lead.responseTime} />
+                        </td>
+                        <td className="px-3 py-3">
+                          <NextActionCell
+                            nextAction={lead.nextAction}
+                            onSchedule={() =>
+                              setNextActionTarget({
+                                entityType: "Lead",
+                                entityId: lead.id,
+                                contactName: fullName(lead),
+                              })
+                            }
+                          />
+                        </td>
+                        <td className="px-3 py-3">
                           {lead.aiScore ? (
                             <button
                               type="button"
@@ -899,7 +1108,7 @@ export function LeadsView() {
                               >
                                 {lead.aiScore.score}
                               </span>
-                              <span className="text-[11px] font-semibold text-info underline underline-offset-2 decoration-purple-300 group-hover/ai:decoration-purple-600">
+                              <span className="text-[11px] font-semibold text-info-strong underline underline-offset-2 decoration-purple-300 group-hover/ai:decoration-purple-600">
                                 {lead.aiScore.intent}
                               </span>
                             </button>
@@ -917,7 +1126,7 @@ export function LeadsView() {
                                 type="button"
                                 title="Convert to Customer"
                                 onClick={() => setConvertLead(lead)}
-                                className="rounded p-1 text-success hover:bg-success/10 hover:text-success transition-colors"
+                                className="rounded p-1 text-success-strong hover:bg-success/10 hover:text-success-strong transition-colors"
                               >
                                 <UserRoundCheck className="size-4" />
                               </button>
@@ -984,14 +1193,18 @@ export function LeadsView() {
                           <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-extrabold shrink-0 border border-primary/20">
                             {initials(fullName(lead))}
                           </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-zinc-900 leading-tight">
+                          <button
+                            type="button"
+                            onClick={() => openDrawer(lead)}
+                            className="min-w-0 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                          >
+                            <span className="block truncate text-sm font-bold text-zinc-900 leading-tight">
                               {fullName(lead)}
-                            </p>
+                            </span>
                             <span className="text-[11px] text-zinc-400 font-medium truncate block">
                               {lead.company || "Individual Buyer"}
                             </span>
-                          </div>
+                          </button>
                         </div>
                       </div>
 
@@ -1001,7 +1214,7 @@ export function LeadsView() {
                             type="button"
                             title="Convert to Customer"
                             onClick={() => setConvertLead(lead)}
-                            className="p-1.5 text-success hover:bg-success/10 rounded-lg transition-colors"
+                            className="p-1.5 text-success-strong hover:bg-success/10 rounded-lg transition-colors"
                           >
                             <UserRoundCheck className="size-4" />
                           </button>
@@ -1037,12 +1250,12 @@ export function LeadsView() {
                       </span>
 
                       {isDiaspora ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning border border-warning/20">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-strong border border-warning/20">
                           <span>{lead.diasporaTag?.flag || "🌍"}</span>
                           <span>{lead.diasporaTag?.originCountry}</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success border border-success/20">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success-strong border border-success/20">
                           <span>🇪🇹</span> Local
                         </span>
                       )}
@@ -1060,6 +1273,22 @@ export function LeadsView() {
                           <span className="opacity-75">({lead.aiScore.intent})</span>
                         </button>
                       ) : null}
+                    </div>
+
+                    {/* Response time and next action, the two follow-up
+                        signals an agent needs before picking up the phone. */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <ResponseTimeBadge responseTime={lead.responseTime} />
+                      <NextActionCell
+                        nextAction={lead.nextAction}
+                        onSchedule={() =>
+                          setNextActionTarget({
+                            entityType: "Lead",
+                            entityId: lead.id,
+                            contactName: fullName(lead),
+                          })
+                        }
+                      />
                     </div>
 
                     {/* Contact Info */}
@@ -1106,9 +1335,9 @@ export function LeadsView() {
           {/* Pagination Footer */}
           <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50/50 px-4 py-3 text-xs text-zinc-600">
             <p>
-              Showing {sorted.length === 0 ? 0 : currentPage * PAGE_SIZE + 1} to{" "}
-              {Math.min((currentPage + 1) * PAGE_SIZE, sorted.length)} of{" "}
-              <span className="font-semibold text-zinc-900">{sorted.length}</span> leads
+              Showing {total === 0 ? 0 : currentPage * PAGE_SIZE + 1} to{" "}
+              {Math.min((currentPage + 1) * PAGE_SIZE, total)} of{" "}
+              <span className="font-semibold text-zinc-900">{total}</span> leads
             </p>
             <div className="flex items-center gap-1">
               <Button
@@ -1207,6 +1436,9 @@ export function LeadsView() {
                     className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                     placeholder="+251 91 123 4567"
                   />
+                  {/* Warns at the phone field rather than at submit, where the
+                      server already hard-blocks a duplicate. */}
+                  <DuplicateWarning phone={form.phone} className="mt-1.5" />
                 </div>
               </div>
               <div>
@@ -1505,7 +1737,7 @@ function LeadConvertModal({
       <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 shadow-xl space-y-4">
         <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
           <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <UserRoundCheck className="size-5 text-success" />
+            <UserRoundCheck className="size-5 text-success-strong" />
             Convert Lead to Customer
           </h2>
           <button
@@ -1517,11 +1749,11 @@ function LeadConvertModal({
           </button>
         </div>
         <p className="text-xs text-zinc-600 leading-relaxed">
-          Converting <strong className="text-zinc-900">{fullName(lead)}</strong> will automatically create a new active Customer profile, copy all contact information, and update the lead status to <strong className="text-success font-semibold">WON</strong>.
+          Converting <strong className="text-zinc-900">{fullName(lead)}</strong> will automatically create a new active Customer profile, copy all contact information, and update the lead status to <strong className="text-success-strong font-semibold">WON</strong>.
         </p>
-        <div className="rounded-lg bg-success/10 p-3 text-xs text-success border border-success/20">
+        <div className="rounded-lg bg-success/10 p-3 text-xs text-success-strong border border-success/20">
           <p className="font-bold mb-1">Target Customer Details:</p>
-          <ul className="space-y-0.5 text-[11px] text-success">
+          <ul className="space-y-0.5 text-[11px] text-success-strong">
             <li>• Name: {fullName(lead)}</li>
             <li>• Email: {lead.email || "N/A"}</li>
             <li>• Phone: {lead.phone || "N/A"}</li>
@@ -1587,14 +1819,14 @@ function AiScoringDrawer({
       </div>
 
       {/* Score Ring / Badge */}
-      <div className="my-5 flex items-center justify-between rounded-lg bg-info/10/70 p-4 border border-info">
+      <div className="my-5 flex items-center justify-between rounded-lg bg-info/10 p-4 border border-info">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-info">
+          <p className="text-xs font-semibold uppercase tracking-wider text-info-strong">
             Lead Score
           </p>
-          <p className="text-3xl font-extrabold text-info mt-0.5">
+          <p className="text-3xl font-extrabold text-info-strong mt-0.5">
             {score.score}{" "}
-            <span className="text-sm font-normal text-info">/ 100</span>
+            <span className="text-sm font-normal text-info-strong">/ 100</span>
           </p>
         </div>
         <div className="text-right">
@@ -1636,11 +1868,11 @@ function AiScoringDrawer({
       </div>
 
       {/* Suggested Next Action */}
-      <div className="mb-5 rounded-lg bg-warning/10 p-3.5 border border-warning/20/60">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-warning mb-1 flex items-center gap-1.5">
+      <div className="mb-5 rounded-lg bg-warning/10 p-3.5 border border-warning/20">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-warning-strong mb-1 flex items-center gap-1.5">
           <span>💡</span> Recommended Smart Action
         </h3>
-        <p className="text-xs leading-relaxed text-warning/90 font-medium">
+        <p className="text-xs leading-relaxed text-warning-strong/90 font-medium">
           {score.suggestedNextAction}
         </p>
       </div>

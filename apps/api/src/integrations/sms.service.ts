@@ -604,7 +604,11 @@ export class EthioTelecomSmsService {
       try {
         // Attempt 1: with configured sender + from
         let { response, data } = await sendCandidate(senderName, identifier);
-        let primaryError = data?.response?.errors?.[0] || data?.error || data?.message || data?.response?.message;
+        let primaryError =
+          data?.response?.errors?.[0] ||
+          data?.error ||
+          data?.message ||
+          data?.response?.message;
 
         // If attempt 1 failed, try sender-only
         if (!isSuccess(response, data) && senderName && identifier) {
@@ -620,14 +624,18 @@ export class EthioTelecomSmsService {
         }
 
         // If still failed and no explicit contact/balance/account error, try from-only
-        const isExplicitAccountOrContactError = primaryError && (
-          primaryError.includes('unverified contact') ||
-          primaryError.includes('balance') ||
-          primaryError.includes('blocked') ||
-          primaryError.includes('opt-out')
-        );
+        const isExplicitAccountOrContactError =
+          primaryError &&
+          (primaryError.includes('unverified contact') ||
+            primaryError.includes('balance') ||
+            primaryError.includes('blocked') ||
+            primaryError.includes('opt-out'));
 
-        if (!isSuccess(response, data) && identifier && !isExplicitAccountOrContactError) {
+        if (
+          !isSuccess(response, data) &&
+          identifier &&
+          !isExplicitAccountOrContactError
+        ) {
           this.logger.warn(
             `[AfroMessage Retry] HTTP ${response.status}: ${JSON.stringify(data)}. Retrying with identifier only...`,
           );

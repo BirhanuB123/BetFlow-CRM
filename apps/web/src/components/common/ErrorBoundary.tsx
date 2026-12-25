@@ -62,7 +62,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </p>
 
               {process.env.NODE_ENV === 'development' && this.state.error && (
-                <details className="mt-3 text-xs bg-destructive/10/50 dark:bg-destructive p-2.5 rounded font-mono overflow-auto max-h-40">
+                <details className="mt-3 text-xs bg-destructive/10 dark:bg-destructive p-2.5 rounded font-mono overflow-auto max-h-40">
                   <summary className="cursor-pointer font-medium text-destructive dark:text-destructive mb-1">
                     Technical Stack Trace
                   </summary>

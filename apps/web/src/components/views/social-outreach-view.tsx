@@ -118,7 +118,7 @@ function formatTelegramPreview(text: string) {
     .replace(/&lt;\/i&gt;/gi, "</i>")
     .replace(/&lt;u&gt;/gi, "<u>")
     .replace(/&lt;\/u&gt;/gi, "</u>")
-    .replace(/&lt;code&gt;/gi, "<code class='bg-muted text-warning px-1 rounded text-[11px]'>")
+    .replace(/&lt;code&gt;/gi, "<code class='bg-muted text-warning-strong px-1 rounded text-[11px]'>")
     .replace(/&lt;\/code&gt;/gi, "</code>");
 
   formatted = formatted.replace(
@@ -135,13 +135,13 @@ const channelConfig: Record<
 > = {
   TELEGRAM: {
     label: "Telegram Channel",
-    badge: "bg-info/10 text-info border-info/20 font-bold",
+    badge: "bg-info/10 text-info-strong border-info/20 font-bold",
     icon: Send,
     connected: true,
   },
   SMS: {
     label: "SMS Direct Alert",
-    badge: "bg-warning/10 text-warning border-warning/20 font-medium",
+    badge: "bg-warning/10 text-warning-strong border-warning/20 font-medium",
     icon: Smartphone,
     connected: false,
   },
@@ -304,7 +304,7 @@ export function SocialOutreachView() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-info/10 text-info">
+              <div className="flex size-9 items-center justify-center rounded-lg bg-info/10 text-info-strong">
                 <Megaphone className="size-5" />
               </div>
               <div>
@@ -485,10 +485,10 @@ export function SocialOutreachView() {
                   </div>
 
                   {form.channel !== "TELEGRAM" && form.channel !== "SMS" && (
-                    <div className="rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning flex items-start gap-2">
-                      <AlertCircle className="size-4 text-warning shrink-0 mt-0.5" />
+                    <div className="rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning-strong flex items-start gap-2">
+                      <AlertCircle className="size-4 text-warning-strong shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-bold text-warning">Channel Integration Not Connected</p>
+                        <p className="font-bold text-warning-strong">Channel Integration Not Connected</p>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
                           {form.channel === "FACEBOOK"
                             ? "Meta / Facebook Marketing API is not configured yet."
@@ -500,10 +500,10 @@ export function SocialOutreachView() {
                   )}
 
                   {form.channel === "SMS" && (
-                    <div className="rounded-lg border border-success/30 bg-success/10 p-2.5 text-xs text-success flex items-start gap-2">
-                      <Sparkles className="size-4 text-success shrink-0 mt-0.5" />
+                    <div className="rounded-lg border border-success/30 bg-success/10 p-2.5 text-xs text-success-strong flex items-start gap-2">
+                      <Sparkles className="size-4 text-success-strong shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-bold text-success">Ethio Telecom & AfroMessage SMS Gateway Active</p>
+                        <p className="font-bold text-success-strong">Ethio Telecom & AfroMessage SMS Gateway Active</p>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
                           Broadcast SMS will be dispatched directly to your CRM phone contacts with live status logging in the SMS Outbox.
                         </p>
@@ -739,8 +739,8 @@ export function SocialOutreachView() {
 
                       <td className="px-4 py-3">
                         {c.status === "SENT" ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-[11px] font-bold text-success">
-                            <CheckCircle2 className="size-3 text-success" />
+                          <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-[11px] font-bold text-success-strong">
+                            <CheckCircle2 className="size-3 text-success-strong" />
                             SENT
                           </span>
                         ) : c.status === "FAILED" ? (
@@ -749,8 +749,8 @@ export function SocialOutreachView() {
                             FAILED
                           </span>
                         ) : c.status === "SCHEDULED" ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-[11px] font-bold text-warning">
-                            <Clock className="size-3 text-warning" />
+                          <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-[11px] font-bold text-warning-strong">
+                            <Clock className="size-3 text-warning-strong" />
                             SCHEDULED
                           </span>
                         ) : (
@@ -833,8 +833,8 @@ export function SocialOutreachView() {
                   </p>
                   <div className="mt-0.5">
                     {activePreviewModal.status === "SENT" ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-1.5 py-0.5 text-[10px] font-bold text-success">
-                        <CheckCircle2 className="size-3 text-success" />
+                      <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-1.5 py-0.5 text-[10px] font-bold text-success-strong">
+                        <CheckCircle2 className="size-3 text-success-strong" />
                         SENT
                       </span>
                     ) : activePreviewModal.status === "FAILED" ? (
@@ -852,7 +852,7 @@ export function SocialOutreachView() {
               </div>
 
               <div className="rounded-xl border border-info/20 bg-info/10 p-4">
-                <p className="text-[11px] font-bold text-info mb-1.5">
+                <p className="text-[11px] font-bold text-info-strong mb-1.5">
                   Message Body Sent to Channel:
                 </p>
                 <p className="text-xs font-mono text-slate-800 leading-relaxed whitespace-pre-line bg-white p-3 rounded-lg border border-info/20">

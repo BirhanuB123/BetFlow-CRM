@@ -1,9 +1,9 @@
 /**
  * Shared customer types used by both apps/api and apps/web.
- * Extracted from:
- *   - apps/api/src/customers/customers.types.ts
- *   - apps/web/src/features/leads/crm-data.ts
+ * Extracted from apps/api/src/crm/customers/customers.types.ts.
  */
+import type { LeadOriginInfo } from "../utils/phone.utils.js";
+import type { NextAction } from "./workspace.types.js";
 
 // ─── Input Types (API) ─────────────────────────────────────────────────────────
 
@@ -42,24 +42,30 @@ export type Customer = {
   status: CustomerStatus;
 };
 
+/**
+ * A customer exactly as `GET /customers` returns it — the scalar columns on the
+ * Prisma `Customer` model plus the `customerInclude` relations and the derived
+ * fields the service attaches.
+ */
 export type ApiCustomer = {
   id: string;
   firstName: string;
   lastName: string;
   email: string | null;
   phone: string | null;
-  nationalId?: string | null;
-  tinNumber?: string | null;
-  address?: string | null;
-  city?: string | null;
-  country?: string | null;
+  title?: string | null;
+  accountId?: string | null;
+  account?: { id: string; name: string } | null;
   createdAt?: string;
-  updatedAt?: string;
   _count: {
     deals: number;
     reservations: number;
     contracts: number;
   };
+  /** Derived from the phone's country code by classifyLeadOrigin. */
+  diasporaTag?: LeadOriginInfo;
+  /** The agreed next step on this contact, or null when nothing is scheduled. */
+  nextAction?: NextAction | null;
 };
 
 export type CustomerOption = {

@@ -21,6 +21,7 @@ import { CrmTable } from "@/components/tables/crm-table";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/ui/stat-card";
 import { apiFetch } from "@/lib/api";
+import { formatCurrency } from "@/lib/currency";
 import { useTranslation } from "@/lib/i18n/language-context";
 import type {
   BankSlipSubmissionResult,
@@ -182,13 +183,6 @@ export default function CustomerPortalPage() {
     void loadPortalData();
   }, []);
 
-  const formatCurrency = (val: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0,
-    }).format(val);
-
   const formatDate = (val?: string) => {
     if (!val) return "-";
     const d = new Date(val);
@@ -208,14 +202,14 @@ export default function CustomerPortalPage() {
       case "ACTIVE":
       case "SIGNED":
         return (
-          <span className="rounded-md bg-success/10 px-2 py-1 text-xs font-medium text-success">
+          <span className="rounded-md bg-success/10 px-2 py-1 text-xs font-medium text-success-strong">
             {status}
           </span>
         );
       case "PENDING":
       case "RESERVED":
         return (
-          <span className="rounded-md bg-warning/10 px-2 py-1 text-xs font-medium text-warning">
+          <span className="rounded-md bg-warning/10 px-2 py-1 text-xs font-medium text-warning-strong">
             {status}
           </span>
         );
@@ -283,7 +277,7 @@ export default function CustomerPortalPage() {
       {/* Header Profile / Welcome Banner */}
       <div className="mb-6 flex flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-full bg-info/10 text-info">
+          <div className="flex size-12 items-center justify-center rounded-full bg-info/10 text-info-strong">
             <UserCheck className="size-6" />
           </div>
           <div>
@@ -302,7 +296,7 @@ export default function CustomerPortalPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-success/20 bg-success/10 px-3 py-1.5 text-xs font-medium text-success">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-success/20 bg-success/10 px-3 py-1.5 text-xs font-medium text-success-strong">
             <ShieldCheck className="size-3.5" />
             Verified Customer Access
           </span>
@@ -320,7 +314,7 @@ export default function CustomerPortalPage() {
           onClick={() => setActiveTab("overview")}
           className={`border-b-2 px-4 py-2.5 transition-colors ${
             activeTab === "overview"
-              ? "border-info text-info font-semibold"
+              ? "border-info text-info-strong font-semibold"
               : "border-transparent text-zinc-500 hover:text-zinc-800"
           }`}
         >
@@ -331,7 +325,7 @@ export default function CustomerPortalPage() {
           onClick={() => setActiveTab("schedules")}
           className={`border-b-2 px-4 py-2.5 transition-colors ${
             activeTab === "schedules"
-              ? "border-info text-info font-semibold"
+              ? "border-info text-info-strong font-semibold"
               : "border-transparent text-zinc-500 hover:text-zinc-800"
           }`}
         >
@@ -342,7 +336,7 @@ export default function CustomerPortalPage() {
           onClick={() => setActiveTab("contracts")}
           className={`border-b-2 px-4 py-2.5 transition-colors ${
             activeTab === "contracts"
-              ? "border-info text-info font-semibold"
+              ? "border-info text-info-strong font-semibold"
               : "border-transparent text-zinc-500 hover:text-zinc-800"
           }`}
         >
@@ -353,7 +347,7 @@ export default function CustomerPortalPage() {
           onClick={() => setActiveTab("invoices")}
           className={`border-b-2 px-4 py-2.5 transition-colors ${
             activeTab === "invoices"
-              ? "border-info text-info font-semibold"
+              ? "border-info text-info-strong font-semibold"
               : "border-transparent text-zinc-500 hover:text-zinc-800"
           }`}
         >
@@ -364,7 +358,7 @@ export default function CustomerPortalPage() {
           onClick={() => setActiveTab("api")}
           className={`border-b-2 px-4 py-2.5 transition-colors ${
             activeTab === "api"
-              ? "border-info text-info font-semibold"
+              ? "border-info text-info-strong font-semibold"
               : "border-transparent text-zinc-500 hover:text-zinc-800"
           }`}
         >
@@ -495,7 +489,7 @@ export default function CustomerPortalPage() {
             </div>
             <div className="rounded-xl border border-zinc-200 bg-white p-4">
               <p className="text-sm text-zinc-500">Total Paid</p>
-              <p className="mt-2 text-2xl font-bold text-success">
+              <p className="mt-2 text-2xl font-bold text-success-strong">
                 {formatCurrency(schedulesData?.summary?.totalPaid ?? 90000)}
               </p>
             </div>
@@ -699,7 +693,7 @@ export default function CustomerPortalPage() {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className={`rounded px-2 py-0.5 font-mono text-xs font-bold ${ep.method === "POST" ? "bg-success/10 text-success" : "bg-info/10 text-info"}`}
+                    className={`rounded px-2 py-0.5 font-mono text-xs font-bold ${ep.method === "POST" ? "bg-success/10 text-success-strong" : "bg-info/10 text-info-strong"}`}
                   >
                     {ep.method}
                   </span>
@@ -807,8 +801,8 @@ export default function CustomerPortalPage() {
 
               {/* Success Notification */}
               {slipResult ? (
-                <div className="rounded-lg bg-success/10 p-3.5 border border-success/20 text-xs text-success space-y-1">
-                  <p className="font-bold flex items-center gap-1 text-success">
+                <div className="rounded-lg bg-success/10 p-3.5 border border-success/20 text-xs text-success-strong space-y-1">
+                  <p className="font-bold flex items-center gap-1 text-success-strong">
                     <CheckCircle2 className="size-4" /> Bank Slip Submitted!
                   </p>
                   <p>
@@ -820,7 +814,7 @@ export default function CustomerPortalPage() {
                       {slipResult.referenceNumber}
                     </code>
                   </p>
-                  <p className="text-[11px] text-success">
+                  <p className="text-[11px] text-success-strong">
                     Finance team has been notified to verify your payment.
                   </p>
                 </div>

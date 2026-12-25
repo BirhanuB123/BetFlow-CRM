@@ -1176,7 +1176,6 @@ export class InMemoryService {
     },
   ];
 
-
   private readonly salesDashboardReport: ReportMetric[] = [
     {
       label: 'Booked revenue',

@@ -165,8 +165,8 @@ const input =
   "h-9 rounded-md border border-slate-200 bg-white px-3 text-sm outline-none focus:border-primary/40 shadow-2xs";
 
 const unitStatusClass: Record<string, string> = {
-  AVAILABLE: "bg-success/10 text-success border-success/20 font-semibold",
-  RESERVED: "bg-warning/10 text-warning border-warning/20 font-semibold",
+  AVAILABLE: "bg-success/10 text-success-strong border-success/20 font-semibold",
+  RESERVED: "bg-warning/10 text-warning-strong border-warning/20 font-semibold",
   SOLD: "bg-slate-100 text-slate-700 border-slate-200 font-semibold",
 };
 
@@ -1073,7 +1073,7 @@ function ConstructionMilestonesWidget({
                     isCurrent
                       ? "border-primary/30 bg-primary/10 font-semibold text-primary shadow-2xs"
                       : isPast
-                        ? "border-slate-200 bg-success/10/40 text-slate-700"
+                        ? "border-slate-200 bg-success/10 text-slate-700"
                         : "border-slate-100 bg-white text-slate-400 opacity-75",
                   )}
                 >
@@ -1105,7 +1105,7 @@ function ConstructionMilestonesWidget({
                       isCurrent
                         ? "bg-primary text-white border-primary"
                         : isPast
-                          ? "bg-success/10 text-success border-success/20"
+                          ? "bg-success/10 text-success-strong border-success/20"
                           : "bg-slate-100 text-slate-500 border-slate-200",
                     )}
                   >
@@ -1777,7 +1777,7 @@ export default function ProjectDetailPage() {
                     <h1 className="text-xl font-extrabold text-slate-900">
                       {project.name}
                     </h1>
-                    <span className="rounded-full bg-success/10 border border-success/20 px-3 py-1 text-xs font-bold text-success">
+                    <span className="rounded-full bg-success/10 border border-success/20 px-3 py-1 text-xs font-bold text-success-strong">
                       {project.status}
                     </span>
                   </div>
@@ -1822,19 +1822,19 @@ export default function ProjectDetailPage() {
                   </div>
 
                   <div className="rounded-lg bg-success/10 p-2.5 border border-success/20">
-                    <p className="text-[10px] font-semibold text-success uppercase">
+                    <p className="text-[10px] font-semibold text-success-strong uppercase">
                       Available Units
                     </p>
-                    <p className="text-sm font-extrabold text-success mt-0.5">
+                    <p className="text-sm font-extrabold text-success-strong mt-0.5">
                       {project.availableUnitsCount ?? 0} Units
                     </p>
                   </div>
 
                   <div className="rounded-lg bg-warning/10 p-2.5 border border-warning/20">
-                    <p className="text-[10px] font-semibold text-warning uppercase">
+                    <p className="text-[10px] font-semibold text-warning-strong uppercase">
                       Reserved Holds
                     </p>
-                    <p className="text-sm font-extrabold text-warning mt-0.5">
+                    <p className="text-sm font-extrabold text-warning-strong mt-0.5">
                       {project.reservedUnitsCount ?? 0} Units
                     </p>
                   </div>
@@ -2103,7 +2103,7 @@ export default function ProjectDetailPage() {
                   {project.videoUrl && (
                     <div className="rounded-lg bg-info/10 p-4 border border-info/20 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Video className="size-5 text-info" />
+                        <Video className="size-5 text-info-strong" />
                         <div>
                           <p className="text-xs font-bold text-slate-900">
                             Virtual Video Walkthrough

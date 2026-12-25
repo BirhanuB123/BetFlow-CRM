@@ -37,6 +37,25 @@ model User {
   notes             Note[]
   uploadedDocuments Document[]     @relation("DocumentUploader")
   reviewedDocuments Document[]     @relation("DocumentReviewer")
+  savedFilters      SavedFilter[]
+}
+
+/// A user-saved list view over leads or customers. Built-in smart lists are
+/// defined in code; this stores only the filters a user chose to keep.
+model SavedFilter {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  entityType String // Lead | Customer
+  criteria   Json
+  isShared   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, entityType, name])
+  @@index([userId, entityType])
+  @@index([entityType, isShared])
 }
 
 model Role {
@@ -149,7 +168,7 @@ model Unit {
   unitNumber String
   type       String // e.g., APARTMENT, OFFICE, SHOP
   status     String  @default("AVAILABLE") // AVAILABLE, RESERVED, SOLD
-  price      Decimal @db.Decimal(10, 2)
+  price      Decimal @db.Decimal(14, 2)
   area       Float?
 
   deals        Deal[]
@@ -275,7 +294,7 @@ model DealStage {
 model Deal {
   id         String    @id @default(uuid())
   name       String
-  value      Decimal   @db.Decimal(10, 2)
+  value      Decimal   @db.Decimal(14, 2)
   stageId    String
   stage      DealStage @relation(fields: [stageId], references: [id])
   customerId String
@@ -555,8 +574,8 @@ model Campaign {
   status         String    @default("DRAFT")
   startDate      DateTime?
   endDate        DateTime?
-  budget         Decimal?  @db.Decimal(10, 2)
-  cost           Decimal?  @db.Decimal(10, 2)
+  budget         Decimal?  @db.Decimal(14, 2)
+  cost           Decimal?  @db.Decimal(14, 2)
   recipientCount Int?
   clicks         Int       @default(0)
   targetUrl      String?

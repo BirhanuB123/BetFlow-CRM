@@ -28,10 +28,13 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-success-foreground: var(--success-foreground);
+  --color-success-strong: var(--success-strong);
   --color-success: var(--success);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-strong: var(--warning-strong);
   --color-warning: var(--warning);
   --color-info-foreground: var(--info-foreground);
+  --color-info-strong: var(--info-strong);
   --color-info: var(--info);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -77,6 +80,14 @@
   --warning-foreground: oklch(0.145 0 0);
   --info: oklch(0.60 0.15 230);
   --info-foreground: oklch(0.985 0 0);
+
+  /* Accessible text variants. The base --success/--warning/--info values are
+     tuned as fills and only reach 3.22:1, 2.15:1 and 3.69:1 against white, so
+     they fail WCAG AA (4.5:1) as body text. Use the -strong variants whenever a
+     semantic color carries text; keep the base tokens for fills and borders. */
+  --success-strong: oklch(0.545 0.163 149.214); /* #008835 — 4.57:1 on white */
+  --warning-strong: oklch(0.57 0.165 70.08); /* #b26000 — 4.59:1 on white */
+  --info-strong: oklch(0.555 0.128 230); /* #007faf — 4.52:1 on white */
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: #4f46e5;
@@ -119,6 +130,12 @@
   --warning-foreground: oklch(0.145 0 0);
   --info: oklch(0.68 0.14 237.32);
   --info-foreground: oklch(0.145 0 0);
+
+  /* On the dark background these already clear AA (8.03:1, 9.23:1, 7.01:1), so
+     the -strong variants track the base tokens rather than darkening further. */
+  --success-strong: oklch(0.696 0.17 162.48);
+  --warning-strong: oklch(0.769 0.188 70.08);
+  --info-strong: oklch(0.68 0.14 237.32);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);

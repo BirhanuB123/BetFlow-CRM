@@ -36,9 +36,9 @@ export function ConfirmModal({
       badgeText: "bg-destructive/10 text-destructive border-destructive/20",
     },
     warning: {
-      iconBg: "bg-warning/10 text-warning border-warning/20",
+      iconBg: "bg-warning/10 text-warning-strong border-warning/20",
       confirmBtn: "bg-warning hover:bg-warning text-white shadow-sm",
-      badgeText: "bg-warning/10 text-warning border-warning/20",
+      badgeText: "bg-warning/10 text-warning-strong border-warning/20",
     },
     indigo: {
       iconBg: "bg-primary/10 text-primary border-primary/20",

@@ -19,6 +19,10 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { TableSkeleton } from "@/components/ui/skeleton-loaders";
+import {
+  NextActionModal,
+  type NextActionTarget,
+} from "@/components/workspace/next-action-modal";
 import { useTranslation } from "@/lib/i18n/language-context";
 import type {
   CallLogItem,
@@ -53,6 +57,8 @@ export function CallsView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [socketConnected, setSocketConnected] = useState(false);
+  const [nextActionTarget, setNextActionTarget] =
+    useState<NextActionTarget | null>(null);
 
   // New Call Form State
   const [form, setForm] = useState({
@@ -72,8 +78,8 @@ export function CallsView() {
       setLoading(true);
       const [callsData, leadsData, customersData] = await Promise.all([
         apiFetch<CallLogItem[]>("/calls").catch(() => []),
-        apiFetch<LeadOption[]>("/leads").catch(() => []),
-        apiFetch<CustomerOption[]>("/customers").catch(() => []),
+        apiFetch<LeadOption[]>("/leads/options").catch(() => []),
+        apiFetch<CustomerOption[]>("/customers/options").catch(() => []),
       ]);
       setCalls(callsData || []);
       setLeads(leadsData || []);
@@ -169,6 +175,7 @@ export function CallsView() {
   };
 
   const handleCompleteCall = async (id: string) => {
+    const call = calls.find((c) => c.id === id);
     try {
       const updated = await apiFetch<CallLogItem>(`/calls/${id}/complete`, {
         method: "POST",
@@ -179,6 +186,23 @@ export function CallsView() {
       });
 
       setCalls((prev) => prev.map((c) => (c.id === id ? updated : c)));
+
+      // Logging a call is only half the job: prompt for the agreed next step so
+      // the contact does not fall out of the follow-up queue.
+      const source = call ?? updated;
+      if (source.customerId) {
+        setNextActionTarget({
+          entityType: "Customer",
+          entityId: source.customerId,
+          contactName: source.customerName ?? source.subject,
+        });
+      } else if (source.leadId) {
+        setNextActionTarget({
+          entityType: "Lead",
+          entityId: source.leadId,
+          contactName: source.leadName ?? source.subject,
+        });
+      }
     } catch {
       // Error handling
     }
@@ -210,6 +234,12 @@ export function CallsView() {
 
   return (
     <div className="space-y-6">
+      <NextActionModal
+        target={nextActionTarget}
+        onClose={() => setNextActionTarget(null)}
+        onSaved={() => void loadData()}
+      />
+
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
         <div>
@@ -219,7 +249,7 @@ export function CallsView() {
               {t("calls.title")}
             </h2>
             {socketConnected && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success border border-success/20">
+              <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success-strong border border-success/20">
                 <span className="size-1.5 rounded-full bg-success animate-ping" />
                 Real-Time Socket Connected
               </span>
@@ -322,7 +352,7 @@ export function CallsView() {
                           Lead: {call.leadName}
                         </span>
                       ) : call.customerName ? (
-                        <span className="font-medium text-success">
+                        <span className="font-medium text-success-strong">
                           Customer: {call.customerName}
                         </span>
                       ) : (
@@ -332,10 +362,10 @@ export function CallsView() {
 
                     <td className="py-3.5 px-4">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
-                        {call.callType === "OUTBOUND" && <PhoneOutgoing className="size-3 text-info" />}
-                        {call.callType === "INBOUND" && <PhoneIncoming className="size-3 text-success" />}
-                        {call.callType === "TELEGRAM" && <Send className="size-3 text-info" />}
-                        {call.callType === "WHATSAPP" && <MessageCircle className="size-3 text-success" />}
+                        {call.callType === "OUTBOUND" && <PhoneOutgoing className="size-3 text-info-strong" />}
+                        {call.callType === "INBOUND" && <PhoneIncoming className="size-3 text-success-strong" />}
+                        {call.callType === "TELEGRAM" && <Send className="size-3 text-info-strong" />}
+                        {call.callType === "WHATSAPP" && <MessageCircle className="size-3 text-success-strong" />}
                         {call.callType}
                       </span>
                     </td>
@@ -359,12 +389,12 @@ export function CallsView() {
 
                     <td className="py-3.5 px-4">
                       {call.status === "COMPLETED" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success">
-                          <CheckCircle2 className="size-3 text-success" /> Completed
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success-strong">
+                          <CheckCircle2 className="size-3 text-success-strong" /> Completed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-[11px] font-semibold text-warning">
-                          <Clock className="size-3 text-warning" /> Pending
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-[11px] font-semibold text-warning-strong">
+                          <Clock className="size-3 text-warning-strong" /> Pending
                         </span>
                       )}
                     </td>
@@ -375,7 +405,7 @@ export function CallsView() {
                           <button
                             onClick={() => handleCompleteCall(call.id)}
                             title="Mark as Completed"
-                            className="rounded-lg bg-success/10 p-1.5 text-success hover:bg-success/10 transition-colors"
+                            className="rounded-lg bg-success/10 p-1.5 text-success-strong hover:bg-success/10 transition-colors"
                           >
                             <Check className="size-4" />
                           </button>

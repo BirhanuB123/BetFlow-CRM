@@ -19,9 +19,9 @@ type AgingRow = {
 };
 
 const riskClass: Record<string, string> = {
-  Low: "bg-success/10 text-success border-success/20",
-  Medium: "bg-warning/10 text-warning border-warning/20",
-  High: "bg-warning/10 text-warning border-warning/20",
+  Low: "bg-success/10 text-success-strong border-success/20",
+  Medium: "bg-warning/10 text-warning-strong border-warning/20",
+  High: "bg-warning/10 text-warning-strong border-warning/20",
   Critical: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
@@ -97,7 +97,7 @@ export default function PaymentAgingReportPage() {
             </Link>
             <div className="h-4 w-px bg-border hidden sm:block" />
             <div className="flex items-center gap-2 text-foreground font-bold text-sm">
-              <Clock className="size-4 text-warning" />
+              <Clock className="size-4 text-warning-strong" />
               <span>Payment Aging & Risk Analytics</span>
             </div>
           </div>

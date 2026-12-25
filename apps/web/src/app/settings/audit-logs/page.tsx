@@ -22,7 +22,7 @@ type AuditLogItem = {
 
 const severityClass = {
   Info: "bg-zinc-100 text-zinc-700",
-  Warning: "bg-warning/10 text-warning",
+  Warning: "bg-warning/10 text-warning-strong",
   Critical: "bg-destructive/10 text-destructive",
 };
 

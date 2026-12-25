@@ -15,6 +15,7 @@ import {
   X,
   Search,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Filter,
   RotateCcw,
@@ -23,10 +24,34 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SmartListBar } from "@/components/workspace/smart-list-bar";
+import { NextActionCell } from "@/components/workspace/next-action-cell";
+import {
+  NextActionModal,
+  type NextActionTarget,
+} from "@/components/workspace/next-action-modal";
+import {
+  RecordDrawer,
+  type DrawerRecord,
+} from "@/components/workspace/record-drawer";
+import { DuplicateWarning } from "@/components/workspace/duplicate-warning";
+import { useDebounce } from "@/hooks/use-debounce";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n/language-context";
-import type { ApiCustomer, NewCustomer } from "@betflow/shared";
+import type {
+  ApiCustomer,
+  NewCustomer,
+  NextAction,
+  PaginatedResponse,
+  SavedFilterCriteria,
+  SavedFilterSummary,
+  SmartListKey,
+  SmartListsResponse,
+} from "@betflow/shared";
+
+/** Rows per page for the server-side contact list. */
+const CUSTOMERS_PAGE_SIZE = 25;
 
 const EMPTY_FORM: NewCustomer = {
   firstName: "",
@@ -152,22 +177,124 @@ export function CustomersView() {
   // Row selection state
   const [selectedRowIds, setSelectedRowIds] = useState<Set<string>>(new Set());
 
+  // Server-side paging and smart lists.
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [smartLists, setSmartLists] = useState<SmartListsResponse | null>(null);
+  const [activeSmartList, setActiveSmartList] = useState<SmartListKey | null>(
+    null,
+  );
+  const [activeSavedFilterId, setActiveSavedFilterId] = useState<string | null>(
+    null,
+  );
+  const [smartListsLoading, setSmartListsLoading] = useState(false);
+  const [nextActionTarget, setNextActionTarget] =
+    useState<NextActionTarget | null>(null);
+  const [drawerRecord, setDrawerRecord] = useState<DrawerRecord | null>(null);
+
+  const debouncedFilterSearch = useDebounce(filterSearch, 300);
+
+  const query = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set("page", String(page + 1));
+    params.set("limit", String(CUSTOMERS_PAGE_SIZE));
+    if (debouncedFilterSearch.trim()) {
+      params.set("q", debouncedFilterSearch.trim());
+    }
+    if (activeSmartList) params.set("smartList", activeSmartList);
+    return params.toString();
+  }, [page, debouncedFilterSearch, activeSmartList]);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiFetch<ApiCustomer[]>("/customers");
-      setCustomers(data);
+      const res = await apiFetch<PaginatedResponse<ApiCustomer>>(
+        `/customers?${query}`,
+      );
+      setCustomers(res.data);
+      setTotal(res.total);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load contacts");
     } finally {
       setLoading(false);
+    }
+  }, [query]);
+
+  const loadSmartLists = useCallback(async () => {
+    setSmartListsLoading(true);
+    try {
+      setSmartLists(
+        await apiFetch<SmartListsResponse>("/customers/smart-lists"),
+      );
+    } catch {
+      // Counts are a convenience; the table still works without them.
+      setSmartLists(null);
+    } finally {
+      setSmartListsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    void loadSmartLists();
+  }, [loadSmartLists]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [debouncedFilterSearch, activeSmartList]);
+
+  const currentCriteria = useMemo<SavedFilterCriteria | null>(() => {
+    const criteria: SavedFilterCriteria = {};
+    if (debouncedFilterSearch.trim()) criteria.q = debouncedFilterSearch.trim();
+    if (activeSmartList) criteria.smartList = activeSmartList;
+    return Object.keys(criteria).length > 0 ? criteria : null;
+  }, [debouncedFilterSearch, activeSmartList]);
+
+  const saveCurrentView = async (name: string) => {
+    if (!currentCriteria) return;
+    try {
+      await apiFetch<SavedFilterSummary>("/workspace/saved-filters", {
+        method: "POST",
+        body: JSON.stringify({
+          name,
+          entityType: "Customer",
+          criteria: currentCriteria,
+        }),
+      });
+      await loadSmartLists();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t("smartLists.savedFailed"),
+      );
+    }
+  };
+
+  const deleteSavedView = async (filter: SavedFilterSummary) => {
+    try {
+      await apiFetch(`/workspace/saved-filters/${filter.id}`, {
+        method: "DELETE",
+      });
+      if (activeSavedFilterId === filter.id) {
+        setActiveSavedFilterId(null);
+        setActiveSmartList(null);
+      }
+      await loadSmartLists();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t("smartLists.savedFailed"),
+      );
+    }
+  };
+
+  const applySavedFilter = (filter: SavedFilterSummary) => {
+    setActiveSavedFilterId(filter.id);
+    setActiveSmartList(filter.criteria.smartList ?? null);
+    setFilterSearch(filter.criteria.q ?? "");
+  };
 
   const handleCreate = async (event: FormEvent) => {
     event.preventDefault();
@@ -227,22 +354,14 @@ export function CustomersView() {
     setFilterSearch("");
   };
 
-  // Compute filtered customers based on selected checkboxes and filter search text
+  /**
+   * Text search and smart lists are applied by the API; the sidebar checkbox
+   * filters below still narrow the fetched page only. They test fields already
+   * present on each row ("has an email", "has deals"), so they are refinements
+   * of the current page rather than a full-table query.
+   */
   const filteredCustomers = useMemo(() => {
     return customers.filter((customer) => {
-      // 1. Text search filter
-      const searchLower = filterSearch.trim().toLowerCase();
-      if (searchLower) {
-        const matchesContact =
-          customer.firstName.toLowerCase().includes(searchLower) ||
-          customer.lastName.toLowerCase().includes(searchLower) ||
-          (customer.email ?? "").toLowerCase().includes(searchLower) ||
-          (customer.phone ?? "").toLowerCase().includes(searchLower);
-
-        if (!matchesContact) return false;
-      }
-
-      // 2. Checkbox filters
       if (selectedFilters.size > 0) {
         for (const filterItem of selectedFilters) {
           switch (filterItem) {
@@ -277,7 +396,7 @@ export function CustomersView() {
 
       return true;
     });
-  }, [customers, selectedFilters, filterSearch]);
+  }, [customers, selectedFilters]);
 
   // Row selection logic
   const allRowsSelected =
@@ -334,6 +453,45 @@ export function CustomersView() {
   };
 
   return (
+    <div className="space-y-3">
+      <NextActionModal
+        target={nextActionTarget}
+        onClose={() => setNextActionTarget(null)}
+        onSaved={() => {
+          void load();
+          void loadSmartLists();
+        }}
+      />
+
+      <RecordDrawer
+        record={drawerRecord}
+        onClose={() => setDrawerRecord(null)}
+        onChanged={() => {
+          void load();
+          void loadSmartLists();
+        }}
+      />
+
+      {/* Smart lists: built-in views with live server-side counts, plus saved views */}
+      {smartLists && (
+        <SmartListBar
+          lists={smartLists.lists}
+          saved={smartLists.saved}
+          activeSmartList={activeSmartList}
+          activeSavedFilterId={activeSavedFilterId}
+          scopedToTeam={smartLists.scopedToTeam}
+          loading={smartListsLoading}
+          saveableCriteria={currentCriteria}
+          onSelectSmartList={(key) => {
+            setActiveSmartList(key);
+            setActiveSavedFilterId(null);
+          }}
+          onSelectSavedFilter={applySavedFilter}
+          onSaveCurrentView={saveCurrentView}
+          onDeleteSavedFilter={deleteSavedView}
+        />
+      )}
+
     <div className="flex h-[calc(100vh-210px)] min-h-[500px] gap-0 overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm">
       {/* Left Pane: Filters Sidebar */}
       {showSidebar && (
@@ -587,12 +745,15 @@ export function CustomersView() {
               placeholder={t("customers.email")}
               className="h-9 rounded border border-zinc-300 bg-white px-3 text-[13px] shadow-sm"
             />
-            <input
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder={t("customers.phone")}
-              className="h-9 rounded border border-zinc-300 bg-white px-3 text-[13px] shadow-sm"
-            />
+            <div>
+              <input
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder={t("customers.phone")}
+                className="h-9 w-full rounded border border-zinc-300 bg-white px-3 text-[13px] shadow-sm"
+              />
+              <DuplicateWarning phone={form.phone ?? ""} className="mt-1.5" />
+            </div>
             <div className="sm:col-span-4 flex justify-end">
               <Button
                 type="submit"
@@ -666,6 +827,9 @@ export function CustomersView() {
                       <th className="px-4 py-2.5">{t("dashboard.company")}</th>
                       <th className="px-4 py-2.5">{t("customers.email")}</th>
                       <th className="px-4 py-2.5">{t("customers.phone")}</th>
+                      <th className="px-4 py-2.5">
+                        {t("workspace.nextAction")}
+                      </th>
                       <th className="px-4 py-2.5">{t("dashboard.assignee")}</th>
                       <th className="px-4 py-2.5 w-10"></th>
                     </tr>
@@ -695,16 +859,34 @@ export function CustomersView() {
                             />
                           </td>
                           <td className="px-4 py-2.5">
-                            <Link
-                              href={`/customers/${customer.id}`}
-                              className="font-medium text-primary hover:text-primary hover:underline inline-flex items-center gap-1.5"
+                            {/* Opens the side panel rather than navigating, so
+                                the list keeps its page and filters. */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDrawerRecord({
+                                  entityType: "Customer",
+                                  entityId: customer.id,
+                                  name: `${customer.firstName} ${customer.lastName}`.trim(),
+                                  subtitle: customer.account?.name ?? null,
+                                  phone: customer.phone,
+                                  email: customer.email,
+                                  nextAction: (
+                                    customer as {
+                                      nextAction?: NextAction | null;
+                                    }
+                                  ).nextAction,
+                                  href: `/customers/${customer.id}`,
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 rounded font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                             >
-                              <div className="size-6 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-primary text-[10px] font-bold">
+                              <span className="size-6 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-primary text-[10px] font-bold">
                                 {customer.firstName[0]}
                                 {customer.lastName[0]}
-                              </div>
+                              </span>
                               {customer.firstName} {customer.lastName}
-                            </Link>
+                            </button>
                           </td>
                           <td className="px-4 py-2.5 text-zinc-700">
                             BetFlow Deals
@@ -714,6 +896,22 @@ export function CustomersView() {
                           </td>
                           <td className="px-4 py-2.5 text-zinc-600">
                             {customer.phone ?? "—"}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <NextActionCell
+                              nextAction={
+                                (customer as { nextAction?: NextAction | null })
+                                  .nextAction
+                              }
+                              onSchedule={() =>
+                                setNextActionTarget({
+                                  entityType: "Customer",
+                                  entityId: customer.id,
+                                  contactName:
+                                    `${customer.firstName} ${customer.lastName}`.trim(),
+                                })
+                              }
+                            />
                           </td>
                           <td className="px-4 py-2.5 text-zinc-700 flex items-center gap-1.5">
                             <div className="size-5 rounded-full bg-zinc-200 flex items-center justify-center text-zinc-600 text-[9px] font-bold overflow-hidden">
@@ -878,22 +1076,44 @@ export function CustomersView() {
           )}
         </div>
 
-        {/* Pagination Footer */}
-        {filteredCustomers.length > 0 && (
-          <div className="flex items-center justify-between border-t border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-500">
-            <div className="flex items-center gap-4">
-              <span>
-                Total Records: {filteredCustomers.length}{" "}
-                {filteredCustomers.length !== customers.length &&
-                  `(Filtered from ${customers.length})`}
+        {/* Pagination Footer — page and total come from the server */}
+        {total > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-500">
+            <span>
+              {total === 0 ? 0 : page * CUSTOMERS_PAGE_SIZE + 1}–
+              {Math.min((page + 1) * CUSTOMERS_PAGE_SIZE, total)}{" "}
+              <span className="text-muted-foreground">of</span>{" "}
+              <span className="font-semibold text-foreground">{total}</span>
+              {filteredCustomers.length !== customers.length &&
+                ` (${filteredCustomers.length} shown after sidebar filters)`}
+            </span>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page === 0 || loading}
+                aria-label="Previous page"
+                className="size-8 p-0"
+              >
+                <ChevronLeft className="size-4" aria-hidden />
+              </Button>
+              <span className="px-2 font-medium text-zinc-700 tabular-nums">
+                {page + 1} / {Math.max(1, Math.ceil(total / CUSTOMERS_PAGE_SIZE))}
               </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="cursor-not-allowed text-zinc-300">{"<"}</span>
-              <span className="font-medium text-zinc-700">
-                1 to {filteredCustomers.length}
-              </span>
-              <span className="cursor-not-allowed text-zinc-300">{">"}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={
+                  loading ||
+                  (page + 1) * CUSTOMERS_PAGE_SIZE >= total
+                }
+                aria-label="Next page"
+                className="size-8 p-0"
+              >
+                <ChevronRight className="size-4" aria-hidden />
+              </Button>
             </div>
           </div>
         )}
@@ -1000,6 +1220,7 @@ export function CustomersView() {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

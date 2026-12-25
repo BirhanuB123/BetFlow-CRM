@@ -221,7 +221,7 @@ export default function ReportsCatalogPage() {
         )}
 
         {selected.size > 0 && (
-          <div className="flex items-center gap-3 border-b border-primary/10 bg-primary/10/70 px-5 py-2.5 text-xs text-slate-700">
+          <div className="flex items-center gap-3 border-b border-primary/10 bg-primary/10 px-5 py-2.5 text-xs text-slate-700">
             <span className="font-semibold text-primary">
               {selected.size} selected
             </span>
@@ -305,8 +305,8 @@ export default function ReportsCatalogPage() {
                             className={cn(
                               "size-4 shrink-0 transition-colors",
                               favorites.has(report.id)
-                                ? "fill-amber-400 text-warning"
-                                : "text-slate-300 hover:text-warning",
+                                ? "fill-amber-400 text-warning-strong"
+                                : "text-slate-300 hover:text-warning-strong",
                             )}
                           />
                         </button>

@@ -41,8 +41,8 @@ function money(value?: string | null) {
 
 const ratingClass: Record<string, string> = {
   HOT: "bg-destructive/10 text-destructive",
-  WARM: "bg-warning/10 text-warning",
-  COLD: "bg-info/10 text-info",
+  WARM: "bg-warning/10 text-warning-strong",
+  COLD: "bg-info/10 text-info-strong",
 };
 const badge = "rounded-md px-2 py-0.5 text-xs font-medium";
 const inputClass =
@@ -230,7 +230,7 @@ export default function AccountDetailPage() {
                           ↳ under{" "}
                           <Link
                             href={`/accounts/${account.parentAccount.id}`}
-                            className="text-info hover:underline"
+                            className="text-info-strong hover:underline"
                           >
                             {account.parentAccount.name}
                           </Link>
@@ -279,7 +279,7 @@ export default function AccountDetailPage() {
                       }
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-info hover:underline"
+                      className="inline-flex items-center gap-1.5 text-info-strong hover:underline"
                     >
                       <Globe className="size-4" />
                       {account.website}
@@ -565,7 +565,7 @@ export default function AccountDetailPage() {
                     <Link
                       key="n"
                       href={`/customers/${c.id}`}
-                      className="font-medium text-info hover:underline"
+                      className="font-medium text-info-strong hover:underline"
                     >
                       {c.firstName} {c.lastName}
                     </Link>,
@@ -621,7 +621,7 @@ export default function AccountDetailPage() {
                     <Link
                       key="n"
                       href={`/accounts/${c.id}`}
-                      className="font-medium text-info hover:underline"
+                      className="font-medium text-info-strong hover:underline"
                     >
                       {c.name}
                     </Link>,

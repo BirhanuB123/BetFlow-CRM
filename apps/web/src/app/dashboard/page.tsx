@@ -30,12 +30,14 @@ import {
 
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { ActivityTimeline } from "@/components/activity/activity-timeline";
+import { TodayView } from "@/components/workspace/today-view";
 import { StatCard, StatRow } from "@/components/ui/stat-card";
 import { CardSkeleton } from "@/components/ui/skeleton-loaders";
 import { apiFetch } from "@/lib/api";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n/language-context";
+import type { PaginatedResponse } from "@betflow/shared";
 
 type Assignee = { id: string; firstName: string; lastName: string } | null;
 type PersonRef = { id: string; firstName: string; lastName: string } | null;
@@ -140,22 +142,22 @@ function isToday(iso: string) {
 const statusTone: Record<string, string> = {
   TODO: "bg-slate-100 text-slate-700 border-slate-200",
   IN_PROGRESS: "bg-primary/10 text-primary border-primary/20 font-medium",
-  DONE: "bg-success/10 text-success border-success/20 font-medium",
+  DONE: "bg-success/10 text-success-strong border-success/20 font-medium",
   SCHEDULED: "bg-primary/10 text-primary border-primary/20",
-  COMPLETED: "bg-success/10 text-success border-success/20 font-medium",
+  COMPLETED: "bg-success/10 text-success-strong border-success/20 font-medium",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
-  NO_SHOW: "bg-warning/10 text-warning border-warning/20",
+  NO_SHOW: "bg-warning/10 text-warning-strong border-warning/20",
   NEW: "bg-slate-100 text-slate-700 border-slate-200",
-  QUALIFIED: "bg-success/10 text-success border-success/20 font-medium",
+  QUALIFIED: "bg-success/10 text-success-strong border-success/20 font-medium",
   CONTACTED: "bg-primary/10 text-primary border-primary/20",
-  FOLLOW_UP: "bg-warning/10 text-warning border-warning/20",
+  FOLLOW_UP: "bg-warning/10 text-warning-strong border-warning/20",
 };
 
 function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold uppercase tracking-wider",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
         statusTone[status] ?? "bg-slate-100 text-slate-700 border-slate-200",
       )}
     >
@@ -198,26 +200,28 @@ function Card({
   return (
     <section
       className={cn(
-        "flex flex-col min-w-0 rounded-xl border bg-white shadow-sm overflow-hidden transition-all hover:shadow-md",
+        "group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
         variant === "primary"
-          ? "border-slate-200/90 min-h-[340px] ring-1 ring-slate-900/5"
-          : "border-slate-200/70 min-h-[290px]",
+          ? "min-h-[340px] border-slate-200/90 ring-1 ring-slate-900/5"
+          : "min-h-[290px] border-slate-200/70",
         className,
       )}
     >
       <div
         className={cn(
-          "flex h-13 items-center justify-between border-b px-4 sm:px-5",
+          "flex h-14 items-center justify-between border-b px-4 sm:px-5",
           variant === "primary"
-            ? "border-slate-200/80 bg-slate-50/80"
-            : "border-slate-100 bg-slate-50/40",
+            ? "border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-primary/[0.035]"
+            : "border-slate-100 bg-slate-50/70",
         )}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className={cn(
               "flex size-7 items-center justify-center rounded-lg shrink-0",
-              variant === "primary" ? "bg-primary/10 text-primary" : "bg-slate-100 text-slate-500",
+              variant === "primary"
+                ? "bg-primary/10 text-primary ring-1 ring-primary/10"
+                : "bg-slate-100 text-slate-500",
             )}
           >
             <Icon className="size-4" />
@@ -236,7 +240,7 @@ function Card({
         </div>
         <Link
           href={href}
-          className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline shrink-0 ml-2"
+          className="ml-2 flex shrink-0 items-center gap-1 text-xs font-bold text-primary transition-transform group-hover:translate-x-0.5 hover:underline"
         >
           <span>{t("dashboard.viewAll")}</span>
           <ArrowUpRight className="size-3.5" />
@@ -286,11 +290,11 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
             variant="primary"
             badge={
               openTasks.length > 0 ? (
-                <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning border border-warning/30">
+                <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning-strong border border-warning/30">
                   {openTasks.length} Pending
                 </span>
               ) : (
-                <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success border border-success/30">
+                <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success-strong border border-success/30">
                   All Done
                 </span>
               )
@@ -299,7 +303,10 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
             {tasks.length === 0 ? (
               <Empty label={t("dashboard.noTasks")} />
             ) : (
-              <div className="flex flex-col h-full">
+              // whitespace-nowrap inside an overflow-hidden Card: without this
+              // scroll container the trailing column is clipped and
+              // unreachable at 360px.
+              <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
                     <tr>
@@ -346,7 +353,7 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
             variant="primary"
             badge={
               visits.length > 0 ? (
-                <span className="rounded-full bg-info/15 px-2 py-0.5 text-[10px] font-bold text-info border border-info/30">
+                <span className="rounded-full bg-info/15 px-2 py-0.5 text-[10px] font-bold text-info-strong border border-info/30">
                   {visits.length} Scheduled
                 </span>
               ) : null
@@ -355,7 +362,10 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
             {visits.length === 0 ? (
               <Empty label={t("dashboard.noVisits")} />
             ) : (
-              <div className="flex flex-col h-full">
+              // whitespace-nowrap inside an overflow-hidden Card: without this
+              // scroll container the trailing column is clipped and
+              // unreachable at 360px.
+              <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
                     <tr>
@@ -426,7 +436,10 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
             {todaysLeads.length === 0 && leadsCount(todaysLeads, deals) === 0 ? (
               <Empty label={t("dashboard.noLeads")} />
             ) : (
-              <div className="flex flex-col h-full">
+              // whitespace-nowrap inside an overflow-hidden Card: without this
+              // scroll container the trailing column is clipped and
+              // unreachable at 360px.
+              <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead className="bg-slate-50/60 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
                     <tr>
@@ -476,7 +489,10 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
             {deals.length === 0 ? (
               <Empty label={t("dashboard.noDeals")} />
             ) : (
-              <div className="flex flex-col h-full">
+              // whitespace-nowrap inside an overflow-hidden Card: without this
+              // scroll container the trailing column is clipped and
+              // unreachable at 360px.
+              <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead className="bg-slate-50/60 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
                     <tr>
@@ -581,7 +597,13 @@ export default function DashboardPage() {
           apiFetch<Task[]>("/tasks?open=true").catch(() => []),
           apiFetch<SiteVisit[]>("/site-visits").catch(() => []),
           apiFetch<Deal[]>("/deals").catch(() => []),
-          apiFetch<Lead[]>("/leads").catch(() => []),
+          // /leads is paginated; the dashboard card only shows the newest few.
+          apiFetch<PaginatedResponse<Lead>>("/leads?limit=10").catch(() => ({
+            data: [],
+            total: 0,
+            page: 1,
+            limit: 10,
+          })),
           apiFetch<{ metrics: ReportMetric[] }>("/reports/sales").catch(() => ({
             metrics: [],
           })),
@@ -592,7 +614,7 @@ export default function DashboardPage() {
       setDeals(
         [...dealsData].sort((a, b) => Number(b.value) - Number(a.value)),
       );
-      setLeads(leadsData);
+      setLeads(leadsData.data);
       setSalesMetrics(salesData.metrics ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load dashboard");
@@ -663,13 +685,92 @@ export default function DashboardPage() {
           </div>
         </>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-7">
+          {/* The agent's ordered work queue leads the dashboard: overdue
+              follow-ups, today's bookings, uncontacted leads, expiring holds. */}
+          <TodayView />
+
+          <section aria-labelledby="dashboard-snapshot-title">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Sparkles className="size-3.5" />
+                  </span>
+                  <h2
+                    id="dashboard-snapshot-title"
+                    className="text-sm font-extrabold tracking-tight text-slate-900"
+                  >
+                    {t("dashboard.snapshotTitle")}
+                  </h2>
+                </div>
+                <p className="mt-1 text-xs font-medium text-slate-500">
+                  {t("dashboard.snapshotSubtitle")}
+                </p>
+              </div>
+              <Link
+                href="/reports/sales"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/15 bg-primary/[0.045] px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+              >
+                {t("dashboard.viewSalesReport")}{" "}
+                <ArrowUpRight className="size-3.5" />
+              </Link>
+            </div>
+
+            <StatRow className="gap-4">
+              <StatCard
+                label={t("dashboard.pipelineValue")}
+                value={money(totalPipelineValue)}
+                detail={`${deals.length} ${t("dashboard.activeOpportunities")}`}
+                icon={WalletCards}
+                color="indigo"
+                className="border-primary/15 bg-gradient-to-br from-primary/[0.075] via-white to-white"
+              />
+              <StatCard
+                label={t("dashboard.activeDeals")}
+                value={String(deals.length)}
+                detail={
+                  deals.length === 1
+                    ? t("dashboard.opportunityInProgress")
+                    : t("dashboard.opportunitiesInProgress")
+                }
+                icon={TrendingUp}
+                color="blue"
+                className="border-info/15 bg-gradient-to-br from-info/[0.065] via-white to-white"
+              />
+              <StatCard
+                label={t("dashboard.openFollowUps")}
+                value={String(openTasksCount)}
+                detail={
+                  openTasksCount === 1
+                    ? t("dashboard.taskNeedsAttention")
+                    : t("dashboard.tasksNeedAttention")
+                }
+                icon={ClipboardList}
+                color="amber"
+                className="border-warning/20 bg-gradient-to-br from-warning/[0.075] via-white to-white"
+              />
+              <StatCard
+                label={t("dashboard.todaysVisits")}
+                value={String(todayVisits)}
+                detail={
+                  todayVisits > 0
+                    ? t("dashboard.buyerMeetingsScheduled")
+                    : t("dashboard.calendarClear")
+                }
+                icon={CalendarDays}
+                color="emerald"
+                className="border-success/20 bg-gradient-to-br from-success/[0.07] via-white to-white"
+              />
+            </StatRow>
+          </section>
+
           {/* Pipeline Stage Distribution Chart */}
           {pipelineByStage.length > 0 && (
-            <div className="rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-sm space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <div className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-primary/[0.045] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10">
                     <BarChart3 className="size-4" />
                   </div>
                   <div>
@@ -681,18 +782,42 @@ export default function DashboardPage() {
                     </p>
                   </div>
                 </div>
-                <Link
-                  href="/pipeline?tab=deals"
-                  className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                >
-                  <span>{t("dashboard.viewAll")}</span>
-                  <ArrowUpRight className="size-3.5" />
-                </Link>
+                <div className="flex items-center gap-3 self-start sm:self-auto">
+                  <div className="hidden rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-right shadow-sm sm:block">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      {t("dashboard.totalPipelineLabel")}
+                    </p>
+                    <p className="text-xs font-extrabold text-slate-800">{money(totalPipelineValue)}</p>
+                  </div>
+                  <Link
+                    href="/pipeline?tab=deals"
+                    className="flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                  >
+                    <span>{t("dashboard.viewAll")}</span>
+                    <ArrowUpRight className="size-3.5" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="h-56 sm:h-64 w-full pt-2">
+              <div className="h-56 w-full px-2 pb-3 pt-4 sm:h-64 sm:px-4">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={pipelineByStage} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                    <defs>
+                      {/* Bars read from the theme tokens so the chart follows a
+                          tenant's brand palette instead of a fixed indigo. */}
+                      <linearGradient id="pipelineVolume" x1="0" x2="0" y1="0" y2="1">
+                        <stop
+                          offset="0%"
+                          stopColor="var(--chart-1)"
+                          stopOpacity={0.95}
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor="var(--chart-1)"
+                          stopOpacity={0.65}
+                        />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                     <XAxis
                       dataKey="stage"
@@ -725,13 +850,13 @@ export default function DashboardPage() {
                     />
                     <Bar
                       dataKey="value"
-                      fill="#4f46e5"
-                      radius={[4, 4, 0, 0]}
+                      fill="url(#pipelineVolume)"
+                      radius={[7, 7, 2, 2]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </section>
           )}
 
           {/* Operational Grid Cards */}
@@ -743,7 +868,7 @@ export default function DashboardPage() {
           />
 
           {/* Recent Activity Section */}
-          <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <ActivityTimeline title="System Activity Audit Log" limit={15} />
           </div>
         </div>

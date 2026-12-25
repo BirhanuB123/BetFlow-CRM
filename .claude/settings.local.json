@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node dist/src/main.js)",
+      "Bash(git add *)",
+      "Bash(git --no-pager diff --cached --stat -- apps/api/src/contracts apps/api/prisma)",
+      "Bash(git --no-pager diff --cached -- apps/api/prisma/schema.prisma)"
+    ]
+  }
+}

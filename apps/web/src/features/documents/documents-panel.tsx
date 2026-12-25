@@ -108,10 +108,10 @@ export function DocumentsPanel({
                       className={cn(
                         "text-[9px] font-bold uppercase px-1.5 py-0.2 rounded border",
                         document.status === "VERIFIED"
-                          ? "bg-success/10 text-success border-success/20"
+                          ? "bg-success/10 text-success-strong border-success/20"
                           : document.status === "EXPIRED"
                             ? "bg-destructive/10 text-destructive border-destructive/20"
-                            : "bg-warning/10 text-warning border-warning/20",
+                            : "bg-warning/10 text-warning-strong border-warning/20",
                       )}
                     >
                       {document.status.replace(/_/g, " ")}

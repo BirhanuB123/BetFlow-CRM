@@ -29,6 +29,10 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { TableSkeleton } from "@/components/ui/skeleton-loaders";
 import { useToast } from "@/components/ui/toast";
 import { DualDatePicker } from "@/components/ui/dual-date-picker";
+import {
+  NextActionModal,
+  type NextActionTarget,
+} from "@/components/workspace/next-action-modal";
 import { apiFetch } from "@/lib/api";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
@@ -73,10 +77,10 @@ type CustomerOption = { id: string; firstName: string; lastName: string };
 type LeadOption = { id: string; firstName: string; lastName: string };
 
 const statusClass: Record<string, string> = {
-  SCHEDULED: "bg-info/10 text-info border-info/20",
-  COMPLETED: "bg-success/10 text-success border-success/20",
+  SCHEDULED: "bg-info/10 text-info-strong border-info/20",
+  COMPLETED: "bg-success/10 text-success-strong border-success/20",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
-  NO_SHOW: "bg-warning/10 text-warning border-warning/20",
+  NO_SHOW: "bg-warning/10 text-warning-strong border-warning/20",
 };
 
 function fmtDateTime(iso: string) {
@@ -152,6 +156,8 @@ export function SiteVisitsView() {
   const [activeModalVisit, setActiveModalVisit] = useState<ApiSiteVisit | null>(
     null,
   );
+  const [nextActionTarget, setNextActionTarget] =
+    useState<NextActionTarget | null>(null);
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     message: string;
@@ -190,8 +196,8 @@ export function SiteVisitsView() {
     try {
       const [visitsData, customersData, leadsData] = await Promise.all([
         apiFetch<ApiSiteVisit[]>("/site-visits"),
-        apiFetch<CustomerOption[]>("/customers"),
-        apiFetch<LeadOption[]>("/leads"),
+        apiFetch<CustomerOption[]>("/customers/options"),
+        apiFetch<LeadOption[]>("/leads/options"),
       ]);
       setVisits(visitsData);
       setCustomers(customersData);
@@ -266,12 +272,26 @@ export function SiteVisitsView() {
 
   const changeStatus = async (id: string, status: string) => {
     setError(null);
+    const visit = visits.find((v) => v.id === id);
     try {
       await apiFetch(`/site-visits/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
       await load();
+
+      // A completed visit without a next step is the single biggest source of
+      // stalled deals, so prompt for one straight away.
+      if (status === "COMPLETED") {
+        const person = visit?.customer ?? visit?.lead;
+        if (person) {
+          setNextActionTarget({
+            entityType: visit?.customer ? "Customer" : "Lead",
+            entityId: person.id,
+            contactName: `${person.firstName} ${person.lastName}`.trim(),
+          });
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update visit");
     }
@@ -343,14 +363,20 @@ export function SiteVisitsView() {
   const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
 
   const statusChipClass: Record<string, string> = {
-    SCHEDULED: "bg-info/10 text-info border-info/20",
-    COMPLETED: "bg-success/10 text-success border-success/20",
+    SCHEDULED: "bg-info/10 text-info-strong border-info/20",
+    COMPLETED: "bg-success/10 text-success-strong border-success/20",
     CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
-    NO_SHOW:   "bg-warning/10 text-warning border-warning/20",
+    NO_SHOW:   "bg-warning/10 text-warning-strong border-warning/20",
   };
 
   return (
     <div className="space-y-6">
+      <NextActionModal
+        target={nextActionTarget}
+        onClose={() => setNextActionTarget(null)}
+        onSaved={() => void load()}
+      />
+
       {/* Main Header & Schedule Button */}
       <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -778,14 +804,27 @@ export function SiteVisitsView() {
               </button>
             </div>
 
-            {/* Day-of-week headers (Mon–Sun) */}
+            {/* Day-of-week headers (Mon–Sun). A 360px viewport leaves ~47px per
+                column, so the labels shorten to initials below sm. */}
             <div className="grid grid-cols-7 mb-1">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+              {[
+                ["Mon", "M"],
+                ["Tue", "T"],
+                ["Wed", "W"],
+                ["Thu", "T"],
+                ["Fri", "F"],
+                ["Sat", "S"],
+                ["Sun", "S"],
+              ].map(([full, short]) => (
                 <div
-                  key={d}
+                  key={full}
                   className="py-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400"
                 >
-                  {d}
+                  <span className="sm:hidden" aria-hidden>
+                    {short}
+                  </span>
+                  <span className="hidden sm:inline">{full}</span>
+                  <span className="sr-only sm:hidden">{full}</span>
                 </div>
               ))}
             </div>
@@ -797,7 +836,7 @@ export function SiteVisitsView() {
                   return (
                     <div
                       key={`pad-${idx}`}
-                      className="bg-slate-50/60 min-h-[90px] p-1"
+                      className="bg-slate-50/60 min-h-[58px] p-1 sm:min-h-[90px]"
                     />
                   );
                 }
@@ -808,8 +847,8 @@ export function SiteVisitsView() {
                   <div
                     key={cellKey}
                     className={cn(
-                      "bg-white min-h-[90px] p-1.5 flex flex-col gap-1",
-                      isToday && "bg-info/10/60",
+                      "bg-white min-h-[58px] p-1 flex flex-col gap-1 sm:min-h-[90px] sm:p-1.5",
+                      isToday && "bg-info/10",
                     )}
                   >
                     {/* Date number */}
@@ -824,39 +863,52 @@ export function SiteVisitsView() {
                       {day}
                     </span>
 
-                    {/* Visit chips */}
-                    {dayVisits.slice(0, 3).map((v) => {
-                      const person = v.customer ?? v.lead;
-                      const name = person
-                        ? `${person.firstName} ${person.lastName}`
-                        : "Unknown";
-                      const t = new Date(v.date).toLocaleTimeString(
-                        undefined,
-                        { hour: "numeric", minute: "2-digit" },
-                      );
-                      return (
-                        <button
-                          key={v.id}
-                          type="button"
-                          onClick={() => setActiveModalVisit(v)}
-                          title={`${name} — ${t}`}
-                          className={cn(
-                            "w-full rounded border px-1.5 py-0.5 text-left text-[10px] font-semibold leading-tight truncate transition-all hover:brightness-95 hover:shadow-sm",
-                            statusChipClass[v.status] ??
-                              "bg-slate-100 text-slate-700 border-slate-200",
-                          )}
-                        >
-                          <span className="block truncate">{name}</span>
-                          <span className="block font-normal opacity-70">{t}</span>
-                        </button>
-                      );
-                    })}
-                    {/* +N more indicator */}
-                    {dayVisits.length > 3 && (
-                      <span className="text-[10px] font-semibold text-slate-400 px-1">
-                        +{dayVisits.length - 3} more
-                      </span>
-                    )}
+                    {/* Visit chips. A 47px-wide cell cannot hold a name and a
+                        time, so below sm each visit degrades to a tappable dot
+                        that keeps its own label and click target. */}
+                    <div className="flex flex-wrap gap-1 sm:flex-col sm:flex-nowrap">
+                      {dayVisits.slice(0, 3).map((v) => {
+                        const person = v.customer ?? v.lead;
+                        const name = person
+                          ? `${person.firstName} ${person.lastName}`
+                          : "Unknown";
+                        const time = new Date(v.date).toLocaleTimeString(
+                          undefined,
+                          { hour: "numeric", minute: "2-digit" },
+                        );
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => setActiveModalVisit(v)}
+                            title={`${name} — ${time}`}
+                            aria-label={`${name} at ${time}`}
+                            className={cn(
+                              "rounded border font-semibold leading-tight transition-all hover:brightness-95 hover:shadow-sm",
+                              "size-2.5 shrink-0 rounded-full p-0",
+                              "sm:size-auto sm:w-full sm:rounded sm:px-1.5 sm:py-0.5 sm:text-left sm:text-[10px] sm:truncate",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
+                              statusChipClass[v.status] ??
+                                "bg-slate-100 text-slate-700 border-slate-200",
+                            )}
+                          >
+                            <span className="hidden sm:block sm:truncate">
+                              {name}
+                            </span>
+                            <span className="hidden font-normal opacity-70 sm:block">
+                              {time}
+                            </span>
+                          </button>
+                        );
+                      })}
+                      {/* +N more indicator */}
+                      {dayVisits.length > 3 && (
+                        <span className="text-[10px] font-semibold text-slate-400 sm:px-1">
+                          +{dayVisits.length - 3}
+                          <span className="hidden sm:inline"> more</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -865,10 +917,10 @@ export function SiteVisitsView() {
             {/* Legend */}
             <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] font-semibold">
               {([
-                ["SCHEDULED",  "bg-info/10 text-info",    t("siteVisits.statusScheduled")],
-                ["COMPLETED",  "bg-success/10 text-success", t("siteVisits.statusCompleted")],
+                ["SCHEDULED",  "bg-info/10 text-info-strong",    t("siteVisits.statusScheduled")],
+                ["COMPLETED",  "bg-success/10 text-success-strong", t("siteVisits.statusCompleted")],
                 ["CANCELLED",  "bg-destructive/10 text-destructive",    t("siteVisits.statusCancelled")],
-                ["NO_SHOW",    "bg-warning/10 text-warning",  t("siteVisits.statusNoShow")],
+                ["NO_SHOW",    "bg-warning/10 text-warning-strong",  t("siteVisits.statusNoShow")],
               ] as const).map(([, cls, labelText]) => (
                 <span
                   key={labelText}
@@ -946,7 +998,7 @@ export function SiteVisitsView() {
                             <div className="flex flex-col gap-0.5">
                               <span className="font-semibold text-slate-900">{dt.gc}</span>
                               {dt.ecText && (
-                                <span className="text-[10px] font-bold text-info bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
+                                <span className="text-[10px] font-bold text-info-strong bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
                                   🇪🇹 {dt.ecText}
                                 </span>
                               )}
@@ -1006,7 +1058,7 @@ export function SiteVisitsView() {
                       <td className="px-5 py-3">
                         {visit.budgetETB ? (
                           <div className="flex flex-col gap-0.5">
-                            <span className="font-bold text-success">
+                            <span className="font-bold text-success-strong">
                               {formatCurrency(visit.budgetETB)}
                             </span>
                             <span className="text-[10px] text-slate-500 truncate max-w-[150px]">
@@ -1075,7 +1127,7 @@ export function SiteVisitsView() {
                                 onClick={() =>
                                   changeStatus(visit.id, "NO_SHOW")
                                 }
-                                className="border-warning/30 text-warning hover:bg-warning/10 h-7 text-[11px] px-2"
+                                className="border-warning/30 text-warning-strong hover:bg-warning/10 h-7 text-[11px] px-2"
                               >
                                 No-show
                               </Button>
@@ -1190,10 +1242,10 @@ export function SiteVisitsView() {
 
                 <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                    <Banknote className="size-3 text-success" /> Target
+                    <Banknote className="size-3 text-success-strong" /> Target
                     Budget (ETB)
                   </p>
-                  <p className="mt-1 text-sm font-bold text-success">
+                  <p className="mt-1 text-sm font-bold text-success-strong">
                     {activeModalVisit.budgetETB
                       ? formatCurrency(activeModalVisit.budgetETB)
                       : "Flexible"}
@@ -1213,7 +1265,7 @@ export function SiteVisitsView() {
 
               {activeModalVisit.demands && (
                 <div className="rounded-lg border border-warning/20 bg-warning/10 p-3">
-                  <p className="text-[11px] font-bold text-warning mb-1">
+                  <p className="text-[11px] font-bold text-warning-strong mb-1">
                     Specific Buyer Demands & Requests
                   </p>
                   <p className="text-xs text-slate-700 leading-relaxed">
@@ -1256,7 +1308,7 @@ export function SiteVisitsView() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-900 text-xs">Unit {u.unitNumber}</span>
-                            <span className="rounded-full bg-success/10 px-2 py-0.2 text-[10px] font-bold text-success border border-success/30">
+                            <span className="rounded-full bg-success/10 px-2 py-0.2 text-[10px] font-bold text-success-strong border border-success/30">
                               {u.matchPercentage}% Match
                             </span>
                           </div>

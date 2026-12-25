@@ -30,8 +30,8 @@ type SubscriptionData = {
 };
 
 const statusClass = {
-  ready: "bg-success/10 text-success border-success/20",
-  processing: "bg-info/10 text-info border-info/20",
+  ready: "bg-success/10 text-success-strong border-success/20",
+  processing: "bg-info/10 text-info-strong border-info/20",
   failed: "bg-destructive/10 text-destructive border-destructive/20",
 };
 

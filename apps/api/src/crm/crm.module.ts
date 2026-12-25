@@ -7,6 +7,7 @@ import { NotesModule } from './notes/notes.module';
 import { TasksModule } from './tasks/tasks.module';
 import { MeetingsModule } from './meetings/meetings.module';
 import { CallsModule } from './calls/calls.module';
+import { WorkspaceModule } from './workspace/workspace.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { CallsModule } from './calls/calls.module';
     TasksModule,
     MeetingsModule,
     CallsModule,
+    WorkspaceModule,
   ],
   exports: [
     ActivitiesModule,
@@ -28,6 +30,7 @@ import { CallsModule } from './calls/calls.module';
     TasksModule,
     MeetingsModule,
     CallsModule,
+    WorkspaceModule,
   ],
 })
 export class CrmModule {}

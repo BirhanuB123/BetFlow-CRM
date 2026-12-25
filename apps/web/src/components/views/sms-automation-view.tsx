@@ -87,14 +87,14 @@ type CampaignMetricCardProps = {
 
 const metricToneClasses = {
   indigo: "bg-primary/10 text-primary",
-  green: "bg-success/10 text-success",
-  amber: "bg-warning/10 text-warning",
-  violet: "bg-violet-100 text-violet-600",
+  green: "bg-success/10 text-success-strong",
+  amber: "bg-warning/10 text-warning-strong",
+  violet: "bg-info/10 text-info-strong",
 };
 
 const metricStatusClasses = {
-  positive: "bg-success/10 text-success",
-  attention: "bg-warning/10 text-warning",
+  positive: "bg-success/10 text-success-strong",
+  attention: "bg-warning/10 text-warning-strong",
   neutral: "bg-slate-100 text-slate-600",
 };
 
@@ -754,7 +754,7 @@ export function SmsAutomationView() {
                   <h2 className="text-base font-bold text-slate-900">
                     Ethio Telecom Bulk SMS & Drip Engine
                   </h2>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success border border-success/20">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success-strong border border-success/20">
                     <span className="size-1.5 rounded-full bg-success animate-pulse" />
                     SHORTCODE {stats.shortcode}
                   </span>
@@ -873,7 +873,7 @@ export function SmsAutomationView() {
 
           {/* Tab Navigation */}
           {sectionErrors.stats && (
-            <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning flex items-center gap-2">
+            <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning-strong flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0" />
               <span>Couldn't load live gateway stats from server.</span>
             </div>
@@ -943,7 +943,7 @@ export function SmsAutomationView() {
           {activeTab === "rules" && (
             <div className="space-y-6">
               {sectionErrors.rules && (
-                <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning flex items-center gap-2">
+                <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning-strong flex items-center gap-2">
                   <AlertTriangle className="size-4 shrink-0" />
                   <span>Couldn't load live trigger rules from server.</span>
                 </div>
@@ -953,7 +953,7 @@ export function SmsAutomationView() {
                 <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-primary/30">
                   <div>
                     <div className="flex items-center justify-between">
-                      <div className="flex size-9 items-center justify-center rounded-lg bg-info/10 text-info">
+                      <div className="flex size-9 items-center justify-center rounded-lg bg-info/10 text-info-strong">
                         <Calendar className="size-5" />
                       </div>
                       <button
@@ -1007,7 +1007,7 @@ export function SmsAutomationView() {
                 <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-primary/30">
                   <div>
                     <div className="flex items-center justify-between">
-                      <div className="flex size-9 items-center justify-center rounded-lg bg-warning/10 text-warning">
+                      <div className="flex size-9 items-center justify-center rounded-lg bg-warning/10 text-warning-strong">
                         <Clock className="size-5" />
                       </div>
                       <button
@@ -1061,7 +1061,7 @@ export function SmsAutomationView() {
                 <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-primary/30">
                   <div>
                     <div className="flex items-center justify-between">
-                      <div className="flex size-9 items-center justify-center rounded-lg bg-success/10 text-success">
+                      <div className="flex size-9 items-center justify-center rounded-lg bg-success/10 text-success-strong">
                         <Coins className="size-5" />
                       </div>
                       <button
@@ -1118,7 +1118,7 @@ export function SmsAutomationView() {
           {activeTab === "drip" && (
             <div className="space-y-6">
               {sectionErrors.drip && (
-                <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning flex items-center gap-2">
+                <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning-strong flex items-center gap-2">
                   <AlertTriangle className="size-4 shrink-0" />
                   <span>Couldn't load live drip sequences from server.</span>
                 </div>
@@ -1156,7 +1156,7 @@ export function SmsAutomationView() {
                             className={cn(
                               "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase border",
                               camp.status === "ACTIVE"
-                                ? "bg-success/10 text-success border-success/20"
+                                ? "bg-success/10 text-success-strong border-success/20"
                                 : "bg-slate-100 text-slate-600 border-slate-200",
                             )}
                           >
@@ -1180,11 +1180,11 @@ export function SmsAutomationView() {
                         >
                           {camp.status === "ACTIVE" ? (
                             <>
-                              <Pause className="size-3 mr-1 text-warning" /> Pause
+                              <Pause className="size-3 mr-1 text-warning-strong" /> Pause
                             </>
                           ) : (
                             <>
-                              <Play className="size-3 mr-1 text-success" /> Activate
+                              <Play className="size-3 mr-1 text-success-strong" /> Activate
                             </>
                           )}
                         </Button>
@@ -1343,7 +1343,7 @@ export function SmsAutomationView() {
           {activeTab === "outbox" && (
             <div className="space-y-4">
               {sectionErrors.logs && (
-                <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning flex items-center gap-2">
+                <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs font-semibold text-warning-strong flex items-center gap-2">
                   <AlertTriangle className="size-4 shrink-0" />
                   <span>Couldn't load live outbox logs from server.</span>
                 </div>
@@ -1414,10 +1414,10 @@ export function SmsAutomationView() {
                                 className={cn(
                                   "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase border",
                                   log.status === "DELIVERED"
-                                    ? "bg-success/10 text-success border-success/20"
+                                    ? "bg-success/10 text-success-strong border-success/20"
                                     : log.status === "FAILED"
                                       ? "bg-destructive/10 text-destructive border-destructive/20"
-                                      : "bg-warning/10 text-warning border-warning/20",
+                                      : "bg-warning/10 text-warning-strong border-warning/20",
                                 )}
                               >
                                 {log.status}
@@ -1637,10 +1637,10 @@ export function SmsAutomationView() {
 
                   {/* Missing variables alert */}
                   {missingFields.length > 0 && (
-                    <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning flex items-start gap-2.5">
-                      <AlertTriangle className="size-4 text-warning shrink-0 mt-0.5" />
+                    <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning-strong flex items-start gap-2.5">
+                      <AlertTriangle className="size-4 text-warning-strong shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-bold text-warning">
+                        <p className="font-bold text-warning-strong">
                           Unfilled template placeholder(s) detected:
                         </p>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -2075,7 +2075,7 @@ export function SmsAutomationView() {
                                 })),
                               )
                             }
-                            className="text-[10px] text-info hover:underline font-mono"
+                            className="text-[10px] text-info-strong hover:underline font-mono"
                           >
                             + {tag}
                           </button>

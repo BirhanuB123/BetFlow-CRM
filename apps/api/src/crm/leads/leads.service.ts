@@ -8,6 +8,12 @@ import {
   classifyLeadOrigin,
   getTransliteratedVariants,
   normalizePhone,
+  type ContactOption,
+  type NextAction,
+  type PaginatedResponse,
+  type ResponseTime,
+  type SmartListSummary,
+  type SmartListsResponse,
 } from '@betflow/shared';
 import { PrismaService } from '../../database/prisma.service';
 import {
@@ -21,24 +27,227 @@ import {
 import { AiScoringService } from './ai-scoring.service';
 import type { AuthenticatedUser } from '../../core/auth/auth.types';
 import { assertEntityOwnership } from '../../common/utils/ownership.util';
+import { SavedFiltersService } from '../workspace/saved-filters.service';
+import {
+  SMART_LISTS_BY_ENTITY,
+  assertSmartListApplies,
+  leadSmartListWhere,
+  parseSmartListKey,
+} from '../workspace/smart-lists';
+import {
+  leadOwnerScope,
+  minutesBetween,
+  seesWholeTeam,
+} from '../workspace/workspace.scope';
 
 const leadInclude = {
   source: { select: { id: true, name: true } },
   owner: { select: { id: true, firstName: true, lastName: true } },
 } as const;
 
+/**
+ * Relation slices used to derive first-contact response time. "Contact" means
+ * an interaction that actually happened, so pending calls and scheduled
+ * meetings are excluded — only the earliest completed one counts.
+ */
+const contactTimingSelect = {
+  callLogs: {
+    where: { completedAt: { not: null } },
+    orderBy: { completedAt: 'asc' },
+    take: 1,
+    select: { completedAt: true },
+  },
+  meetings: {
+    where: { status: 'COMPLETED' },
+    orderBy: { date: 'asc' },
+    take: 1,
+    select: { date: true },
+  },
+  siteVisits: {
+    where: { status: 'COMPLETED' },
+    orderBy: { date: 'asc' },
+    take: 1,
+    select: { date: true },
+  },
+} as const;
+
+const DEFAULT_PAGE_SIZE = 25;
+const MAX_PAGE_SIZE = 100;
+
+export type ListLeadsOptions = {
+  search?: string;
+  status?: string;
+  sourceId?: string;
+  ownerId?: string;
+  smartList?: string;
+  origin?: string;
+  page?: number;
+  limit?: number;
+};
+
+/**
+ * Server-side equivalent of classifyLeadOrigin: a diaspora lead has a phone that
+ * normalizes to a country code other than +251. Numbers are normalized on
+ * create, so this matches the badge the UI shows. Rows written before
+ * normalization — or updated through the patch path, which does not normalize —
+ * may hold a local-format number and read as diaspora here.
+ */
+const ETHIOPIAN_DIAL_CODE = '+251';
+
 @Injectable()
 export class LeadsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly aiScoring: AiScoringService,
+    private readonly savedFilters: SavedFiltersService,
   ) {}
 
-  async list(search?: string) {
-    const where: Prisma.LeadWhereInput = {};
+  /**
+   * Paginated leads for the table and smart-list views. Each row carries its
+   * first-contact response time and the next action agreed on it, so an agent
+   * can see at a glance who is waiting and who has nothing scheduled.
+   *
+   * Agents see only leads they own; managers and above see the whole team.
+   */
+  async list(
+    user: AuthenticatedUser,
+    options: ListLeadsOptions = {},
+  ): Promise<PaginatedResponse<unknown>> {
+    const now = new Date();
+    const page = Math.max(1, Math.trunc(options.page ?? 1));
+    const limit = Math.min(
+      MAX_PAGE_SIZE,
+      Math.max(1, Math.trunc(options.limit ?? DEFAULT_PAGE_SIZE)),
+    );
 
-    if (search?.trim()) {
-      const variants = getTransliteratedVariants(search);
+    const where = this.buildWhere(user, options, now);
+
+    const [total, leads] = await Promise.all([
+      this.prisma.lead.count({ where }),
+      this.prisma.lead.findMany({
+        where,
+        include: { ...leadInclude, ...contactTimingSelect },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+
+    const nextActions = await this.loadNextActions(
+      leads.map((lead) => lead.id),
+      now,
+    );
+
+    const data = leads.map((lead) => {
+      const { callLogs, meetings, siteVisits, ...rest } = lead;
+      return {
+        ...rest,
+        diasporaTag: classifyLeadOrigin(lead.phone),
+        aiScore: this.aiScoring.scoreLead({
+          id: lead.id,
+          firstName: lead.firstName,
+          lastName: lead.lastName,
+          company: lead.company,
+          email: lead.email,
+          phone: lead.phone,
+          status: lead.status,
+          sourceName: lead.source?.name,
+          createdAt: lead.createdAt,
+        }),
+        responseTime: this.buildResponseTime(
+          lead.createdAt,
+          [
+            callLogs[0]?.completedAt ?? null,
+            meetings[0]?.date ?? null,
+            siteVisits[0]?.date ?? null,
+          ],
+          now,
+        ),
+        nextAction: nextActions.get(lead.id) ?? null,
+      };
+    });
+
+    return { data, total, page, limit };
+  }
+
+  /**
+   * Lightweight rows for pickers. Dropdowns across the app used to pull the
+   * full lead list; this keeps that payload small for agents on weak
+   * connections.
+   */
+  async listOptions(user: AuthenticatedUser): Promise<ContactOption[]> {
+    return this.prisma.lead.findMany({
+      where: { convertedAt: null, ...leadOwnerScope(user) },
+      select: { id: true, firstName: true, lastName: true, phone: true },
+      orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }],
+    });
+  }
+
+  /** Built-in smart lists with live counts, plus the user's saved filters. */
+  async smartLists(user: AuthenticatedUser): Promise<SmartListsResponse> {
+    const now = new Date();
+    const keys = SMART_LISTS_BY_ENTITY.Lead;
+    const ownerScope = leadOwnerScope(user);
+
+    const counts = await Promise.all(
+      keys.map((key) =>
+        this.prisma.lead.count({
+          where: { ...leadSmartListWhere(key, now), ...ownerScope },
+        }),
+      ),
+    );
+
+    const lists: SmartListSummary[] = keys.map((key, index) => ({
+      key,
+      count: counts[index],
+    }));
+
+    return {
+      entityType: 'Lead',
+      lists,
+      saved: await this.savedFilters.list(user, 'Lead'),
+      scopedToTeam: seesWholeTeam(user),
+    };
+  }
+
+  private buildWhere(
+    user: AuthenticatedUser,
+    options: ListLeadsOptions,
+    now: Date,
+  ): Prisma.LeadWhereInput {
+    const where: Prisma.LeadWhereInput = { ...leadOwnerScope(user) };
+
+    if (options.smartList) {
+      const key = parseSmartListKey(options.smartList);
+      assertSmartListApplies(key, 'Lead');
+      Object.assign(where, leadSmartListWhere(key, now));
+      // Re-apply the owner scope: a smart list must never widen visibility.
+      Object.assign(where, leadOwnerScope(user));
+    }
+
+    if (options.status?.trim()) {
+      where.status = this.normalizeStatus(options.status);
+    }
+    if (options.sourceId?.trim()) {
+      where.sourceId = options.sourceId.trim();
+    }
+    // An explicit owner filter is only honoured for team-wide roles; an agent
+    // cannot use it to read another agent's leads.
+    if (options.ownerId?.trim() && seesWholeTeam(user)) {
+      where.ownerId = options.ownerId.trim();
+    }
+
+    const origin = options.origin?.trim().toUpperCase();
+    if (origin === 'LOCAL') {
+      where.phone = { startsWith: ETHIOPIAN_DIAL_CODE };
+    } else if (origin === 'DIASPORA') {
+      where.phone = { not: { startsWith: ETHIOPIAN_DIAL_CODE } };
+    } else if (origin && origin !== 'ALL') {
+      throw new BadRequestException('origin must be ALL, LOCAL, or DIASPORA');
+    }
+
+    if (options.search?.trim()) {
+      const variants = getTransliteratedVariants(options.search);
       where.OR = variants.flatMap((term) => [
         { firstName: { contains: term, mode: 'insensitive' } },
         { lastName: { contains: term, mode: 'insensitive' } },
@@ -48,27 +257,70 @@ export class LeadsService {
       ]);
     }
 
-    const leads = await this.prisma.lead.findMany({
-      where,
-      include: leadInclude,
-      orderBy: { createdAt: 'desc' },
+    return where;
+  }
+
+  /**
+   * Tasks are linked generically by entityType/entityId rather than a relation,
+   * so the page's next actions are fetched in one batched query instead of a
+   * per-row include.
+   */
+  private async loadNextActions(
+    leadIds: string[],
+    now: Date,
+  ): Promise<Map<string, NextAction>> {
+    const map = new Map<string, NextAction>();
+    if (leadIds.length === 0) return map;
+
+    const tasks = await this.prisma.task.findMany({
+      where: {
+        entityType: 'Lead',
+        entityId: { in: leadIds },
+        status: { not: 'DONE' },
+      },
+      select: { id: true, title: true, dueDate: true, entityId: true },
+      orderBy: { dueDate: 'asc' },
     });
 
-    return leads.map((lead) => ({
-      ...lead,
-      diasporaTag: classifyLeadOrigin(lead.phone),
-      aiScore: this.aiScoring.scoreLead({
-        id: lead.id,
-        firstName: lead.firstName,
-        lastName: lead.lastName,
-        company: lead.company,
-        email: lead.email,
-        phone: lead.phone,
-        status: lead.status,
-        sourceName: lead.source?.name,
-        createdAt: lead.createdAt,
-      }),
-    }));
+    for (const task of tasks) {
+      if (!task.entityId || map.has(task.entityId)) continue;
+      map.set(task.entityId, {
+        taskId: task.id,
+        title: task.title,
+        dueAt: task.dueDate ? task.dueDate.toISOString() : null,
+        overdue: task.dueDate ? task.dueDate.getTime() < now.getTime() : false,
+      });
+    }
+
+    return map;
+  }
+
+  private buildResponseTime(
+    createdAt: Date,
+    candidates: (Date | null)[],
+    now: Date,
+  ): ResponseTime {
+    const contacts = candidates.filter((d): d is Date => d instanceof Date);
+
+    if (contacts.length === 0) {
+      return {
+        firstContactAt: null,
+        responseMinutes: null,
+        waitingMinutes: minutesBetween(createdAt, now),
+        uncontacted: true,
+      };
+    }
+
+    const first = contacts.reduce((earliest, current) =>
+      current.getTime() < earliest.getTime() ? current : earliest,
+    );
+
+    return {
+      firstContactAt: first.toISOString(),
+      responseMinutes: minutesBetween(createdAt, first),
+      waitingMinutes: null,
+      uncontacted: false,
+    };
   }
 
   listSources() {

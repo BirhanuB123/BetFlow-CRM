@@ -52,7 +52,7 @@ const SCENARIOS: Record<
     label: "Conservative (70%)",
     multiplier: 0.7,
     description: "Defers speculative pipeline stages & accounts for 30% collection slippage.",
-    badgeClass: "bg-warning/10 text-warning border-warning/20",
+    badgeClass: "bg-warning/10 text-warning-strong border-warning/20",
   },
 
   expected: {
@@ -65,7 +65,7 @@ const SCENARIOS: Record<
     label: "Optimistic (125%)",
     multiplier: 1.25,
     description: "Accelerated sales velocity and high close rates on active negotiations.",
-    badgeClass: "bg-success/10 text-success border-success/20",
+    badgeClass: "bg-success/10 text-success-strong border-success/20",
   },
 };
 
@@ -305,15 +305,15 @@ export default function ForecastingPage() {
 
               <div className="rounded-xl border border-info/30 bg-info/5 p-5 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-info">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-info-strong">
                     Weighted Pipeline Value
                   </p>
-                  <TrendingUp className="size-4 text-info" />
+                  <TrendingUp className="size-4 text-info-strong" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-info">
+                <p className="mt-2 text-2xl font-extrabold text-info-strong">
                   {fmt(data.totalWeightedPipeline)}
                 </p>
-                <p className="mt-1 text-xs text-info/90 font-medium">
+                <p className="mt-1 text-xs text-info-strong/90 font-medium">
                   {efficiency}% pipeline realization yield
                 </p>
               </div>
@@ -338,9 +338,9 @@ export default function ForecastingPage() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Confirmed Milestone Receivables
                   </p>
-                  <Calendar className="size-4 text-success" />
+                  <Calendar className="size-4 text-success-strong" />
                 </div>
-                <p className="mt-2 text-2xl font-bold text-success">
+                <p className="mt-2 text-2xl font-bold text-success-strong">
                   {fmt(data.totalScheduledReceivables || 0)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -453,10 +453,10 @@ export default function ForecastingPage() {
                       <span key="ec" className="font-semibold text-primary text-xs">
                         {m.ethiopianLabel}
                       </span>,
-                      <span key="rec" className="font-medium text-success text-xs">
+                      <span key="rec" className="font-medium text-success-strong text-xs">
                         {fmt(m.scheduledReceivables)}
                       </span>,
-                      <span key="pipe" className="font-medium text-info text-xs">
+                      <span key="pipe" className="font-medium text-info-strong text-xs">
                         {fmt(m.weightedPipelineInflow)}
                       </span>,
                       <span key="proj" className="font-extrabold text-foreground text-xs">
@@ -506,7 +506,7 @@ export default function ForecastingPage() {
                     </span>,
                     <span
                       key="prob"
-                      className="inline-flex rounded-full bg-info/10 text-info border border-info/20 px-2.5 py-0.5 text-xs font-bold"
+                      className="inline-flex rounded-full bg-info/10 text-info-strong border border-info/20 px-2.5 py-0.5 text-xs font-bold"
                     >
                       {stage.probability}%
                     </span>,
@@ -514,7 +514,7 @@ export default function ForecastingPage() {
                     fmt(stage.rawVolume),
                     <span
                       key="weighted"
-                      className="font-extrabold text-info text-xs"
+                      className="font-extrabold text-info-strong text-xs"
                     >
                       {fmt(stage.weightedVolume)}
                     </span>,

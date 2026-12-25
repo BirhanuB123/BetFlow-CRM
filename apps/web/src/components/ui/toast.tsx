@@ -96,8 +96,8 @@ const toastStyles: Record<ToastType, { bg: string; border: string; icon: string;
   success: {
     bg: "bg-white",
     border: "border-l-4 border-l-emerald-500",
-    icon: "text-success",
-    iconEl: <CheckCircle2 className="size-5 shrink-0 text-success" />,
+    icon: "text-success-strong",
+    iconEl: <CheckCircle2 className="size-5 shrink-0 text-success-strong" />,
   },
   error: {
     bg: "bg-white",
@@ -108,14 +108,14 @@ const toastStyles: Record<ToastType, { bg: string; border: string; icon: string;
   warning: {
     bg: "bg-white",
     border: "border-l-4 border-l-amber-500",
-    icon: "text-warning",
-    iconEl: <AlertTriangle className="size-5 shrink-0 text-warning" />,
+    icon: "text-warning-strong",
+    iconEl: <AlertTriangle className="size-5 shrink-0 text-warning-strong" />,
   },
   info: {
     bg: "bg-white",
     border: "border-l-4 border-l-blue-500",
-    icon: "text-info",
-    iconEl: <Info className="size-5 shrink-0 text-info" />,
+    icon: "text-info-strong",
+    iconEl: <Info className="size-5 shrink-0 text-info-strong" />,
   },
 };
 

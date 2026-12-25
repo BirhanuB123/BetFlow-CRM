@@ -505,7 +505,7 @@ export default function AuthPage() {
                 </div>
               </div>
               <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
-                <span className="text-success font-extrabold flex items-center gap-1.5">
+                <span className="text-success-strong font-extrabold flex items-center gap-1.5">
                   <span className="size-2 rounded-full bg-success animate-pulse" />
                   {t("auth.statText")}
                 </span>
@@ -585,7 +585,7 @@ export default function AuthPage() {
                 {error}
               </p>
             ) : feedback ? (
-              <p className="mt-4 rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
+              <p className="mt-4 rounded-lg bg-success/10 px-3 py-2 text-sm text-success-strong">
                 {feedback}
               </p>
             ) : null}
@@ -864,8 +864,8 @@ export default function AuthPage() {
               </form>
             ) : mode === "force_change_password" ? (
               <form className="mt-5 grid gap-4" onSubmit={handleForceChangePassword}>
-                <div className="rounded-xl bg-warning/10 p-3.5 text-xs text-warning border border-warning/20">
-                  <p className="font-bold flex items-center gap-1.5 text-warning">
+                <div className="rounded-xl bg-warning/10 p-3.5 text-xs text-warning-strong border border-warning/20">
+                  <p className="font-bold flex items-center gap-1.5 text-warning-strong">
                     <Lock className="size-4" /> {t("auth.forceChangePassword")}
                   </p>
                   <p className="mt-1 text-muted-foreground font-medium">
@@ -995,11 +995,11 @@ export default function AuthPage() {
               </form>
             ) : (
               <form className="mt-5 grid gap-4" onSubmit={handleResetPassword}>
-                <div className="rounded-xl bg-warning/10 p-3.5 text-xs text-warning border border-warning/20">
-                  <p className="font-semibold flex items-center gap-1.5 text-warning">
+                <div className="rounded-xl bg-warning/10 p-3.5 text-xs text-warning-strong border border-warning/20">
+                  <p className="font-semibold flex items-center gap-1.5 text-warning-strong">
                     <Lock className="size-4" /> {t("auth.resetPassword")}
                   </p>
-                  <p className="mt-1 text-warning">
+                  <p className="mt-1 text-warning-strong">
                     Enter the 6-digit code sent to your email along with your new password.
                   </p>
                 </div>

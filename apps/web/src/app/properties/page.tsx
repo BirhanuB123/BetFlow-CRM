@@ -149,7 +149,7 @@ export default function PropertiesPage() {
       {/* Building Selector */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white p-4 rounded-xl border border-zinc-200">
         <div className="flex items-center gap-2">
-          <HardHat className="size-5 text-warning" />
+          <HardHat className="size-5 text-warning-strong" />
           <div>
             <h2 className="text-sm font-bold text-zinc-900">
               Active Building Site
@@ -185,7 +185,7 @@ export default function PropertiesPage() {
             <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
               <span>🏗️ Ethiopian Construction Stages (የግንባታ ደረጃዎች)</span>
               {activeBuilding && (
-                <span className="rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-semibold text-warning">
+                <span className="rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-semibold text-warning-strong">
                   {activeBuilding.name}
                 </span>
               )}
@@ -223,9 +223,9 @@ export default function PropertiesPage() {
                   className={cn(
                     "flex flex-col justify-between rounded-xl border p-4 transition-all hover:shadow-md",
                     m.status === "COMPLETED"
-                      ? "border-success/20 bg-success/10/40"
+                      ? "border-success/20 bg-success/10"
                       : m.status === "IN_PROGRESS"
-                        ? "border-warning/20 bg-warning/10/40"
+                        ? "border-warning/20 bg-warning/10"
                         : "border-zinc-200 bg-zinc-50/40",
                   )}
                 >
@@ -238,9 +238,9 @@ export default function PropertiesPage() {
                         className={cn(
                           "rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase",
                           m.status === "COMPLETED" &&
-                            "bg-success/10 text-success",
+                            "bg-success/10 text-success-strong",
                           m.status === "IN_PROGRESS" &&
-                            "bg-warning/10 text-warning",
+                            "bg-warning/10 text-warning-strong",
                           m.status === "NOT_STARTED" &&
                             "bg-zinc-100 text-zinc-600",
                         )}
@@ -252,7 +252,7 @@ export default function PropertiesPage() {
                     <h3 className="mt-2 text-sm font-bold text-zinc-900">
                       {label.en}
                     </h3>
-                    <p className="text-xs font-semibold text-warning">
+                    <p className="text-xs font-semibold text-warning-strong">
                       {label.am}
                     </p>
 
@@ -282,7 +282,7 @@ export default function PropertiesPage() {
                     className="mt-4 w-full h-8 text-xs font-semibold gap-1 bg-white hover:bg-zinc-50"
                     onClick={() => openMilestoneModal(m)}
                   >
-                    <Hammer className="size-3 text-warning" /> Update Stage
+                    <Hammer className="size-3 text-warning-strong" /> Update Stage
                   </Button>
                 </div>
               );
@@ -297,7 +297,7 @@ export default function PropertiesPage() {
           <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl border border-zinc-100">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
-                <HardHat className="size-5 text-warning" />
+                <HardHat className="size-5 text-warning-strong" />
                 <div>
                   <h2 className="text-base font-bold text-zinc-900">
                     Update {editingMilestone.stageNameEnglish} (
@@ -367,7 +367,7 @@ export default function PropertiesPage() {
               </div>
 
               {/* Trigger Warning Box */}
-              <div className="rounded-lg bg-warning/10 p-3 border border-warning/20 text-xs text-warning">
+              <div className="rounded-lg bg-warning/10 p-3 border border-warning/20 text-xs text-warning-strong">
                 <p className="font-bold flex items-center gap-1">
                   <span>⚡ Auto-Invoice Demand Trigger</span>
                 </p>
@@ -380,8 +380,8 @@ export default function PropertiesPage() {
 
               {/* Trigger Result Success Notice */}
               {triggerResult ? (
-                <div className="rounded-lg bg-success/10 p-3.5 border border-success/20 text-xs text-success space-y-1">
-                  <p className="font-bold flex items-center gap-1 text-success">
+                <div className="rounded-lg bg-success/10 p-3.5 border border-success/20 text-xs text-success-strong space-y-1">
+                  <p className="font-bold flex items-center gap-1 text-success-strong">
                     <CheckCircle2 className="size-4" /> Milestone Payment Demand
                     Issued!
                   </p>
