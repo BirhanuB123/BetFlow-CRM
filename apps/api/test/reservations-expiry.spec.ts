@@ -10,6 +10,10 @@ describe('ReservationsCronService — Automated Expiry', () => {
   let cronService: ReservationsCronService;
   let reservationsService: ReservationsService;
   let prisma: any;
+  let inventoryGateway: {
+    broadcastUnitStatusChange: jest.Mock;
+    broadcastReservationEvent: jest.Mock;
+  };
 
   const mockExpiredReservation = {
     id: 'res-expired-100',
@@ -22,6 +26,11 @@ describe('ReservationsCronService — Automated Expiry', () => {
   };
 
   beforeEach(async () => {
+    inventoryGateway = {
+      broadcastUnitStatusChange: jest.fn(),
+      broadcastReservationEvent: jest.fn(),
+    };
+
     prisma = {
       reservation: {
         findMany: jest.fn().mockResolvedValue([mockExpiredReservation]),
@@ -49,8 +58,10 @@ describe('ReservationsCronService — Automated Expiry', () => {
           useValue: { get: jest.fn(), set: jest.fn(), del: jest.fn(), invalidatePattern: jest.fn().mockResolvedValue(true) },
         },
         {
+          // Must mirror the real gateway's surface — the previous mock declared
+          // a notifyUnitStatusChange method that does not exist on it.
           provide: InventoryGateway,
-          useValue: { notifyUnitStatusChange: jest.fn() },
+          useValue: inventoryGateway,
         },
         {
           provide: EthioTelecomSmsService,
@@ -88,6 +99,22 @@ describe('ReservationsCronService — Automated Expiry', () => {
         entityId: mockExpiredReservation.id,
       }),
     });
+  });
+
+  it('broadcasts the release so open stacking plans update', async () => {
+    await reservationsService.processExpiredReservations();
+
+    // Without this an expired hold stayed visibly RESERVED on every open board
+    // until someone reloaded.
+    expect(inventoryGateway.broadcastUnitStatusChange).toHaveBeenCalledWith(
+      mockExpiredReservation.unitId,
+      'AVAILABLE',
+      expect.objectContaining({ source: 'hold_expired' }),
+    );
+    expect(inventoryGateway.broadcastReservationEvent).toHaveBeenCalledWith(
+      'expired',
+      expect.objectContaining({ reservationId: mockExpiredReservation.id }),
+    );
   });
 
   it('should run handleExpiredReservations cron handler cleanly', async () => {

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { RedisCacheService } from '../../database/redis-cache.service';
+import { InventoryGateway } from './inventory.gateway';
 import {
   CreateUnitInput,
   UNIT_STATUSES,
@@ -42,6 +43,7 @@ export class UnitsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redisCache: RedisCacheService,
+    private readonly inventoryGateway: InventoryGateway,
   ) {}
 
   getStageInfo(stage?: string | null, progress?: number | null) {
@@ -314,6 +316,17 @@ export class UnitsService {
     });
     await this.redisCache.invalidatePattern('units:');
     await this.redisCache.invalidatePattern('projects:');
+
+    // A manual override has to reach open stacking plans too. Only reservations
+    // used to broadcast, so two agents looking at the same board could disagree
+    // about a unit's status until one of them reloaded.
+    if (existing.status !== normalized) {
+      this.inventoryGateway.broadcastUnitStatusChange(unit.id, normalized, {
+        unitNumber: unit.unitNumber,
+        from: existing.status,
+        source: 'manual_override',
+      });
+    }
 
     return unit;
   }

@@ -387,6 +387,25 @@ export class ReservationsService {
       });
 
       processedCount++;
+
+      // The hold released the unit, so any open stacking plan has to hear about
+      // it. Without this an expired hold stayed visibly RESERVED on every
+      // screen until a manual reload.
+      if (reservation.unit.status === 'RESERVED') {
+        this.inventoryGateway.broadcastUnitStatusChange(
+          reservation.unitId,
+          'AVAILABLE',
+          {
+            unitNumber: reservation.unit.unitNumber,
+            reservationId: reservation.id,
+            source: 'hold_expired',
+          },
+        );
+      }
+      this.inventoryGateway.broadcastReservationEvent('expired', {
+        reservationId: reservation.id,
+        unitId: reservation.unitId,
+      });
     }
 
     if (processedCount > 0) {

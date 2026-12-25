@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, Phone, X } from "lucide-react";
 
 import { ContactTimeline } from "@/components/workspace/contact-timeline";
+import { MatchingUnits } from "@/components/workspace/matching-units";
 import { NextActionCell } from "@/components/workspace/next-action-cell";
 import {
   NextActionModal,
@@ -201,6 +202,14 @@ export function RecordDrawer({ record, onClose, onChanged }: Props) {
                   <ArrowUpRight className="size-3.5" aria-hidden />
                 </Link>
               )}
+            </div>
+
+            {/* Inventory that fits what this buyer asked for on their visit. */}
+            <div className="border-b border-slate-100 p-4">
+              <MatchingUnits
+                entityType={record.entityType}
+                entityId={record.entityId}
+              />
             </div>
 
             <div className="p-4">

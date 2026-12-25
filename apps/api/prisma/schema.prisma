@@ -40,6 +40,36 @@ model User {
   savedFilters      SavedFilter[]
 }
 
+/// A statutory tax or fee applied on a property sale.
+///
+/// Rates are stored, not compiled in: Ethiopian rates change (VAT was replaced
+/// by Proclamation No. 1341/2024, income tax amended by No. 1395/2025), and
+/// city-level charges differ between administrations. Each row carries the
+/// citation printed beside it on the cost sheet.
+model TaxRule {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  label         String
+  labelAm       String?
+  kind          String   @default("PERCENTAGE") // PERCENTAGE | FIXED | EXEMPT
+  /// Percent for PERCENTAGE (2 = 2%); an ETB amount for FIXED.
+  rate          Decimal  @default(0) @db.Decimal(14, 4)
+  scope         String   @default("ALL") // RESIDENTIAL | COMMERCIAL | ALL
+  borneBy       String   @default("BUYER") // BUYER | SELLER
+  legalBasis    String
+  effectiveFrom DateTime @default(now())
+  isActive      Boolean  @default(true)
+  /// False while a rate is an unverified placeholder for this tenant.
+  isConfirmed   Boolean  @default(false)
+  sortOrder     Int      @default(100)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, scope])
+  @@index([sortOrder])
+}
+
 /// A user-saved list view over leads or customers. Built-in smart lists are
 /// defined in code; this stores only the filters a user chose to keep.
 model SavedFilter {

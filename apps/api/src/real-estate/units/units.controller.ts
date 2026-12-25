@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { UnitsService } from './units.service';
+import { UnitMatchService } from './unit-match.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermission } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -25,11 +26,26 @@ import type {
 @RequirePermission('inventory.manage')
 @Controller('units')
 export class UnitsController {
-  constructor(private readonly units: UnitsService) {}
+  constructor(
+    private readonly units: UnitsService,
+    private readonly matches: UnitMatchService,
+  ) {}
 
   @Get('stacking-plan')
   getStackingPlan() {
     return this.units.getStackingPlan();
+  }
+
+  /**
+   * Available units that fit a buyer's stated preferences, read from their most
+   * recent site visit.
+   */
+  @Get('match/:entityType/:entityId')
+  match(
+    @Param('entityType') entityType: string,
+    @Param('entityId') entityId: string,
+  ) {
+    return this.matches.forContact(entityType, entityId);
   }
 
   @Get()

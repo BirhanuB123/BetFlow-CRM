@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/button";
 import { CardSkeleton, TableSkeleton } from "@/components/ui/skeleton-loaders";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
+import {
+  UnitPanel,
+  type PanelUnit,
+} from "@/components/workspace/unit-panel";
+import { useInventorySocket } from "@/hooks/use-inventory-socket";
 import { apiFetch } from "@/lib/api";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
@@ -98,6 +103,29 @@ function formatPrice(value: string | number) {
   return formatCurrency(value);
 }
 
+/** A labelled filter control, so every input has a visible, associated label. */
+function FilterField({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label
+        htmlFor={htmlFor}
+        className="text-[10px] font-semibold uppercase tracking-wide text-slate-400"
+      >
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
 interface UnitsViewProps {
   projectId?: string;
 }
@@ -113,6 +141,14 @@ export function UnitsView({ projectId }: UnitsViewProps) {
   const [filter, setFilter] = useState<UnitStatus | "ALL">("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Stacking plan filters.
+  const [maxBudget, setMaxBudget] = useState("");
+  const [typeFilter, setTypeFilter] = useState("ALL");
+  const [minArea, setMinArea] = useState("");
+  const [maxArea, setMaxArea] = useState("");
+  const [floorFilter, setFloorFilter] = useState("ALL");
+  const [panelUnit, setPanelUnit] = useState<PanelUnit | null>(null);
 
   // Selected unit for Payment Plan Modal
   const [calcUnit, setCalcUnit] = useState<ApiUnit | StackingUnit | null>(null);
@@ -168,9 +204,116 @@ export function UnitsView({ projectId }: UnitsViewProps) {
     return result;
   }, [units]);
 
+  /** Distinct unit types and floors present in the loaded inventory. */
+  const typeOptions = useMemo(
+    () => [...new Set(units.map((u) => u.type))].sort(),
+    [units],
+  );
+
+  const floorOptions = useMemo(() => {
+    const floors = new Set<number>();
+    for (const b of stackingPlan) {
+      for (const f of b.floors) floors.add(f.floorNumber);
+    }
+    return [...floors].sort((a, b) => a - b);
+  }, [stackingPlan]);
+
+  /**
+   * One predicate shared by the stacking plan and the table, so both views
+   * always agree about what the active filters mean.
+   */
+  const matchesFilters = useCallback(
+    (unit: {
+      status: string;
+      type: string;
+      price: string;
+      area: number | null;
+    }, floorNumber?: number) => {
+      if (filter !== "ALL" && unit.status !== filter) return false;
+      if (typeFilter !== "ALL" && unit.type !== typeFilter) return false;
+
+      const budget = Number(maxBudget);
+      if (maxBudget && Number.isFinite(budget) && Number(unit.price) > budget) {
+        return false;
+      }
+
+      const min = Number(minArea);
+      if (minArea && Number.isFinite(min) && (unit.area ?? 0) < min) {
+        return false;
+      }
+
+      const max = Number(maxArea);
+      if (maxArea && Number.isFinite(max) && (unit.area ?? Infinity) > max) {
+        return false;
+      }
+
+      if (
+        floorFilter !== "ALL" &&
+        floorNumber !== undefined &&
+        floorNumber !== Number(floorFilter)
+      ) {
+        return false;
+      }
+
+      return true;
+    },
+    [filter, typeFilter, maxBudget, minArea, maxArea, floorFilter],
+  );
+
   const visible = useMemo(
-    () => (filter === "ALL" ? units : units.filter((u) => u.status === filter)),
-    [units, filter],
+    () =>
+      units.filter((u) => matchesFilters(u, u.floor?.floorNumber)),
+    [units, matchesFilters],
+  );
+
+  const activeFilterCount =
+    (filter !== "ALL" ? 1 : 0) +
+    (typeFilter !== "ALL" ? 1 : 0) +
+    (floorFilter !== "ALL" ? 1 : 0) +
+    (maxBudget ? 1 : 0) +
+    (minArea ? 1 : 0) +
+    (maxArea ? 1 : 0);
+
+  const clearFilters = () => {
+    setFilter("ALL");
+    setTypeFilter("ALL");
+    setFloorFilter("ALL");
+    setMaxBudget("");
+    setMinArea("");
+    setMaxArea("");
+  };
+
+  /**
+   * Live inventory updates. A hold placed or expiring elsewhere now repaints
+   * this board instead of leaving a stale status until a manual reload.
+   */
+  const { connected: liveConnected } = useInventorySocket(
+    useCallback(
+      (change) => {
+        setUnits((prev) =>
+          prev.map((u) =>
+            u.id === change.unitId ? { ...u, status: change.status } : u,
+          ),
+        );
+        setStackingPlan((prev) =>
+          prev.map((building) => ({
+            ...building,
+            floors: building.floors.map((floor) => ({
+              ...floor,
+              units: floor.units.map((u) =>
+                u.id === change.unitId ? { ...u, status: change.status } : u,
+              ),
+            })),
+          })),
+        );
+        setPanelUnit((prev) =>
+          prev && prev.id === change.unitId
+            ? { ...prev, status: change.status }
+            : prev,
+        );
+      },
+      [],
+    ),
   );
 
   const overrideStatus = async (unitId: string, status: string) => {
@@ -224,6 +367,12 @@ export function UnitsView({ projectId }: UnitsViewProps) {
 
   return (
     <div className="space-y-6">
+      <UnitPanel
+        unit={panelUnit}
+        onClose={() => setPanelUnit(null)}
+        onChanged={() => void load()}
+      />
+
       {/* Top Header & View Mode Selector */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
@@ -245,19 +394,154 @@ export function UnitsView({ projectId }: UnitsViewProps) {
           </Button>
         </div>
 
-        {/* Legend */}
+        {/* Legend. Each swatch carries its own text label rather than relying
+            on colour alone, so the plan is readable without colour vision. */}
         <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
           <span className="flex items-center gap-1 text-success-strong">
-            <span className="size-2.5 rounded-full bg-success" />
+            <span className="size-2.5 rounded-full bg-success" aria-hidden />
             {t("units.statusAvailable")} ({counts.AVAILABLE})
           </span>
           <span className="flex items-center gap-1 text-warning-strong">
-            <span className="size-2.5 rounded-full bg-warning" />
+            <span className="size-2.5 rounded-full bg-warning" aria-hidden />
             {t("units.statusReserved")} ({counts.RESERVED})
           </span>
           <span className="flex items-center gap-1 text-destructive">
-            <span className="size-2.5 rounded-full bg-destructive" />
+            <span className="size-2.5 rounded-full bg-destructive" aria-hidden />
             {t("units.statusSold")} ({counts.SOLD})
+          </span>
+          <span
+            className={cn(
+              "flex items-center gap-1",
+              liveConnected ? "text-success-strong" : "text-slate-400",
+            )}
+            title={
+              liveConnected
+                ? t("unitFilters.liveConnected")
+                : t("unitFilters.liveDisconnected")
+            }
+          >
+            <span
+              className={cn(
+                "size-2 rounded-full",
+                liveConnected ? "bg-success animate-pulse" : "bg-slate-300",
+              )}
+              aria-hidden
+            />
+            {liveConnected
+              ? t("unitFilters.liveConnected")
+              : t("unitFilters.liveDisconnected")}
+          </span>
+        </div>
+      </div>
+
+      {/* Filters: budget, type, area, floor and status */}
+      <div className="rounded-xl border border-slate-200/80 bg-white p-3 shadow-2xs">
+        <div className="flex flex-wrap items-end gap-2.5">
+          <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            {t("unitFilters.title")}
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+                {activeFilterCount}
+              </span>
+            )}
+          </span>
+
+          <FilterField label={t("unitFilters.budget")} htmlFor="f-budget">
+            <input
+              id="f-budget"
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={maxBudget}
+              onChange={(e) => setMaxBudget(e.target.value)}
+              className="h-8 w-28 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
+          </FilterField>
+
+          <FilterField label={t("unitFilters.type")} htmlFor="f-type">
+            <select
+              id="f-type"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            >
+              <option value="ALL">{t("unitFilters.allTypes")}</option>
+              {typeOptions.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </FilterField>
+
+          <FilterField label={t("unitFilters.minArea")} htmlFor="f-min-area">
+            <input
+              id="f-min-area"
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={minArea}
+              onChange={(e) => setMinArea(e.target.value)}
+              className="h-8 w-20 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
+          </FilterField>
+
+          <FilterField label={t("unitFilters.maxArea")} htmlFor="f-max-area">
+            <input
+              id="f-max-area"
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={maxArea}
+              onChange={(e) => setMaxArea(e.target.value)}
+              className="h-8 w-20 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
+          </FilterField>
+
+          <FilterField label={t("unitFilters.floor")} htmlFor="f-floor">
+            <select
+              id="f-floor"
+              value={floorFilter}
+              onChange={(e) => setFloorFilter(e.target.value)}
+              className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            >
+              <option value="ALL">{t("unitFilters.allFloors")}</option>
+              {floorOptions.map((floor) => (
+                <option key={floor} value={floor}>
+                  {floor}
+                </option>
+              ))}
+            </select>
+          </FilterField>
+
+          <FilterField label={t("unitFilters.status")} htmlFor="f-status">
+            <select
+              id="f-status"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as UnitStatus | "ALL")}
+              className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            >
+              <option value="ALL">{t("unitFilters.allStatuses")}</option>
+              {UNIT_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </FilterField>
+
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="h-8 rounded-lg border border-slate-300 px-2.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            >
+              {t("unitFilters.clear")}
+            </button>
+          )}
+
+          <span className="ml-auto text-[11px] font-semibold text-slate-500 tabular-nums">
+            {visible.length} {t("unitFilters.resultCount")}
           </span>
         </div>
       </div>
@@ -317,18 +601,33 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                         {f.name || `Floor ${f.floorNumber}`}
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        {f.units.map((u) => (
+                        {f.units
+                          .filter((u) => matchesFilters(u, f.floorNumber))
+                          .map((u) => (
                           <button
                             type="button"
                             key={u.id}
-                            aria-label={`Unit ${u.unitNumber}, ${u.type}, ${u.status.toLowerCase()}, ${formatPrice(u.price)} — open payment estimator`}
+                            aria-label={`Unit ${u.unitNumber}, ${u.type}, ${u.status.toLowerCase()}, ${formatPrice(u.price)}`}
                             className={cn(
                               "group relative flex cursor-pointer flex-col justify-between rounded-lg border p-2.5 text-left shadow-2xs transition-all hover:scale-105 min-w-[125px]",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                               statusTileBg[u.status] ??
                                 "bg-white border-slate-200",
                             )}
-                            onClick={() => setCalcUnit(u)}
+                            onClick={() =>
+                              setPanelUnit({
+                                id: u.id,
+                                unitNumber: u.unitNumber,
+                                type: u.type,
+                                status: u.status,
+                                price: u.price,
+                                area: u.area,
+                                floorNumber: f.floorNumber,
+                                floorName: f.name,
+                                buildingName: b.name,
+                                projectName: b.project?.name,
+                              })
+                            }
                           >
                             <div className="flex items-center justify-between text-xs font-bold">
                               <span>Unit {u.unitNumber}</span>
@@ -348,9 +647,8 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                             )}
                             <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500">
                               <span>{u.area ? `${u.area} m²` : "—"}</span>
-                              <span className="flex items-center gap-0.5 font-semibold text-primary group-hover:underline">
-                                <Calculator className="size-3" aria-hidden />{" "}
-                                {t("units.plan")}
+                              <span className="font-semibold text-primary group-hover:underline">
+                                {t("units.openPanel")}
                               </span>
                             </div>
                           </button>
@@ -373,22 +671,11 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                 Live inventory synced with reservations, construction stages, and contracts.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={filter}
-                onChange={(e) =>
-                  setFilter(e.target.value as UnitStatus | "ALL")
-                }
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-700"
-              >
-                <option value="ALL">All Statuses</option>
-                {UNIT_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Status now lives in the shared filter bar above, which both this
+                table and the stacking plan read from. */}
+            <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+              {visible.length} {t("unitFilters.resultCount")}
+            </span>
           </div>
 
           {loading ? (
@@ -400,12 +687,14 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               <EmptyState
                 title="No units found"
                 description={
-                  filter === "ALL"
+                  activeFilterCount === 0
                     ? "No building property units found in inventory database."
-                    : `No units currently match the "${filter}" filter.`
+                    : t("unitFilters.noMatches")
                 }
-                actionText={filter !== "ALL" ? "Reset Filter" : undefined}
-                onAction={() => setFilter("ALL")}
+                actionText={
+                  activeFilterCount > 0 ? t("unitFilters.clear") : undefined
+                }
+                onAction={clearFilters}
                 icon={SquareStack}
               />
             </div>
@@ -424,9 +713,27 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                 "Override",
               ]}
               rows={visible.map((unit) => [
-                <span key="unit" className="font-medium text-slate-900">
+                <button
+                  key="unit"
+                  type="button"
+                  onClick={() =>
+                    setPanelUnit({
+                      id: unit.id,
+                      unitNumber: unit.unitNumber,
+                      type: unit.type,
+                      status: unit.status,
+                      price: unit.price,
+                      area: unit.area,
+                      floorNumber: unit.floor.floorNumber,
+                      floorName: unit.floor.name,
+                      buildingName: unit.floor.building.name,
+                      projectName: unit.floor.building.project.name,
+                    })
+                  }
+                  className="rounded font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                >
                   {unit.unitNumber}
-                </span>,
+                </button>,
                 <div key="project-stage">
                   <div className="font-medium text-slate-800">{unit.floor.building.project.name}</div>
                   {unit.stageInfo && (
