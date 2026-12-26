@@ -5,93 +5,86 @@ import React from "react";
 export interface StatusPillProps {
   status: string;
   size?: "sm" | "md" | "lg";
+  /**
+   * @deprecated The design system has no pulsing indicators. A static dot is
+   * always drawn; this prop is kept so existing call sites keep compiling.
+   */
   showPulse?: boolean;
 }
 
-export function StatusPill({
-  status,
-  size = "md",
-  showPulse = true,
-}: StatusPillProps) {
+type Tone = "neutral" | "success" | "warning" | "info" | "danger" | "brand";
+
+const TONE_CLASS: Record<Tone, { box: string; dot: string }> = {
+  neutral: { box: "border-border bg-muted text-muted-foreground", dot: "bg-muted-foreground" },
+  success: { box: "border-success/20 bg-success/10 text-success-strong", dot: "bg-success" },
+  warning: { box: "border-warning/20 bg-warning/10 text-warning-strong", dot: "bg-warning" },
+  info: { box: "border-info/20 bg-info/10 text-info-strong", dot: "bg-info" },
+  danger: { box: "border-danger/20 bg-danger/10 text-danger", dot: "bg-danger" },
+  brand: { box: "border-brand-100 bg-brand-50 text-primary", dot: "bg-primary" },
+};
+
+const TONE_BY_STATUS: Record<string, Tone> = {
+  AVAILABLE: "success",
+  ACTIVE: "success",
+  VERIFIED: "success",
+  SIGNED: "success",
+  COMPLETED: "success",
+  APPROVED: "success",
+  PAID: "success",
+  WON: "success",
+
+  RESERVED: "warning",
+  PENDING: "warning",
+  PENDING_REVIEW: "warning",
+  PENDING_SIGNATURE: "warning",
+  SCHEDULED: "warning",
+  QUALIFIED: "warning",
+  PROPOSAL: "warning",
+  WARM_LEADS: "warning",
+
+  SOLD: "info",
+  CONVERTED_TO_CONTRACT: "info",
+  TITLE_DEED: "info",
+  HANDOVER_KEYS: "info",
+
+  CANCELLED: "danger",
+  EXPIRED: "danger",
+  REJECTED: "danger",
+  LOST: "danger",
+  OVERDUE: "danger",
+  FAILED: "danger",
+
+  NEW: "brand",
+  COLD_LEADS: "brand",
+  SITE_VISITORS: "brand",
+  OTHER: "brand",
+};
+
+/** "PENDING_SIGNATURE" -> "Pending signature" */
+function toSentenceCase(value: string) {
+  const words = value.replace(/_/g, " ").toLowerCase().trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * Status is never carried by colour alone: every pill shows a text label, and
+ * the dot is a static reinforcement rather than an animated one.
+ */
+export function StatusPill({ status, size = "md" }: StatusPillProps) {
   const norm = status?.trim().toUpperCase().replace(/[\s-]+/g, "_") || "UNKNOWN";
+  const tone = TONE_BY_STATUS[norm] ?? "neutral";
+  const { box, dot } = TONE_CLASS[tone];
 
-  let bgClass = "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700";
-  let pulseDotClass = "bg-slate-500";
-
-  switch (norm) {
-    case "AVAILABLE":
-    case "ACTIVE":
-    case "VERIFIED":
-    case "SIGNED":
-    case "COMPLETED":
-    case "APPROVED":
-    case "PAID":
-    case "WON":
-      bgClass = "bg-success/10 text-success-strong border-success/20 dark:bg-success/20 dark:border-success/40";
-      pulseDotClass = "bg-success";
-      break;
-
-    case "RESERVED":
-    case "PENDING":
-    case "PENDING_REVIEW":
-    case "PENDING_SIGNATURE":
-    case "SCHEDULED":
-    case "QUALIFIED":
-    case "PROPOSAL":
-    case "WARM_LEADS":
-      bgClass = "bg-warning/10 text-warning-strong border-warning/20 dark:bg-warning/20 dark:border-warning/40";
-      pulseDotClass = "bg-warning";
-      break;
-
-    case "SOLD":
-    case "CONVERTED_TO_CONTRACT":
-    case "TITLE_DEED":
-    case "HANDOVER_KEYS":
-      bgClass = "bg-info/10 text-info-strong border-info/20 dark:bg-info/20 dark:border-info/40";
-      pulseDotClass = "bg-info";
-      break;
-
-    case "CANCELLED":
-    case "EXPIRED":
-    case "REJECTED":
-    case "LOST":
-    case "OVERDUE":
-    case "FAILED":
-      bgClass = "bg-destructive/10 text-destructive border-destructive/20 dark:bg-destructive/20 dark:border-destructive/40";
-      pulseDotClass = "bg-destructive";
-      break;
-
-    case "NEW":
-    case "COLD_LEADS":
-    case "SITE_VISITORS":
-    case "OTHER":
-      bgClass = "bg-primary/10 text-primary border-primary/20 dark:bg-primary/20 dark:border-primary/40";
-      pulseDotClass = "bg-primary";
-      break;
-  }
-
+  // Nothing drops below 12px, so sm and md share a size and differ in padding.
   const padding =
-    size === "sm"
-      ? "px-2 py-0.5 text-[10px]"
-      : size === "lg"
-      ? "px-3 py-1 text-xs"
-      : "px-2.5 py-0.5 text-[11px]";
-
-  const formattedText = norm.replace(/_/g, " ");
+    size === "lg" ? "px-3 py-1 text-sm" : size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-xs";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-semibold tracking-wide uppercase transition-all duration-200 ${bgClass} ${padding}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border font-medium whitespace-nowrap ${box} ${padding}`}
     >
-      {showPulse && (
-        <span className="relative flex h-1.5 w-1.5">
-          <span
-            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${pulseDotClass}`}
-          />
-          <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${pulseDotClass}`} />
-        </span>
-      )}
-      <span>{formattedText}</span>
+      <span className={`size-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+      <span>{toSentenceCase(norm)}</span>
     </span>
   );
 }

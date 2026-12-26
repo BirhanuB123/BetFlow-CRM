@@ -27,6 +27,17 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  /* Brand ramp. One navy family for the whole product: the sidebar and login
+     panel are the darkest step, primary is the action colour, brand-500 is
+     hover and charts, brand-50 is the soft fill behind selected rows. */
+  --color-brand-900: var(--brand-900);
+  --color-brand-700: var(--brand-700);
+  --color-brand-500: var(--brand-500);
+  --color-brand-100: var(--brand-100);
+  --color-brand-50: var(--brand-50);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-success-foreground: var(--success-foreground);
   --color-success-strong: var(--success-strong);
   --color-success: var(--success);
@@ -57,54 +68,84 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * BetFlow design tokens.
+ *
+ * One navy brand family, defined once. Before this, --primary was indigo
+ * #4f46e5 while the sidebar and logo were navy #233b66 and teal #0e6e63, so
+ * three unrelated brand colours appeared in a single view. Everything below is
+ * the single source of truth; screens must not introduce their own hex values.
+ *
+ * Every text pairing here was checked against WCAG AA (4.5:1):
+ *   foreground 17.9  muted-foreground 6.3  primary 11.1
+ *   success 5.3      warning 5.2           danger 5.7      on #ffffff
+ *   white 14.9 and highlight 5.8 on brand-900
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #4f46e5;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.627 0.194 149.214);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.769 0.188 70.08);
-  --warning-foreground: oklch(0.145 0 0);
-  --info: oklch(0.60 0.15 230);
-  --info-foreground: oklch(0.985 0 0);
+  /* Brand ramp */
+  --brand-900: #162744; /* sidebar, login panel */
+  --brand-700: #1c3156; /* raised navy surfaces */
+  --primary: #233b66; /* buttons, active states, focus ring */
+  --brand-500: #3b5a94; /* hover, charts */
+  --brand-100: #d8e2f5; /* chart fills, soft borders on navy */
+  --brand-50: #eef2fb; /* selected rows, soft fills */
+  --highlight: #70a0ff; /* active marker, on navy only */
 
-  /* Accessible text variants. The base --success/--warning/--info values are
-     tuned as fills and only reach 3.22:1, 2.15:1 and 3.69:1 against white, so
-     they fail WCAG AA (4.5:1) as body text. Use the -strong variants whenever a
-     semantic color carries text; keep the base tokens for fills and borders. */
-  --success-strong: oklch(0.545 0.163 149.214); /* #008835 — 4.57:1 on white */
-  --warning-strong: oklch(0.57 0.165 70.08); /* #b26000 — 4.59:1 on white */
-  --info-strong: oklch(0.555 0.128 230); /* #007faf — 4.52:1 on white */
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: #4f46e5;
-  --chart-1: #4f46e5;
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: #233b66;
-  --sidebar-foreground: oklch(0.985 0 0);
+  /* Surfaces and text */
+  --background: #f5f7fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2fb;
+  --secondary-foreground: #233b66;
+  --muted: #f1f4fa;
+  --muted-foreground: #52607a;
+  --accent: #eef2fb;
+  --accent-foreground: #233b66;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #233b66;
+
+  /* Status. Only ever used for state, and always beside a text label —
+     never colour alone. All three clear AA as text on white. */
+  --success: #0f7a55;
+  --success-foreground: #ffffff;
+  --warning: #a15c00;
+  --warning-foreground: #ffffff;
+  --danger: #c02a4a;
+  --danger-foreground: #ffffff;
+  --destructive: #c02a4a;
+  --destructive-foreground: #ffffff;
+  --info: #3b5a94;
+  --info-foreground: #ffffff;
+
+  /* The -strong aliases predate this palette and are used in ~460 places for
+     semantic text. The base colours are now dark enough to carry text on their
+     own, so the aliases simply point at them and stay valid. */
+  --success-strong: #0f7a55;
+  --warning-strong: #a15c00;
+  --info-strong: #3b5a94;
+
+  /* Charts read as one navy family rather than a rainbow. */
+  --chart-1: #233b66;
+  --chart-2: #3b5a94;
+  --chart-3: #6d8bc0;
+  --chart-4: #a8bddf;
+  --chart-5: #d8e2f5;
+
+  /* 8px controls. Cards and dialogs use radius-xl (12px) from the scale above. */
+  --radius: 0.5rem;
+  --sidebar: #162744;
+  --sidebar-foreground: #e8eefb;
   --sidebar-primary: #233b66;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: #233b66;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1c3156;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #24385f;
+  --sidebar-ring: #70a0ff;
 }
 
 .dark {
@@ -156,13 +197,58 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+    font-size: 0.875rem; /* 14px body. Nothing in the product goes below 12px. */
+    line-height: 1.5;
   }
   html {
     @apply font-sans;
+  }
+
+  /*
+   * One visible focus ring everywhere, in the brand navy. Keyboard users get a
+   * ring; mouse users do not, which is why this is :focus-visible rather than
+   * the blanket outline-ring/50 that used to sit on the universal selector.
+   */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* On navy the navy ring is invisible, so the highlight takes over there. */
+  .bg-sidebar :focus-visible,
+  .bg-brand-900 :focus-visible,
+  [data-surface="navy"] :focus-visible {
+    outline-color: var(--highlight);
+  }
+
+  /*
+   * Money, counts and dates line up column to column. Applied to the elements
+   * that carry figures rather than globally, so prose keeps proportional
+   * digits.
+   */
+  .tabular,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /*
+   * Motion is a response to a user action and never longer than 200ms. Anyone
+   * who has asked their system to reduce motion gets none of it.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   /* Custom Scrollbar */
@@ -174,25 +260,20 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-slate-300/80;
+    border-radius: 9999px;
+    background: #cbd5e1;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-400;
+    background: #94a3b8;
   }
-  /* Dark mode scrollbar support */
-  .dark ::-webkit-scrollbar-thumb,
-  [data-theme="dark"] ::-webkit-scrollbar-thumb,
-  aside ::-webkit-scrollbar-thumb {
-    @apply bg-slate-600/50;
+  /* The navy sidebar needs a light thumb to stay visible. */
+  aside ::-webkit-scrollbar-thumb,
+  [data-surface="navy"] ::-webkit-scrollbar-thumb {
+    background: #3b5a94;
   }
-  aside ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-500/80;
-  }
-}
-
-@layer components {
-  .input {
-    @apply h-9 w-full rounded-md border border-zinc-200 px-3 text-sm text-zinc-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100;
+  aside ::-webkit-scrollbar-thumb:hover,
+  [data-surface="navy"] ::-webkit-scrollbar-thumb:hover {
+    background: #4f6fa8;
   }
 }
 

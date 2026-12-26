@@ -1,0 +1,392 @@
+"use client";
+
+/**
+ * Design system reference.
+ *
+ * Every shared component is rendered here in each of its states so the system
+ * can be reviewed in one place, independently of the database. Development
+ * only — it is not part of the product and returns 404 in production.
+ *
+ * The sample text is deliberately generic. Nothing here is product data.
+ */
+
+import { useState } from "react";
+import { Building2, Users, Wallet, FileText } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatCard, StatRow } from "@/components/ui/stat-card";
+import { StatusPill } from "@/components/ui/status-pill";
+import {
+  CardSkeleton,
+  FormSkeleton,
+  TableSkeleton,
+} from "@/components/ui/skeleton-loaders";
+
+const BRAND_RAMP = [
+  ["brand-900", "#162744", "Sidebar, login panel"],
+  ["brand-700", "#1c3156", "Pressed navy"],
+  ["primary", "#233b66", "Buttons, active, focus ring"],
+  ["brand-500", "#3b5a94", "Hover, charts"],
+  ["brand-100", "#d8e2f5", "Borders on soft fills"],
+  ["brand-50", "#eef2fb", "Selected rows, soft fills"],
+  ["highlight", "#70a0ff", "Active marker on navy only"],
+];
+
+const SURFACES = [
+  ["background", "#f5f7fb", "Page"],
+  ["card", "#ffffff", "Cards, tables"],
+  ["border", "#e2e8f0", "All borders"],
+  ["foreground", "#0f172a", "Body text"],
+  ["muted-foreground", "#52607a", "Secondary text"],
+];
+
+const STATUS = [
+  ["success", "#0f7a55", "With a text label"],
+  ["warning", "#a15c00", "With a text label"],
+  ["danger", "#c02a4a", "With a text label"],
+];
+
+const TYPE_SCALE: [string, string, string][] = [
+  ["28px", "text-[1.75rem]", "Page title"],
+  ["20px", "text-xl", "Section heading"],
+  ["16px", "text-base", "Emphasis"],
+  ["14px", "text-sm", "Body — the default"],
+  ["12px", "text-xs", "Meta — the floor"],
+];
+
+function Swatch({ name, hex, use }: { name: string; hex: string; use: string }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-border">
+      <div className="h-14 w-full" style={{ backgroundColor: hex }} />
+      <div className="bg-card px-3 py-2">
+        <p className="text-sm font-semibold text-foreground">{name}</p>
+        <p data-numeric className="text-xs text-muted-foreground">
+          {hex}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{use}</p>
+      </div>
+    </div>
+  );
+}
+
+function Section({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-4">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight text-foreground">
+          {title}
+        </h2>
+        {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const inputClass =
+  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 focus:border-primary";
+
+export default function DesignSystemPage() {
+  const [tab, setTab] = useState("overview");
+
+  return (
+    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl space-y-12">
+        <header className="space-y-1.5">
+          <p className="text-xs font-medium text-muted-foreground">
+            Development reference
+          </p>
+          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight text-foreground">
+            BetFlow design system
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            One navy family, borders instead of shadows, nothing below 12px.
+          </p>
+        </header>
+
+        <Section title="Brand ramp">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {BRAND_RAMP.map(([name, hex, use]) => (
+              <Swatch key={name} name={name} hex={hex} use={use} />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Surfaces and text">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {SURFACES.map(([name, hex, use]) => (
+              <Swatch key={name} name={name} hex={hex} use={use} />
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          title="Status"
+          note="Status colour never stands alone — it always carries a text label."
+        >
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {STATUS.map(([name, hex, use]) => (
+              <Swatch key={name} name={name} hex={hex} use={use} />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Type scale" note="Body is 14px. Nothing goes below 12px.">
+          <div className="divide-y divide-border rounded-xl border border-border bg-card">
+            {TYPE_SCALE.map(([size, cls, use]) => (
+              <div
+                key={size}
+                className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3"
+              >
+                <span
+                  data-numeric
+                  className="w-14 shrink-0 text-xs text-muted-foreground"
+                >
+                  {size}
+                </span>
+                <span className={`${cls} font-semibold text-foreground`}>
+                  Addis Ababa · አዲስ አበባ
+                </span>
+                <span className="text-xs text-muted-foreground">{use}</span>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-xl border border-border bg-card p-5">
+            <p className="text-sm font-semibold text-foreground">
+              Tabular numbers
+            </p>
+            <div className="mt-2 grid max-w-xs gap-1">
+              {["1,250,000.00", "98,400.50", "7,000,000.00"].map((n) => (
+                <p key={n} data-numeric className="text-sm text-foreground">
+                  ETB {n}
+                </p>
+              ))}
+            </div>
+          </div>
+        </Section>
+
+        <Section
+          title="Buttons"
+          note="No shadow, no press lift, 150ms colour transition only."
+        >
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              {(
+                [
+                  "default",
+                  "outline",
+                  "secondary",
+                  "ghost",
+                  "destructive",
+                  "link",
+                ] as const
+              ).map((v) => (
+                <Button key={v} variant={v}>
+                  {v}
+                </Button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+              {(["xs", "sm", "default", "lg", "touch"] as const).map((s) => (
+                <Button key={s} size={s}>
+                  size {s}
+                </Button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+              <Button disabled>disabled</Button>
+              <Button variant="outline" disabled>
+                disabled outline
+              </Button>
+            </div>
+          </div>
+        </Section>
+
+        <Section title="Inputs and select">
+          <div className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-semibold text-foreground">
+                Text input
+              </span>
+              <input className={`mt-1.5 ${inputClass}`} placeholder="Placeholder" />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-foreground">
+                Select
+              </span>
+              <select className={`mt-1.5 ${inputClass}`} defaultValue="">
+                <option value="">Choose an option</option>
+                <option value="a">Option A</option>
+                <option value="b">Option B</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-foreground">
+                With error
+              </span>
+              <input
+                className={`mt-1.5 ${inputClass} border-danger focus:border-danger`}
+                defaultValue="Not valid"
+                aria-invalid="true"
+              />
+              <span className="mt-1 block text-xs text-danger">
+                Enter a value in the required format.
+              </span>
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-foreground">
+                Disabled
+              </span>
+              <input
+                className={`mt-1.5 ${inputClass} bg-muted text-muted-foreground`}
+                defaultValue="Read only"
+                disabled
+              />
+            </label>
+          </div>
+        </Section>
+
+        <Section title="Tabs">
+          <div className="rounded-xl border border-border bg-card p-5">
+            <div role="tablist" className="flex gap-6 border-b border-border">
+              {["overview", "units", "payments"].map((id) => {
+                const active = tab === id;
+                return (
+                  <button
+                    key={id}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTab(id)}
+                    className={`-mb-px border-b-2 pb-2.5 text-sm transition-colors duration-150 ${
+                      active
+                        ? "border-primary font-semibold text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {id.charAt(0).toUpperCase() + id.slice(1)}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="pt-4 text-sm text-muted-foreground">
+              Panel for the {tab} tab.
+            </p>
+          </div>
+        </Section>
+
+        <Section title="Status pills" note="Static dot, sentence case, 12px floor.">
+          <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-card p-5">
+            {[
+              "AVAILABLE",
+              "RESERVED",
+              "SOLD",
+              "PENDING_SIGNATURE",
+              "OVERDUE",
+              "NEW",
+              "UNKNOWN",
+            ].map((s) => (
+              <StatusPill key={s} status={s} />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Badges">
+          <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-card p-5">
+            {(
+              [
+                "default",
+                "secondary",
+                "outline",
+                "success",
+                "warning",
+                "info",
+                "destructive",
+              ] as const
+            ).map((v) => (
+              <Badge key={v} variant={v}>
+                {v}
+              </Badge>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Stat cards">
+          <StatRow>
+            <StatCard
+              label="Units available"
+              value="128"
+              icon={Building2}
+              detail="Across 4 towers"
+            />
+            <StatCard
+              label="Active leads"
+              value="1,042"
+              icon={Users}
+              color="blue"
+              trend="up"
+              trendLabel="8%"
+            />
+            <StatCard
+              label="Collected this month"
+              value="ETB 18,400,000"
+              icon={Wallet}
+              color="emerald"
+              trend="flat"
+              trendLabel="0%"
+            />
+            <StatCard
+              label="Contracts overdue"
+              value="6"
+              icon={FileText}
+              color="rose"
+              trend="down"
+              trendLabel="2"
+            />
+          </StatRow>
+        </Section>
+
+        <Section title="Empty state">
+          <EmptyState
+            title="No reservations yet"
+            description="Reservations appear here once an agent holds a unit for a customer."
+            actionText="Create reservation"
+            onAction={() => undefined}
+            secondaryActionText="View inventory"
+            onSecondaryAction={() => undefined}
+            hint="Holds expire automatically after the configured window."
+          />
+        </Section>
+
+        <Section title="Loading states">
+          <div className="space-y-6">
+            <CardSkeleton count={3} />
+            <TableSkeleton rows={4} cols={5} />
+            <FormSkeleton fields={4} />
+          </div>
+        </Section>
+
+        <Section
+          title="App shell"
+          note="The sidebar is position:fixed, so it only reads correctly at full viewport height."
+        >
+          <a
+            href="/design/shell"
+            className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-primary transition-colors duration-150 hover:bg-brand-50"
+          >
+            Open the shell preview
+          </a>
+        </Section>
+      </div>
+    </main>
+  );
+}

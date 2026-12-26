@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, UserPlus, LogIn, KeyRound, Lock, Building2, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, KeyRound, Loader2, Lock, Eye, EyeOff } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 import { clearSession, getSession, API_BASE_URL } from "@/lib/api";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { useBranding } from "@/lib/branding-context";
 import { useTranslation } from "@/lib/i18n/language-context";
 
@@ -40,28 +41,27 @@ type ResetState = {
   newPassword: string;
 };
 
-type ShowcasePhoto = {
-  id: string;
-  src: string;
-  title: string;
-  subtitle: string;
-  location: string;
-  statText: string;
-};
-const AUTH_SHOWCASE_PHOTOS: ShowcasePhoto[] = [
-  {
-    id: "bole-tower-1",
-    src: "/tower.png",
-    title: "Bole Luxury Towers",
-    subtitle: "24-Story Residential & Commercial Elevation",
-    location: "Addis Ababa",
-    statText: "Selling Through · Live Stacking Locked",
-  },
-];
+/**
+ * The building is the hero here. One sharp photograph under a flat navy
+ * overlay — no gradient, no floating glass panel, and no invented project
+ * detail. The previous panel advertised "Bole Luxury Towers · 24-Story
+ * Residential & Commercial Elevation · Selling Through · Live Stacking Locked"
+ * above a pulsing dot, none of which came from the database.
+ */
+const LOGIN_PHOTO = "/tower.png";
 
-const labelClass = "text-[13px] font-semibold text-slate-700";
+/** Trailing icon for every submit button: spinner while in flight, arrow at rest. */
+function SubmitIcon({ loading }: { loading: boolean }) {
+  return loading ? (
+    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+  ) : (
+    <ArrowRight className="size-4" aria-hidden="true" />
+  );
+}
+
+const labelClass = "text-sm font-semibold text-foreground";
 const inputClass =
-  "mt-1.5 h-11 w-full rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/20";
+  "mt-1.5 h-11 w-full rounded-lg border border-border bg-card px-3.5 text-sm text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 focus:border-primary";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -129,9 +129,7 @@ export default function AuthPage() {
           };
           if (data?.user?.mustChangePassword) {
             setMode("force_change_password");
-            setFeedback(
-              "Initial login: Please set a new secure password before accessing the workspace.",
-            );
+            setFeedback(t("auth.mustChangeNotice"));
           } else {
             router.replace("/dashboard");
           }
@@ -146,7 +144,7 @@ export default function AuthPage() {
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [router, t]);
 
   const persistSession = (payload: {
     accessToken: string;
@@ -184,10 +182,7 @@ export default function AuthPage() {
 
       if (!response.ok) {
         throw new Error(
-          await readErrorMessage(
-            response,
-            "Unable to sign in with those credentials.",
-          ),
+          await readErrorMessage(response, t("auth.errSignIn")),
         );
       }
 
@@ -206,16 +201,14 @@ export default function AuthPage() {
           confirmPassword: "",
         });
         setMode("force_change_password");
-        setFeedback(
-          "Initial login detected: You must set a new personal password before accessing the system.",
-        );
+        setFeedback(t("auth.mustChangeNotice"));
         return;
       }
 
-      setFeedback("Signed in. Redirecting…");
+      setFeedback(t("auth.signedInRedirecting"));
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("auth.errGeneric"));
     } finally {
       setLoading(false);
     }
@@ -230,14 +223,14 @@ export default function AuthPage() {
     setFeedback(null);
 
     if (forceChangeState.newPassword !== forceChangeState.confirmPassword) {
-      setError("New password and confirmation do not match.");
+      setError(t("auth.errPasswordMismatch"));
       setLoading(false);
       return;
     }
 
     const session = getSession();
     if (!session?.accessToken) {
-      setError("Session expired. Please sign in again.");
+      setError(t("auth.errSessionExpired"));
       setMode("login");
       setLoading(false);
       return;
@@ -258,10 +251,7 @@ export default function AuthPage() {
 
       if (!response.ok) {
         throw new Error(
-          await readErrorMessage(
-            response,
-            "Failed to update password. Please check password criteria.",
-          ),
+          await readErrorMessage(response, t("auth.errPasswordCriteria")),
         );
       }
 
@@ -281,12 +271,12 @@ export default function AuthPage() {
         );
       }
 
-      setFeedback("Password updated securely! Redirecting to workspace…");
+      setFeedback(t("auth.passwordUpdated"));
       setTimeout(() => {
         router.push("/dashboard");
       }, 700);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Password update failed.");
+      setError(err instanceof Error ? err.message : t("auth.errPasswordUpdate"));
     } finally {
       setLoading(false);
     }
@@ -310,7 +300,7 @@ export default function AuthPage() {
 
       if (!response.ok) {
         throw new Error(
-          await readErrorMessage(response, "Unable to register account."),
+          await readErrorMessage(response, t("auth.errRegister")),
         );
       }
 
@@ -320,10 +310,7 @@ export default function AuthPage() {
       };
 
       if (resData.requiresApproval) {
-        setFeedback(
-          resData.message ||
-            "Registration successful! Your account is pending manager approval before you can sign in.",
-        );
+        setFeedback(resData.message || t("auth.pendingApproval"));
         setMode("login");
         setLoginState({
           email: registerState.email,
@@ -344,10 +331,10 @@ export default function AuthPage() {
 
       if (loginRes.ok) {
         persistSession(await loginRes.json());
-        setFeedback("Account activated! Redirecting to dashboard…");
+        setFeedback(t("auth.accountActivated"));
         router.push("/dashboard");
       } else {
-        setFeedback("Account registered! Please sign in.");
+        setFeedback(t("auth.registeredSignIn"));
         setMode("login");
         setLoginState({
           email: registerState.email,
@@ -355,7 +342,7 @@ export default function AuthPage() {
         });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed.");
+      setError(err instanceof Error ? err.message : t("auth.errRegisterFailed"));
     } finally {
       setLoading(false);
     }
@@ -376,10 +363,7 @@ export default function AuthPage() {
 
       if (!response.ok) {
         throw new Error(
-          await readErrorMessage(
-            response,
-            "Unable to process password reset request.",
-          ),
+          await readErrorMessage(response, t("auth.errForgot")),
         );
       }
 
@@ -394,13 +378,10 @@ export default function AuthPage() {
         token: resData.resetToken || prev.token,
       }));
 
-      setFeedback(
-        resData.message ||
-          "Reset code generated! Please enter your code below.",
-      );
+      setFeedback(resData.message || t("auth.resetCodeGenerated"));
       setMode("reset");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed.");
+      setError(err instanceof Error ? err.message : t("auth.errRequestFailed"));
     } finally {
       setLoading(false);
     }
@@ -421,18 +402,12 @@ export default function AuthPage() {
 
       if (!response.ok) {
         throw new Error(
-          await readErrorMessage(
-            response,
-            "Unable to reset password. Please check your reset code.",
-          ),
+          await readErrorMessage(response, t("auth.errReset")),
         );
       }
 
       const resData = (await response.json()) as { message?: string };
-      setFeedback(
-        resData.message ||
-          "Password reset successfully! You can now sign in with your new password.",
-      );
+      setFeedback(resData.message || t("auth.resetSuccess"));
       setLoginState((prev) => ({
         ...prev,
         email: resetState.email,
@@ -440,155 +415,139 @@ export default function AuthPage() {
       }));
       setMode("login");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Password reset failed.");
+      setError(err instanceof Error ? err.message : t("auth.errPasswordUpdate"));
     } finally {
       setLoading(false);
     }
   };
 
-  const activePhoto = AUTH_SHOWCASE_PHOTOS[0];
-
   return (
-    <main className="relative min-h-screen w-full bg-slate-900 font-sans text-slate-100 selection:bg-primary selection:text-white">
-      <div className="grid min-h-screen w-full lg:grid-cols-12">
-        {/* Left Panel: Real-Estate Showcase (Hidden on small screens) */}
-        <div className="relative hidden lg:flex lg:col-span-7 xl:col-span-7 flex-col justify-between overflow-hidden bg-slate-950 p-12">
-          {/* Real Estate Background Photo */}
-          <div
-            className="absolute inset-0 bg-cover bg-center transition-all duration-700 opacity-60"
-            style={{ backgroundImage: `url(${activePhoto.src})` }}
+    <main className="min-h-screen w-full bg-card font-sans text-foreground">
+      <div className="grid min-h-screen w-full lg:grid-cols-2">
+        {/* Left: the building, under a flat navy overlay. Desktop only. */}
+        <div
+          data-surface="navy"
+          className="relative hidden overflow-hidden bg-brand-900 lg:flex lg:flex-col lg:justify-between lg:p-12"
+        >
+          <Image
+            src={LOGIN_PHOTO}
+            alt=""
+            fill
+            priority
+            sizes="50vw"
+            className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/20" />
+          {/* Flat overlay, not a gradient: the photo stays sharp and the type
+              on top keeps a predictable contrast ratio. */}
+          <div className="absolute inset-0 bg-brand-900/78" />
 
-          {/* Top Brand Tag */}
           <div className="relative z-10 flex items-center gap-3">
             <Image
               src="/betflow-mark.svg"
-              alt={systemName}
+              alt=""
               width={36}
               height={36}
-              className="rounded-xl bg-primary p-1 shadow-md"
+              className="rounded-lg bg-primary p-1"
             />
-            <div>
-              <p className="text-sm font-black text-white tracking-tight">
-                {systemName}
-              </p>
-              <p className="text-xs text-slate-400 font-medium">
-                {t("auth.systemSubtitle")}
-              </p>
-            </div>
+            <p className="text-base font-bold tracking-tight text-white">
+              {systemName}
+            </p>
           </div>
 
-          {/* Floating Caption Badge & Headline Showcase */}
-          <div className="relative z-10 space-y-6">
-            {/* Floating Hero Property Badge */}
-            <div className="rounded-2xl border border-white/20 bg-slate-900/85 p-5 backdrop-blur-md shadow-2xl max-w-md space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-primary/20 px-2.5 py-0.5 text-[10px] font-extrabold text-primary/80 border border-primary/30 uppercase tracking-wider">
-                  {t("auth.featuredDevelopment")}
-                </span>
-                <span className="text-[11px] font-extrabold text-slate-400">
-                  📍 {activePhoto.location}
-                </span>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-primary/30 border border-primary/30 p-2.5 text-primary/80 mt-0.5">
-                  <Building2 className="size-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-white">
-                    {activePhoto.title}
-                  </h3>
-                  <p className="text-xs font-medium text-slate-300 mt-0.5">
-                    {activePhoto.subtitle}
-                  </p>
-                </div>
-              </div>
-              <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
-                <span className="text-success-strong font-extrabold flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-success animate-pulse" />
-                  {t("auth.statText")}
-                </span>
-              </div>
-            </div>
-
-            <div className="max-w-xl space-y-2">
-              <h2 className="text-2xl font-black tracking-tight text-white leading-tight">
-                {t("auth.heroHeadline")}
-              </h2>
-              <p className="text-xs text-slate-400 leading-relaxed font-medium">
-                {t("auth.heroSubheadline")}
-              </p>
-            </div>
-          </div>
+          <p className="relative z-10 max-w-md text-xl font-semibold leading-snug text-white">
+            {t("auth.heroLine")}
+          </p>
         </div>
 
-        {/* Right Panel: Auth Form Container */}
-        <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-5 xl:col-span-5 lg:p-12 bg-white text-slate-900 min-h-screen">
-          <div className="mx-auto w-full max-w-md my-auto space-y-6">
-            {/* Header */}
-            <div className="flex flex-col items-center text-center">
+        {/* Right: the form. */}
+        <div className="flex min-h-screen flex-col bg-card">
+          {/* Phones get a short navy header in place of the photo panel, so the
+              brand is still present without a bare white screen. */}
+          <div
+            data-surface="navy"
+            className="flex items-center justify-between gap-3 bg-brand-900 px-4 py-5 lg:hidden"
+          >
+            <div className="flex items-center gap-2.5">
               <Image
-                src="/betflow-logo.svg"
-                alt={systemName}
-                width={168}
-                height={44}
-                priority
-                className="h-11 w-auto"
+                src="/betflow-mark.svg"
+                alt=""
+                width={28}
+                height={28}
+                className="rounded-lg bg-primary p-1"
               />
-              <h1 className="mt-3 text-lg font-extrabold text-slate-800 tracking-tight">
+              <p className="text-sm font-bold tracking-tight text-white">
                 {systemName}
-              </h1>
-              <p className="mt-0.5 text-xs font-medium tracking-wide text-zinc-500">
-                {t("auth.portalAccess")}
               </p>
             </div>
+            <LanguageSwitcher variant="dark" />
+          </div>
 
-            {/* Mode Switcher Tabs */}
-            <div className="grid grid-cols-2 rounded-xl bg-[#f1f4f8] p-1 text-xs font-medium text-zinc-600">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError(null);
-                  setFeedback(null);
-                }}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition ${
-                  mode === "login"
-                    ? "bg-white font-bold text-primary shadow-sm"
-                    : "hover:text-zinc-900"
-                }`}
-              >
-                <LogIn className="size-3.5" />
-                {t("auth.signIn")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("register");
-                  setError(null);
-                  setFeedback(null);
-                }}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition ${
-                  mode === "register"
-                    ? "bg-white font-bold text-primary shadow-sm"
-                    : "hover:text-zinc-900"
-                }`}
-              >
-                <UserPlus className="size-3.5" />
-                {t("auth.register")}
-              </button>
-            </div>
+          <div className="flex flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:px-12">
+            <div className="mx-auto w-full max-w-[400px] space-y-6">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight text-foreground">
+                    {t("auth.portalAccess")}
+                  </h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t("auth.portalAccessHint")}
+                  </p>
+                </div>
+                <div className="hidden lg:block">
+                  <LanguageSwitcher variant="light" />
+                </div>
+              </div>
 
-            {error ? (
-              <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {error}
-              </p>
-            ) : feedback ? (
-              <p className="mt-4 rounded-lg bg-success/10 px-3 py-2 text-sm text-success-strong">
-                {feedback}
-              </p>
-            ) : null}
+              {/* Mode switcher. An underline rather than a pill: it reads as
+                  navigation between two forms, not as a pair of buttons. */}
+              <div
+                role="tablist"
+                aria-label={t("auth.portalAccess")}
+                className="flex border-b border-border"
+              >
+                {(
+                  [
+                    { id: "login", label: t("auth.signIn") },
+                    { id: "register", label: t("auth.register") },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === tab.id}
+                    onClick={() => {
+                      setMode(tab.id);
+                      setError(null);
+                      setFeedback(null);
+                    }}
+                    className={`-mb-px border-b-2 px-4 py-2.5 text-sm transition-colors duration-150 ${
+                      mode === tab.id
+                        ? "border-primary font-semibold text-primary"
+                        : "border-transparent font-medium text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {error ? (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-danger/25 bg-danger/10 px-3 py-2.5 text-sm font-medium text-danger"
+                >
+                  {error}
+                </p>
+              ) : feedback ? (
+                <p
+                  role="status"
+                  className="rounded-lg border border-success/25 bg-success/10 px-3 py-2.5 text-sm font-medium text-success"
+                >
+                  {feedback}
+                </p>
+              ) : null}
 
             {mode === "login" ? (
               <form className="mt-5 grid gap-4" onSubmit={handleLogin}>
@@ -623,7 +582,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer mt-0.5"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer mt-0.5"
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? (
@@ -636,10 +595,10 @@ export default function AuthPage() {
                 </label>
 
                 <div className="flex items-center justify-between pt-1">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-600">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
                     <input
                       type="checkbox"
-                      className="size-4 rounded border-zinc-300 accent-primary"
+                      className="size-4 rounded border-border accent-primary"
                       checked={remember}
                       onChange={(e) => setRemember(e.target.checked)}
                     />
@@ -664,15 +623,15 @@ export default function AuthPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-60 cursor-pointer shadow-sm"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? t("auth.signingIn") : t("auth.signInBtn")}
-                    {!loading && <ArrowRight className="size-4" />}
+                    <SubmitIcon loading={loading} />
                   </button>
                 </div>
 
-                <p className="pt-2 text-center text-[13px] text-zinc-500">
-                  Don't have an account?{" "}
+                <p className="pt-2 text-center text-sm text-muted-foreground">
+                  {t("auth.noAccount")}{" "}
                   <button
                     type="button"
                     onClick={() => {
@@ -682,7 +641,7 @@ export default function AuthPage() {
                     }}
                     className="font-medium text-primary hover:text-primary/90 hover:underline"
                   >
-                    Register here
+                    {t("auth.registerHere")}
                   </button>
                 </p>
               </form>
@@ -694,7 +653,6 @@ export default function AuthPage() {
                     <input
                       className={inputClass}
                       type="text"
-                      placeholder="John"
                       value={registerState.firstName}
                       onChange={(e) =>
                         setRegisterState((s) => ({
@@ -710,7 +668,6 @@ export default function AuthPage() {
                     <input
                       className={inputClass}
                       type="text"
-                      placeholder="Doe"
                       value={registerState.lastName}
                       onChange={(e) =>
                         setRegisterState((s) => ({
@@ -758,7 +715,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShowRegisterPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer mt-0.5"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer mt-0.5"
                       aria-label={showRegisterPassword ? "Hide password" : "Show password"}
                     >
                       {showRegisterPassword ? (
@@ -775,7 +732,6 @@ export default function AuthPage() {
                   <input
                     className={inputClass}
                     type="text"
-                    placeholder="e.g. BETFLOW-VIP-2026 for auto-activation"
                     value={registerState.inviteCode}
                     onChange={(e) =>
                       setRegisterState((s) => ({
@@ -784,8 +740,8 @@ export default function AuthPage() {
                       }))
                     }
                   />
-                  <span className="mt-1 block text-[10px] text-zinc-400 font-medium">
-                    Without a valid invite code, your account will require manager approval before you can sign in.
+                  <span className="mt-1 block text-xs font-medium text-muted-foreground">
+                    {t("auth.inviteCodeHint")}
                   </span>
                 </label>
 
@@ -793,15 +749,15 @@ export default function AuthPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-60 cursor-pointer shadow-sm"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? t("auth.registering") : t("auth.registerBtn")}
-                    {!loading && <ArrowRight className="size-4" />}
+                    <SubmitIcon loading={loading} />
                   </button>
                 </div>
 
-                <p className="pt-2 text-center text-[13px] text-zinc-500">
-                  Already have an account?{" "}
+                <p className="pt-2 text-center text-sm text-muted-foreground">
+                  {t("auth.haveAccount")}{" "}
                   <button
                     type="button"
                     onClick={() => {
@@ -821,7 +777,7 @@ export default function AuthPage() {
                   <p className="font-bold flex items-center gap-1.5 text-primary">
                     <KeyRound className="size-4" /> {t("auth.forgotPassword")}
                   </p>
-                  <p className="mt-1 text-zinc-600 font-medium">
+                  <p className="mt-1 text-muted-foreground font-medium">
                     Enter your account email address below to generate a 6-digit password verification code.
                   </p>
                 </div>
@@ -841,13 +797,13 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-60 cursor-pointer shadow-sm"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? t("auth.signingIn") : t("auth.forgotBtn")}
-                  {!loading && <ArrowRight className="size-4" />}
+                  <SubmitIcon loading={loading} />
                 </button>
 
-                <p className="pt-2 text-center text-[13px] text-zinc-500">
+                <p className="pt-2 text-center text-sm text-muted-foreground">
                   Remember your password?{" "}
                   <button
                     type="button"
@@ -892,7 +848,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShowCurrentPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer mt-0.5"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer mt-0.5"
                       aria-label={showCurrentPassword ? "Hide password" : "Show password"}
                     >
                       {showCurrentPassword ? (
@@ -923,7 +879,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShowNewPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer mt-0.5"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer mt-0.5"
                       aria-label={showNewPassword ? "Hide password" : "Show password"}
                     >
                       {showNewPassword ? (
@@ -933,7 +889,7 @@ export default function AuthPage() {
                       )}
                     </button>
                   </div>
-                  <span className="mt-1 block text-[10px] text-zinc-400 font-medium">
+                  <span className="mt-1 block text-xs text-muted-foreground font-medium">
                     Must be at least 8 characters with upper, lowercase, and a number or symbol.
                   </span>
                 </label>
@@ -957,7 +913,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer mt-0.5"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer mt-0.5"
                       aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                     >
                       {showConfirmPassword ? (
@@ -972,13 +928,13 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-60 cursor-pointer shadow-sm"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? t("auth.signingIn") : t("auth.changePasswordBtn")}
-                  {!loading && <ArrowRight className="size-4" />}
+                  <SubmitIcon loading={loading} />
                 </button>
 
-                <p className="pt-2 text-center text-[13px] text-zinc-500">
+                <p className="pt-2 text-center text-sm text-muted-foreground">
                   <button
                     type="button"
                     onClick={() => {
@@ -1000,7 +956,7 @@ export default function AuthPage() {
                     <Lock className="size-4" /> {t("auth.resetPassword")}
                   </p>
                   <p className="mt-1 text-warning-strong">
-                    Enter the 6-digit code sent to your email along with your new password.
+                    {t("auth.resetPrompt")}
                   </p>
                 </div>
 
@@ -1023,7 +979,8 @@ export default function AuthPage() {
                   <input
                     className={inputClass}
                     type="text"
-                    placeholder="e.g. 849201"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     value={resetState.token}
                     onChange={(e) =>
                       setResetState((s) => ({ ...s, token: e.target.value }))
@@ -1048,7 +1005,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShowResetNewPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer mt-0.5"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer mt-0.5"
                       aria-label={showResetNewPassword ? "Hide password" : "Show password"}
                     >
                       {showResetNewPassword ? (
@@ -1063,13 +1020,13 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-60 cursor-pointer shadow-sm"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? t("auth.signingIn") : t("auth.resetBtn")}
-                  {!loading && <ArrowRight className="size-4" />}
+                  <SubmitIcon loading={loading} />
                 </button>
 
-                <p className="pt-2 text-center text-[13px] text-zinc-500">
+                <p className="pt-2 text-center text-sm text-muted-foreground">
                   Cancel reset?{" "}
                   <button
                     type="button"
@@ -1086,25 +1043,19 @@ export default function AuthPage() {
               </form>
             )}
 
-            <p className="mt-6 border-t border-zinc-100 pt-4 text-center text-xs text-zinc-400">
-              <a
-                href="https://www.gebetatech.com"
-                className="hover:text-zinc-700"
-              >
-                Developed By: Gebeta Trading Technology
-              </a>
-            </p>
+              <footer className="space-y-2 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+                <p>
+                  <a
+                    href="https://www.gebetatech.com"
+                    className="rounded transition-colors duration-150 hover:text-foreground"
+                  >
+                    {t("auth.developedBy")}
+                  </a>
+                </p>
+                <p>{t("auth.internalUseOnly")}</p>
+              </footer>
+            </div>
           </div>
-
-          <footer className="flex justify-center gap-6 pt-6 text-xs text-zinc-400">
-            <a href="#" className="hover:text-zinc-700 transition-colors">
-              Internal Use Only
-            </a>
-            <span>•</span>
-            <a href="#" className="hover:text-zinc-700 transition-colors">
-              Privacy Policy
-            </a>
-          </footer>
         </div>
       </div>
     </main>

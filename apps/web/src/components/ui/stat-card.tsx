@@ -15,16 +15,21 @@ type StatCardProps = {
   className?: string;
 };
 
+/**
+ * The prop names are the ones call sites already pass. They now resolve to the
+ * single navy family plus the three status colours, so a dashboard of stat
+ * cards reads as one set rather than six unrelated accents.
+ */
 const colorMap: Record<
   NonNullable<StatCardProps["color"]>,
-  { bg: string; icon: string; pill: string }
+  { bg: string; icon: string }
 > = {
-  navy:    { bg: "bg-primary/10",  icon: "text-[#233b66]",  pill: "bg-primary/10 text-[#233b66]" },
-  indigo:  { bg: "bg-primary/10",     icon: "text-primary",  pill: "bg-primary/10 text-primary" },
-  emerald: { bg: "bg-success/10",    icon: "text-success-strong", pill: "bg-success/10 text-success-strong" },
-  amber:   { bg: "bg-warning/10",      icon: "text-warning-strong",   pill: "bg-warning/10 text-warning-strong" },
-  rose:    { bg: "bg-destructive/10",       icon: "text-destructive",    pill: "bg-destructive/10 text-destructive" },
-  blue:    { bg: "bg-info/10",       icon: "text-info-strong",    pill: "bg-info/10 text-info-strong" },
+  navy: { bg: "bg-brand-50", icon: "text-primary" },
+  indigo: { bg: "bg-brand-50", icon: "text-primary" },
+  blue: { bg: "bg-brand-50", icon: "text-brand-500" },
+  emerald: { bg: "bg-success/10", icon: "text-success-strong" },
+  amber: { bg: "bg-warning/10", icon: "text-warning-strong" },
+  rose: { bg: "bg-danger/10", icon: "text-danger" },
 };
 
 export function StatCard({
@@ -42,13 +47,15 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all hover:shadow-md hover:border-slate-300",
+        // A card is defined by its border, not a shadow, and it does not lift
+        // on hover: these sit still so the figures stay readable.
+        "relative flex flex-col gap-3 rounded-xl border border-border bg-card p-5",
         className,
       )}
     >
       {/* Header row */}
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] font-semibold text-slate-500 leading-tight">
+        <p className="text-sm leading-tight font-medium text-muted-foreground">
           {label}
         </p>
         {Icon && (
@@ -63,33 +70,34 @@ export function StatCard({
         )}
       </div>
 
-      {/* Value */}
-      <p className="text-2xl font-bold tracking-tight text-slate-900 leading-none">
+      {/* Value — tabular figures so columns of numbers line up. */}
+      <p
+        data-numeric
+        className="text-[1.75rem] leading-none font-bold tracking-tight text-foreground"
+      >
         {value}
       </p>
 
       {/* Footer row */}
       {(detail ?? trend) && (
-        <div className="flex items-center gap-2 border-t border-slate-100 pt-2">
+        <div className="flex items-center gap-2 border-t border-border pt-2.5">
           {trend && (
             <span
               className={cn(
-                "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
+                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
                 trend === "up" && "bg-success/10 text-success-strong",
-                trend === "down" && "bg-destructive/10 text-destructive",
-                trend === "flat" && "bg-slate-100 text-slate-500",
+                trend === "down" && "bg-danger/10 text-danger",
+                trend === "flat" && "bg-muted text-muted-foreground",
               )}
             >
-              {trend === "up" && <TrendingUp className="size-3" />}
-              {trend === "down" && <TrendingDown className="size-3" />}
-              {trend === "flat" && <Minus className="size-3" />}
+              {trend === "up" && <TrendingUp className="size-3" aria-hidden="true" />}
+              {trend === "down" && <TrendingDown className="size-3" aria-hidden="true" />}
+              {trend === "flat" && <Minus className="size-3" aria-hidden="true" />}
               {trendLabel}
             </span>
           )}
           {detail && (
-            <p className="text-[12px] text-slate-400 font-medium truncate">
-              {detail}
-            </p>
+            <p className="truncate text-xs text-muted-foreground">{detail}</p>
           )}
         </div>
       )}

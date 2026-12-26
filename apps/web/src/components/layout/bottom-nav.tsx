@@ -37,7 +37,7 @@ export function BottomNav({ onOpenSearch, onOpenCreate }: Props) {
   return (
     <nav
       aria-label={t("bottomNav.label")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-sm md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="flex items-stretch justify-around">
@@ -66,10 +66,10 @@ export function BottomNav({ onOpenSearch, onOpenCreate }: Props) {
             aria-label={t("bottomNav.add")}
             className="flex w-full flex-col items-center justify-center gap-0.5 px-1 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
           >
-            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Plus className="size-5" aria-hidden />
             </span>
-            <span className="text-[10px] font-semibold text-slate-500">
+            <span className="text-xs font-semibold text-muted-foreground">
               {t("bottomNav.add")}
             </span>
           </button>
@@ -88,10 +88,10 @@ export function BottomNav({ onOpenSearch, onOpenCreate }: Props) {
             type="button"
             onClick={onOpenSearch}
             aria-label={t("bottomNav.search")}
-            className="flex w-full flex-col items-center justify-center gap-1 px-1 py-2.5 text-slate-500 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+            className="flex w-full flex-col items-center justify-center gap-1 px-1 py-2.5 text-muted-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
           >
             <Search className="size-5" aria-hidden />
-            <span className="text-[10px] font-semibold">
+            <span className="text-xs font-semibold">
               {t("bottomNav.search")}
             </span>
           </button>
@@ -117,13 +117,13 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex w-full flex-col items-center justify-center gap-1 px-1 py-2.5 transition-colors",
+        "relative flex w-full flex-col items-center justify-center gap-1 px-1 py-2.5 transition-colors duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
-        active ? "text-primary" : "text-slate-500 hover:text-primary",
+        active ? "text-primary" : "text-muted-foreground hover:text-primary",
       )}
     >
       <Icon className="size-5" aria-hidden />
-      <span className="text-[10px] font-semibold">{label}</span>
+      <span className="text-xs font-semibold">{label}</span>
       {active && (
         <span
           className="absolute bottom-0 h-0.5 w-8 rounded-full bg-primary"

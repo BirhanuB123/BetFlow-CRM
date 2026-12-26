@@ -245,13 +245,17 @@ const navKeyMap: Record<string, string> = {
   "Settings": "nav.settings",
 };
 
+// Section titles resolve through the dictionary like every other string. They
+// used to hold Amharic literals in this file, picked by string-comparing a
+// translated label against its English text — which broke the moment that
+// label's wording changed.
 const sectionTitleMap: Record<string, string> = {
-  "Sales & Pipeline": "የሽያጭና የሂደት መስመር",
-  "Activities & Engagement": "እንቅስቃሴዎች እና ቀጠሮዎች",
-  "Property Inventory": "የህንፃ ክፍሎች ዝርዝር",
-  "Transactions & Finance": "ክፍያዎች እና ፋይናንስ",
-  "Marketing & Automation": "ማርኬቲንግ እና አውቶሜሽን",
-  "System & Assets": "ሲስተም እና ሰነዶች",
+  "Sales & Pipeline": "navSections.salesPipeline",
+  "Activities & Engagement": "navSections.activities",
+  "Property Inventory": "navSections.inventory",
+  "Transactions & Finance": "navSections.finance",
+  "Marketing & Automation": "navSections.marketing",
+  "System & Assets": "navSections.system",
 };
 
 type SidebarCounts = {
@@ -276,77 +280,73 @@ function SidebarLink({
   const isActive = isActiveItem(item, active);
   const displayLabel = navKeyMap[item.label] ? t(navKeyMap[item.label]) : item.label;
 
+  // Counts only, and only where there is a real number behind them. The
+  // "Live" badge that used to sit on Social Outreach was a constant, not a
+  // status, so it is gone.
   const badge = useMemo(() => {
     if (item.label === "Pipeline" || item.label === "Leads") {
       if (counts.leadsCount !== undefined && counts.leadsCount > 0) {
-        return {
-          label: String(counts.leadsCount),
-          cls: "bg-success/25 text-success border-success",
-        };
+        return String(counts.leadsCount);
       }
       return null;
     }
     if (item.label === "Activities" || item.label === "Tasks") {
       if (counts.tasksCount !== undefined && counts.tasksCount > 0) {
-        return {
-          label: String(counts.tasksCount),
-          cls: "bg-warning/25 text-warning border-warning/40",
-        };
+        return String(counts.tasksCount);
       }
       return null;
-    }
-    if (item.label === "Social Outreach") {
-      return {
-        label: "Live",
-        cls: "bg-info/25 text-info border-info",
-      };
     }
     return null;
   }, [item.label, counts]);
 
   return (
-    <div className="relative group/link">
+    <div className="group/link relative">
       <Link
         href={item.href}
         onClick={onNavigate}
         title={displayLabel}
+        aria-current={isActive ? "page" : undefined}
         className={cn(
-          "relative flex h-[42px] items-center gap-3.5 rounded-xl px-3 text-[16px] font-bold text-slate-100 transition-all duration-150",
-          "hover:bg-white/15 hover:text-white hover:scale-[1.01]",
+          // No scale, no glow: the active row is marked by a solid bar and a
+          // lighter ground, which reads at a glance and survives a screenshot.
+          "relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground transition-colors duration-150",
+          "hover:bg-white/10 hover:text-white",
           "group-data-[collapsed=true]/side:lg:justify-center group-data-[collapsed=true]/side:lg:px-0",
-          isActive && "bg-white/20 text-white font-extrabold shadow-sm",
+          isActive && "bg-white/12 font-semibold text-white",
         )}
       >
         {isActive ? (
-          <span className="absolute left-0 top-2 bottom-2 w-1.5 rounded-r-full bg-[#70a0ff] shadow-[0_0_12px_#70a0ff] group-data-[collapsed=true]/side:lg:left-0" />
+          <span className="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-highlight" />
         ) : null}
         <Icon
           className={cn(
-            "size-5 shrink-0 text-[#a4bbde] transition-transform duration-150 group-hover/link:scale-110",
-            isActive && "text-[#70a0ff] scale-105",
+            "size-[18px] shrink-0 text-sidebar-foreground/70",
+            isActive && "text-highlight",
           )}
+          aria-hidden="true"
         />
-        <span className="truncate flex-1 group-data-[collapsed=true]/side:lg:hidden tracking-wide text-[16px]">
+        <span className="flex-1 truncate group-data-[collapsed=true]/side:lg:hidden">
           {displayLabel}
         </span>
         {badge ? (
           <span
-            className={cn(
-              "hidden sm:inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-extrabold border leading-tight group-data-[collapsed=true]/side:lg:hidden",
-              badge.cls,
-            )}
+            data-numeric
+            className="hidden items-center justify-center rounded-full bg-white/15 px-2 py-0.5 text-xs leading-tight font-medium text-white group-data-[collapsed=true]/side:lg:hidden sm:inline-flex"
           >
-            {badge.label}
+            {badge}
           </span>
         ) : null}
       </Link>
 
-      {/* Floating Tooltip popover for collapsed rail view */}
-      <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 hidden rounded-md bg-[#162744] px-3 py-1.5 text-xs font-semibold text-white shadow-xl border border-white/20 whitespace-nowrap opacity-0 group-hover/link:opacity-100 group-hover/link:flex items-center gap-2 group-data-[collapsed=true]/side:lg:group-hover/link:flex transition-opacity duration-150">
+      {/* Floating label for the collapsed rail. A popover may carry a shadow. */}
+      <div className="pointer-events-none absolute top-1/2 left-full z-50 ml-2.5 hidden -translate-y-1/2 items-center gap-2 rounded-lg border border-white/15 bg-brand-900 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/link:flex group-hover/link:opacity-100 group-data-[collapsed=true]/side:lg:group-hover/link:flex">
         <span>{displayLabel}</span>
         {badge ? (
-          <span className={cn("rounded-full px-1.5 py-0.2 text-[9.5px] font-bold border", badge.cls)}>
-            {badge.label}
+          <span
+            data-numeric
+            className="rounded-full bg-white/15 px-1.5 text-xs font-medium"
+          >
+            {badge}
           </span>
         ) : null}
       </div>
@@ -377,32 +377,32 @@ function SidebarSection({
     }
   }, [hasActiveChild]);
 
-  const sectionTitle =
-    sectionTitleMap[section.title] && t("actions.signOut") !== "Sign Out"
-      ? sectionTitleMap[section.title]
-      : section.title;
+  const sectionKey = sectionTitleMap[section.title];
+  const sectionTitle = sectionKey ? t(sectionKey) : section.title;
 
   return (
     <div className="space-y-0.5">
-      <div className="group/sec flex items-center justify-between px-2.5 pt-3 pb-1.5 text-[13px] sm:text-[13.5px] font-bold uppercase tracking-wider text-[#b4c8e8] group-data-[collapsed=true]/side:lg:hidden">
+      <div className="group/sec flex items-center justify-between px-2.5 pt-3 pb-1.5 text-xs font-semibold text-sidebar-foreground/60 group-data-[collapsed=true]/side:lg:hidden">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-1 text-left hover:text-white transition-colors cursor-pointer"
+          aria-expanded={open}
+          className="flex w-full cursor-pointer items-center justify-between gap-1 text-left transition-colors duration-150 hover:text-white"
         >
           <span className="truncate">{sectionTitle}</span>
           <ChevronDown
             className={cn(
-              "size-4 shrink-0 text-[#b4c8e8] transition-transform duration-200 group-hover/sec:text-white",
+              "size-4 shrink-0 transition-transform duration-150",
               !open && "-rotate-90",
             )}
+            aria-hidden="true"
           />
         </button>
       </div>
 
       <div
         className={cn(
-          "grid transition-all duration-200 ease-in-out",
+          "grid transition-[grid-template-rows,opacity] duration-200 ease-in-out",
           open
             ? "grid-rows-[1fr] opacity-100"
             : "grid-rows-[0fr] opacity-0 group-data-[collapsed=true]/side:lg:grid-rows-[1fr] group-data-[collapsed=true]/side:lg:opacity-100",
@@ -610,7 +610,6 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const router = useRouter();
   const { systemName } = useBranding();
-  const displayTitle = title === "Dashboard" ? "Home" : title;
 
   const [navOpen, setNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -653,11 +652,24 @@ export function DashboardShell({
       return null;
     }
   }, [session?.accessToken]);
-  const displayName =
+  const { t } = useTranslation();
+
+  // "Home" was a hardcoded English literal, so the top bar stayed English
+  // while the rest of the shell switched to Amharic.
+  const displayTitle = title === "Dashboard" ? t("dashboard.home") : title;
+
+  // Falls back to a neutral label, never to a person's name: a hardcoded name
+  // here was shown to whichever account the record was missing details for.
+  const realName =
     [user.firstName, user.lastName].filter(Boolean).join(" ") ||
     user.name ||
     user.email ||
-    "Birhanu Baynesagn";
+    "";
+  const displayName = realName || t("common.unnamedUser");
+
+  // The greeting only carries a first name when there is a real one; it used
+  // to read "Good morning, Unnamed".
+  const greetingName = realName ? realName.split(" ")[0] : "";
 
   useEffect(() => {
     if (!session?.accessToken) return;
@@ -675,7 +687,6 @@ export function DashboardShell({
       .join("")
       .toUpperCase() || "U";
 
-  const { t } = useTranslation();
   const hour = new Date().getHours();
   let greeting = t("dashboard.greetingEvening");
   if (hour < 12) {
@@ -860,7 +871,9 @@ export function DashboardShell({
       <aside
         data-collapsed={collapsed ? "true" : "false"}
         className={cn(
-          "group/side fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-sidebar text-white lg:translate-x-0",
+          // overflow-x-hidden: long labels (Amharic section titles in
+          // particular) pushed the rail a few pixels wider than its own box.
+          "group/side fixed inset-y-0 left-0 z-40 flex w-60 flex-col overflow-x-hidden bg-sidebar text-white lg:translate-x-0",
           !resizing && "transition-all duration-200",
           navOpen ? "translate-x-0" : "-translate-x-full",
           collapsed ? "lg:w-14" : "lg:w-[var(--sidebar-w,240px)]",
@@ -903,12 +916,12 @@ export function DashboardShell({
             trigger={
               <button
                 type="button"
-                className="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-white/10 border border-white/15 px-2.5 text-xs sm:text-[13.5px] font-bold text-white transition-all duration-150 hover:bg-white/20 hover:border-white/30 group-data-[collapsed=true]/side:lg:px-0 cursor-pointer shadow-2xs"
-                title="Quick Create"
+                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-white/20 group-data-[collapsed=true]/side:lg:px-0"
+                title={t("actions.create")}
               >
-                <Plus className="size-4.5 shrink-0 text-[#70a0ff]" />
+                <Plus className="size-4 shrink-0 text-highlight" aria-hidden="true" />
                 <span className="truncate group-data-[collapsed=true]/side:lg:hidden">
-                  Quick Create
+                  {t("actions.create")}
                 </span>
               </button>
             }
@@ -925,12 +938,14 @@ export function DashboardShell({
           </Dropdown>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col border-t border-white/14 px-2 pt-2">
+        {/* Grouped, not flat: the sections were being flattened away, which
+            left a long undifferentiated list of modules to scan. */}
+        <div className="flex min-h-0 flex-1 flex-col border-t border-white/15 px-2 pt-1">
           <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
-            {visibleNavSections.flatMap((section) => section.items).map((item) => (
-              <SidebarLink
-                key={item.href}
-                item={item}
+            {visibleNavSections.map((section) => (
+              <SidebarSection
+                key={section.title}
+                section={section}
                 active={active}
                 onNavigate={() => setNavOpen(false)}
               />
@@ -945,38 +960,43 @@ export function DashboardShell({
               {user.avatarUrl ? (
                 <img
                   src={user.avatarUrl}
-                  alt={displayName}
-                  className="size-9 shrink-0 rounded-full object-cover border border-white/20 shadow-xs"
+                  alt=""
+                  className="size-9 shrink-0 rounded-full border border-white/20 object-cover"
                 />
               ) : (
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-xs font-bold text-white shadow-xs">
+                <span
+                  aria-hidden="true"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white"
+                >
                   {initials}
                 </span>
               )}
               <div className="min-w-0 group-data-[collapsed=true]/side:lg:hidden">
-                <p className="truncate text-[14px] font-bold text-white leading-tight">
+                <p className="truncate text-sm leading-tight font-semibold text-white">
                   {displayName}
                 </p>
-                <p className="truncate text-[12px] font-medium text-[#9fb0cd] mt-0.5">
-                  {roleText || user.email || "Agent"}
-                </p>
+                {roleText || user.email ? (
+                  <p className="mt-0.5 truncate text-xs text-sidebar-foreground/70">
+                    {roleText || user.email}
+                  </p>
+                ) : null}
               </div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 href="/settings"
-                title="Settings"
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#91a1bd] hover:bg-white/15 hover:border-white/30 hover:text-white transition-all duration-150 cursor-pointer shadow-2xs"
+                title={t("nav.settings")}
+                className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 text-sidebar-foreground/70 transition-colors duration-150 hover:bg-white/15 hover:text-white"
               >
-                <Settings className="size-4.5 shrink-0" />
+                <Settings className="size-4 shrink-0" aria-hidden="true" />
               </Link>
               <button
                 type="button"
                 onClick={signOut}
                 title={t("actions.signOut")}
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#f472b6] hover:bg-white/15 hover:border-white/30 hover:text-white transition-all duration-150 cursor-pointer shadow-2xs"
+                className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 text-sidebar-foreground/70 transition-colors duration-150 hover:bg-white/15 hover:text-white"
               >
-                <LogOut className="size-4.5 shrink-0" />
+                <LogOut className="size-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -999,8 +1019,8 @@ export function DashboardShell({
           className={cn(
             "absolute inset-y-0 -right-1 z-50 hidden w-2 cursor-col-resize touch-none outline-none lg:block",
             "group-data-[collapsed=true]/side:lg:hidden",
-            "after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-transparent after:transition-colors hover:after:bg-[#70a0ff]/70 focus-visible:after:bg-[#70a0ff]",
-            resizing && "after:bg-[#70a0ff]",
+            "after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-transparent after:transition-colors after:duration-150 hover:after:bg-highlight/70 focus-visible:after:bg-highlight",
+            resizing && "after:bg-highlight",
           )}
         />
       </aside>
@@ -1011,25 +1031,24 @@ export function DashboardShell({
           collapsed ? "lg:pl-14" : "lg:pl-[var(--sidebar-w,240px)]",
         )}
       >
-        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-2xs">
-          <div className="flex h-13 items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Plain white bar with a border. No translucency, no blur, no shadow. */}
+        <header className="sticky top-0 z-20 border-b border-border bg-card">
+          <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg"
-                aria-label="Toggle navigation"
+                aria-label={t("nav.toggleNavigation")}
                 onClick={toggleSidebar}
               >
-                <Menu className="size-4" />
+                <Menu className="size-4" aria-hidden="true" />
               </Button>
-              <div className="min-w-0 flex items-center gap-2.5">
-                <h1 className="truncate text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-xl">
                   {displayTitle}
                 </h1>
                 {roleText ? (
-                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 border border-slate-200">
-                    <span className="size-1.5 rounded-full bg-success" />
+                  <span className="hidden items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline-flex">
                     {roleText}
                   </span>
                 ) : null}
@@ -1045,16 +1064,16 @@ export function DashboardShell({
                 trigger={
                   <Button
                     type="button"
-                    className="h-8 font-bold text-xs px-3 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
-                    aria-label="Create record"
+                    className="flex cursor-pointer items-center gap-1.5"
+                    aria-label={t("actions.createRecord")}
                   >
-                    <Plus className="size-3.5" />
-                    <span className="hidden sm:inline">Create</span>
+                    <Plus className="size-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t("actions.create")}</span>
                   </Button>
                 }
               >
-                <p className="px-2.5 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Quick Create
+                <p className="px-2.5 pt-1 pb-1 text-xs font-semibold text-muted-foreground">
+                  {t("actions.quickCreate")}
                 </p>
                 {createItems.map((item) => (
                   <MenuLink key={item.label} href={item.href} icon={item.icon}>
@@ -1066,37 +1085,38 @@ export function DashboardShell({
               {/* Utility Nav Buttons */}
               <Link
                 href="/site-visits"
-                aria-label="Meetings"
-                title="Site Visits & Meetings"
+                aria-label={t("nav.siteVisits")}
+                title={t("nav.siteVisits")}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
-                  "hidden text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg sm:inline-flex relative",
+                  "hidden sm:inline-flex",
                 )}
               >
-                <CalendarDays className="size-4" />
+                <CalendarDays className="size-4" aria-hidden="true" />
               </Link>
+              {/* The green dot that used to sit on this icon had no label and
+                  no state behind it, so it said nothing a reader could use. */}
               <Link
                 href="/transactions?tab=reservations"
-                aria-label="Reservations"
-                title="Property Reservations"
+                aria-label={t("nav.reservations")}
+                title={t("nav.reservations")}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
-                  "hidden text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg sm:inline-flex relative",
+                  "hidden sm:inline-flex",
                 )}
               >
-                <ShoppingBag className="size-4" />
-                <span className="absolute top-1 right-1 size-1.5 rounded-full bg-success" />
+                <ShoppingBag className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/settings"
-                aria-label="Settings"
-                title="System Settings"
+                aria-label={t("nav.settings")}
+                title={t("nav.settings")}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
-                  "hidden text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg md:inline-flex",
+                  "hidden md:inline-flex",
                 )}
               >
-                <Settings className="size-4" />
+                <Settings className="size-4" aria-hidden="true" />
               </Link>
 
               {/* User Profile Avatar */}
@@ -1104,13 +1124,13 @@ export function DashboardShell({
                 trigger={
                   <button
                     type="button"
-                    aria-label="Account"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#233b66] to-[#3b5e9a] text-white font-extrabold text-xs shadow-xs border border-white ring-1 ring-slate-200 hover:scale-105 transition-transform overflow-hidden"
+                    aria-label={t("actions.accountSettings")}
+                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-primary text-xs font-semibold text-primary-foreground transition-colors duration-150 hover:bg-brand-500"
                   >
                     {user.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
-                        alt={displayName}
+                        alt=""
                         className="size-full object-cover"
                       />
                     ) : (
@@ -1119,26 +1139,22 @@ export function DashboardShell({
                   </button>
                 }
               >
-                <div className="border-b border-slate-100 px-3 py-2">
-                  <p className="truncate text-xs font-bold text-slate-900">
+                <div className="border-b border-border px-3 py-2">
+                  <p className="truncate text-sm font-semibold text-foreground">
                     {displayName}
                   </p>
-                  {roleText ? (
-                    <p className="truncate text-[11px] text-slate-500 font-medium">
-                      {roleText}
-                    </p>
-                  ) : user.email ? (
-                    <p className="truncate text-[11px] text-slate-500 font-medium">
-                      {user.email}
+                  {roleText || user.email ? (
+                    <p className="truncate text-xs text-muted-foreground">
+                      {roleText || user.email}
                     </p>
                   ) : null}
                 </div>
                 <div className="pt-1">
                   <MenuLink href="/settings" icon={UserRound}>
-                    Account settings
+                    {t("actions.accountSettings")}
                   </MenuLink>
                   <MenuButton icon={LogOut} onClick={signOut} danger>
-                    Sign out
+                    {t("actions.signOut")}
                   </MenuButton>
                 </div>
               </Dropdown>
@@ -1150,15 +1166,15 @@ export function DashboardShell({
                 trigger={
                   <button
                     type="button"
-                    aria-label="All modules"
-                    className="hidden size-8 items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 sm:flex transition-colors"
+                    aria-label={t("nav.modules")}
+                    className="hidden size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-brand-50 hover:text-primary sm:flex"
                   >
-                    <Grip className="size-4.5" />
+                    <Grip className="size-4" aria-hidden="true" />
                   </button>
                 }
               >
-                <p className="px-2.5 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Modules
+                <p className="px-2.5 pt-1 pb-1 text-xs font-semibold text-muted-foreground">
+                  {t("nav.modules")}
                 </p>
                 <div className="grid grid-cols-3 gap-1">
                   {moduleNavItems.map((item) => (
@@ -1173,86 +1189,58 @@ export function DashboardShell({
           </div>
         </header>
 
+        {/* Page header. The navy gradient band that used to sit here carried a
+            blurred glow, a pulsing "Live Pipeline Active" badge that was a
+            constant rather than a status, and a "Command Center" menu that
+            duplicated links already in the sidebar. The greeting and the one
+            action a reader actually uses are what remain. */}
         {active === "Dashboard" ? (
-          <div className="relative z-20 bg-gradient-to-r from-[#172744] via-[#233b66] to-[#1e345b] text-white px-4 py-4 sm:px-6 shadow-sm border-b border-[#2e477a]">
-            {/* Subtle visual glow accent */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              <div className="absolute -right-10 -top-10 size-48 rounded-full bg-primary/10 blur-2xl" />
-            </div>
-
-            <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-3.5">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                      {greeting}, {displayName.split(" ")[0]}!
-                    </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2.5 py-0.5 text-[10px] font-bold text-success border border-success">
-                      <span className="size-1.5 rounded-full bg-success animate-pulse" />
-                      Live Pipeline Active
-                    </span>
-                  </div>
-                  <p className="mt-0.5 truncate text-xs font-medium text-slate-300">
-                    Here&apos;s what&apos;s happening with your real estate pipeline today.
-                  </p>
-                </div>
+          <div className="border-b border-border bg-card px-4 py-5 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <h2 className="truncate text-xl font-semibold tracking-tight text-foreground">
+                  {greetingName ? `${greeting}, ${greetingName}` : greeting}
+                </h2>
+                <p className="mt-1 truncate text-sm text-muted-foreground">
+                  {t("dashboard.subtitle")}
+                </p>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <div className="flex shrink-0 items-center gap-2">
                 <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-9 px-3 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-xs rounded-lg shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer"
-                  aria-label="Refresh"
+                  variant="outline"
+                  size="lg"
+                  className="cursor-pointer gap-1.5"
                   onClick={refresh}
                 >
                   <RotateCw
                     className={cn("size-3.5", spinning && "animate-spin")}
+                    aria-hidden="true"
                   />
-                  <span className="hidden sm:inline">Refresh</span>
+                  <span>{t("actions.refreshData")}</span>
                 </Button>
-
-                <Dropdown
-                  align="end"
-                  trigger={
-                    <button
-                      type="button"
-                      className="h-9 items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white hover:bg-white/20 backdrop-blur-xs shadow-2xs flex transition-all cursor-pointer"
-                    >
-                      <span className="truncate max-w-[130px] sm:max-w-none">{displayName.split(" ")[0]}&apos;s Command Center</span>
-                      <ChevronDown className="size-3.5 text-slate-300" />
-                    </button>
-                  }
-                >
-                  <MenuLink href="/dashboard" icon={Home}>
-                    Command Center Home
-                  </MenuLink>
-                  <MenuLink href="/reports/sales" icon={BarChart3}>
-                    Sales Reports
-                  </MenuLink>
-                  <MenuLink href="/pipeline" icon={UserRoundCheck}>
-                    Sales Pipeline
-                  </MenuLink>
-                </Dropdown>
 
                 <Dropdown
                   align="end"
                   trigger={
                     <Button
                       variant="outline"
-                      size="icon"
-                      className="size-9 border-white/20 bg-white/10 text-white hover:bg-white/20 backdrop-blur-xs rounded-lg shadow-2xs cursor-pointer"
-                      aria-label="More actions"
+                      size="icon-lg"
+                      className="cursor-pointer"
+                      aria-label={t("actions.moreActions")}
                     >
-                      <MoreHorizontal className="size-4" />
+                      <MoreHorizontal className="size-4" aria-hidden="true" />
                     </Button>
                   }
                 >
-                  <MenuButton icon={RotateCw} onClick={refresh}>
-                    Refresh Dashboard Data
-                  </MenuButton>
+                  <MenuLink href="/reports/sales" icon={BarChart3}>
+                    {t("nav.salesReports")}
+                  </MenuLink>
+                  <MenuLink href="/pipeline" icon={UserRoundCheck}>
+                    {t("nav.pipeline")}
+                  </MenuLink>
                   <MenuLink href="/settings" icon={Settings}>
-                    Settings
+                    {t("nav.settings")}
                   </MenuLink>
                 </Dropdown>
               </div>

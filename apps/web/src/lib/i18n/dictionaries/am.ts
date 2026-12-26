@@ -28,6 +28,16 @@ export const am: Dictionary = {
     documents: "ሰነዶች",
     settings: "ማስተካከያዎች",
     modules: "ክፍሎች / ሞጁሎች",
+    salesReports: "የሽያጭ ሪፖርቶች", // TODO: review-am
+    toggleNavigation: "ዝርዝሩን ክፈት/ዝጋ", // TODO: review-am
+  },
+  navSections: {
+    salesPipeline: "የሽያጭና የሂደት መስመር",
+    activities: "እንቅስቃሴዎች እና ቀጠሮዎች",
+    inventory: "የህንፃ ክፍሎች ዝርዝር",
+    finance: "ክፍያዎች እና ፋይናንስ",
+    marketing: "ማርኬቲንግ እና አውቶሜሽን",
+    system: "ሲስተም እና ሰነዶች",
   },
   actions: {
     demoCredentials: "የሙከራ መለያ መረጃ",
@@ -36,11 +46,12 @@ export const am: Dictionary = {
     exploreDemoAccount: "የሙከራ መለያውን ይመልከቱ",
     quickCreate: "ፈጣን መፍጠሪያ",
     createRecord: "መዝገብ ፍጠር",
-    searchPlaceholder: "መዝገቦችን ወይም ሞጁሎችን ይፈልጉ...",
-    searchModules: "ሞጁሎችን ይፈልጉ...",
+    searchPlaceholder: "መዝገቦችን ወይም ሞጁሎችን ይፈልጉ…",
+    searchModules: "ሞጁሎችን ይፈልጉ…",
     signOut: "ውጣ",
     accountSettings: "የመለያ ማስተካከያዎች",
-    refreshData: "መረጃ አድስ",
+    refreshData: "አድስ",
+    moreActions: "ተጨማሪ እርምጃዎች", // TODO: review-am
     copied: "ተቀድቷል!",
     create: "አዲስ ፍጠር",
     edit: "አስተካክል",
@@ -82,13 +93,19 @@ export const am: Dictionary = {
     greetingAfternoon: "እንደምን ዋሉ",
     greetingEvening: "እንደምን አመሹ",
     subtitle: "ዛሬ በሪል እስቴት ሽያጭዎ ላይ የተመዘገቡ አዳዲስ መረጃዎች።",
-    commandCenter: "የሽያጭ ማዕከል መቆጣጠሪያ", // TODO: review-am
+    commandCenter: "የሽያጭ ሥራዎች", // TODO: review-am
     overviewForRole: "አጠቃላይ መረጃ ለ", // TODO: review-am
-    livePipelineActive: "ቀጥታ የሽያጭ ሂደት ክፍት ነው",
     home: "ዋና ገጽ",
+    todaysWork: "የዛሬ ሥራ", // TODO: review-am
+    pending: "በመጠባበቅ ላይ", // TODO: review-am
+    scheduled: "የተያዘ", // TODO: review-am
+    loadFailed: "ዳሽቦርዱን መጫን አልተቻለም።", // TODO: review-am
+    openTasksHint: "ከወኪል ክትትል የሚፈልግ", // TODO: review-am
+    scheduledMeetingsHint: "የቦታ ጉብኝቶችና ከገዥዎች ጋር ስብሰባዎች", // TODO: review-am
+    pipelineByStage: "የሽያጭ ሂደት በደረጃ", // TODO: review-am
+    pipelineByStageHint: "ንቁ ስምምነቶች በሚገኙበት ደረጃ ተከፋፍለው።", // TODO: review-am
     snapshotTitle: "የዛሬ አጠቃላይ እይታ",
-    snapshotSubtitle:
-      "የሽያጭ እንቅስቃሴዎ እና ቀጣይ ተግባራት፣ ከቀጥታ የCRM መረጃ የተወሰዱ።",
+    snapshotSubtitle: "የሽያጭ ሂደቱ አሁን ያለበት ሁኔታ።", // TODO: review-am
     viewSalesReport: "የሽያጭ ሪፖርት ይመልከቱ",
     pipelineValue: "የሽያጭ ሂደት ዋጋ",
     activeOpportunities: "ክፍት ዕድሎች",
@@ -139,7 +156,7 @@ export const am: Dictionary = {
   },
   // TODO: review-am
   auth: {
-    signIn: "ግበይ / ግባ", // TODO: review-am
+    signIn: "ይግቡ", // TODO: review-am
     register: "ተመዝገብ", // TODO: review-am
     forgotPassword: "የይለፍ ቃል ረስተዋል?", // TODO: review-am
     resetPassword: "የይለፍ ቃል ቀይር", // TODO: review-am
@@ -151,31 +168,54 @@ export const am: Dictionary = {
     resetToken: "የማስተካከያ ኮድ", // TODO: review-am
     newPassword: "አዲስ የይለፍ ቃል", // TODO: review-am
     rememberMe: "አስታውሰኝ", // TODO: review-am
-    signInBtn: "ወደ ሲስተሙ ግባ", // TODO: review-am
+    signInBtn: "ይግቡ", // TODO: review-am
     registerBtn: "የድርጅት መለያ ፍጠር", // TODO: review-am
     forgotBtn: "የማስተካከያ መመሪያ ላክ", // TODO: review-am
     resetBtn: "የይለፍ ቃል ቀይር", // TODO: review-am
     backToSignIn: "ወደ መግቢያ ገጽ ተመለስ", // TODO: review-am
     forgotPasswordLink: "የይለፍ ቃል ረስተዋል?", // TODO: review-am
-    featuredDevelopment: "ዋና የህንፃ ፕሮጀክት", // TODO: review-am
     systemSubtitle: "የሪል እስቴት ሽያጭ እና የውል ሲስተም", // TODO: review-am
-    heroHeadline: "ለኢትዮጵያ ሪል እስቴት አልሚዎች የተዘጋጀ የተቀናጀ CRM እና የውል ሲስተም", // TODO: review-am
-    heroSubheadline: "የህንፃ ክፍሎች ወለል ማትሪክስ፣ የቀጥታ መያዣዎች፣ በSHA-256 የተጠበቁ ህጋዊ ፒዲኤፍ ውሎች እና የክፍያ ደረጃዎች ክትትል ።", // TODO: review-am
-    statText: "በሽያጭ ላይ ያለ · ክፍሎች ተቆልፈዋል", // TODO: review-am
-    portalAccess: "የድርጅቱ ፖርታል መግቢያ", // TODO: review-am
-    signingIn: "በመግባት ላይ...", // TODO: review-am
-    signedInRedirecting: "ገብተዋል። በማዞር ላይ...", // TODO: review-am
-    registering: "መለያ በመፍጠር ላይ...", // TODO: review-am
-    accountActivated: "መለያው ተ ενεργታቷል! ወደ ዳሽቦርድ በማዞር ላይ...", // TODO: review-am
-    pendingApproval: "ምዝገባው ተሳክቷል! ከመግባትዎ በፊት በአስተዳዳሪው መጽደቅ አለበት።", // TODO: review-am
-    registeredSignIn: "መለያው ተመዝግቧል! እባክዎ ይግቡ።", // TODO: review-am
-    resetInstructionsSent: "መመሪያ ተልኳል! እባክዎን ኢሜይልዎን ይመልከቱ።", // TODO: review-am
-    resetSuccess: "የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል! አሁን ባዲሱ የይለፍ ቃል መግባት ይችላሉ።", // TODO: review-am
-    forceChangePassword: "ግዴታ፡ አዲስ የይለፍ ቃል ያስገቡ", // TODO: review-am
+    heroLine: "ለኢትዮጵያ አልሚዎች የሽያጭ፣ የንብረት እና የውል ሥርዓት።", // TODO: review-am
+    portalAccess: "ይግቡ",
+    portalAccessHint: "የBetFlow የሥራ መለያዎን ይጠቀሙ።", // TODO: review-am
+    internalUseOnly: "ለውስጥ አገልግሎት ብቻ", // TODO: review-am
+    inviteCodeHint:
+      "ትክክለኛ የግብዣ ኮድ ከሌለ፣ መለያዎ ከመግባትዎ በፊት በአስተዳዳሪ መጽደቅ አለበት።", // TODO: review-am
+    resetPrompt: "ወደ ኢሜይልዎ የተላከውን ኮድ ከአዲሱ የይለፍ ቃል ጋር ያስገቡ።", // TODO: review-am
+    noAccount: "መለያ የለዎትም?", // TODO: review-am
+    registerHere: "እዚህ ይመዝገቡ", // TODO: review-am
+    haveAccount: "መለያ አለዎት?", // TODO: review-am
+    developedBy: "በገበታ ትሬዲንግ ቴክኖሎጂ የተሠራ", // TODO: review-am
+    signingIn: "በመግባት ላይ…", // TODO: review-am
+    signedInRedirecting: "ገብተዋል። በማዞር ላይ…", // TODO: review-am
+    registering: "መለያ በመፍጠር ላይ…", // TODO: review-am
+    // Previously read "ተ ενεργታቷል" — a machine translation had spliced Greek
+    // characters into the middle of the Amharic word.
+    accountActivated: "መለያው ነቅቷል። ወደ ዳሽቦርድ በማዞር ላይ…", // TODO: review-am
+    pendingApproval: "ምዝገባው ተሳክቷል። ከመግባትዎ በፊት በአስተዳዳሪው መጽደቅ አለበት።", // TODO: review-am
+    registeredSignIn: "መለያው ተመዝግቧል። እባክዎ ይግቡ።", // TODO: review-am
+    resetInstructionsSent: "መመሪያ ተልኳል። እባክዎን ኢሜይልዎን ይመልከቱ።", // TODO: review-am
+    resetSuccess: "የይለፍ ቃል ተቀይሯል። አሁን በአዲሱ የይለፍ ቃል መግባት ይችላሉ።", // TODO: review-am
+    forceChangePassword: "አዲስ የይለፍ ቃል ያስገቡ", // TODO: review-am
     changePasswordPrompt: "ለደህንነት ሲባል፣ ወደ ሲስተሙ ከመግባትዎ በፊት የመጀመሪያውን የይለፍ ቃል በአዲስ መተካት አለብዎት።", // TODO: review-am
-    currentPassword: "የአሁኑ / የመጀመሪያው የይለፍ ቃል", // TODO: review-am
+    currentPassword: "የአሁኑ የይለፍ ቃል", // TODO: review-am
     confirmPassword: "አዲሱን የይለፍ ቃል ያረጋግጡ", // TODO: review-am
-    changePasswordBtn: "አዲሱን የይለፍ ቃል መዝግብና ቀጥል", // TODO: review-am
+    changePasswordBtn: "አስቀምጠው ይቀጥሉ", // TODO: review-am
+    mustChangeNotice:
+      "የመጀመሪያ መግቢያ ነው። ወደ ሥራ ቦታው ከመግባትዎ በፊት አዲስ የይለፍ ቃል ያስገቡ።", // TODO: review-am
+    passwordUpdated: "የይለፍ ቃሉ ተቀይሯል። ወደ ሥራ ቦታው በማዞር ላይ…", // TODO: review-am
+    resetCodeGenerated: "የማስተካከያ ኮድ ተዘጋጅቷል። ከታች ያስገቡት።", // TODO: review-am
+    errSignIn: "በእነዚህ መረጃዎች መግባት አልተቻለም።", // TODO: review-am
+    errGeneric: "ችግር ተፈጥሯል።", // TODO: review-am
+    errPasswordMismatch: "አዲሱ የይለፍ ቃል እና ማረጋገጫው አይዛመዱም።", // TODO: review-am
+    errSessionExpired: "ጊዜው አልፎበታል። እባክዎ እንደገና ይግቡ።", // TODO: review-am
+    errPasswordCriteria: "የይለፍ ቃሉን መቀየር አልተቻለም። መስፈርቶቹን ያረጋግጡ።", // TODO: review-am
+    errPasswordUpdate: "የይለፍ ቃል መቀየር አልተሳካም።", // TODO: review-am
+    errRegister: "መለያ መመዝገብ አልተቻለም።", // TODO: review-am
+    errRegisterFailed: "ምዝገባው አልተሳካም።", // TODO: review-am
+    errForgot: "የይለፍ ቃል ማስተካከያ ጥያቄውን ማስኬድ አልተቻለም።", // TODO: review-am
+    errRequestFailed: "ጥያቄው አልተሳካም።", // TODO: review-am
+    errReset: "የይለፍ ቃሉን መቀየር አልተቻለም። የማስተካከያ ኮዱን ያረጋግጡ።", // TODO: review-am
   },
   // TODO: review-am
   pipeline: {
@@ -509,6 +549,7 @@ export const am: Dictionary = {
     effectiveDate: "የሚፀናበት ቀን",
   },
   common: {
+    unnamedUser: "ስም የሌለው ተጠቃሚ", // TODO: review-am
     save: "አስቀምጥ",
     cancel: "ተወው",
     close: "ዝጋ",

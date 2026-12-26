@@ -15,7 +15,6 @@ import {
   WalletCards,
   Building2,
   PhoneCall,
-  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 import {
@@ -140,28 +139,29 @@ function isToday(iso: string) {
 }
 
 const statusTone: Record<string, string> = {
-  TODO: "bg-slate-100 text-slate-700 border-slate-200",
+  TODO: "bg-muted text-foreground border-border",
   IN_PROGRESS: "bg-primary/10 text-primary border-primary/20 font-medium",
   DONE: "bg-success/10 text-success-strong border-success/20 font-medium",
   SCHEDULED: "bg-primary/10 text-primary border-primary/20",
   COMPLETED: "bg-success/10 text-success-strong border-success/20 font-medium",
   CANCELLED: "bg-destructive/10 text-destructive border-destructive/20",
   NO_SHOW: "bg-warning/10 text-warning-strong border-warning/20",
-  NEW: "bg-slate-100 text-slate-700 border-slate-200",
-  QUALIFIED: "bg-success/10 text-success-strong border-success/20 font-medium",
-  CONTACTED: "bg-primary/10 text-primary border-primary/20",
+  NEW: "bg-muted text-muted-foreground border-border",
+  QUALIFIED: "bg-success/10 text-success-strong border-success/20",
+  CONTACTED: "bg-brand-50 text-primary border-brand-100",
   FOLLOW_UP: "bg-warning/10 text-warning-strong border-warning/20",
 };
 
 function StatusBadge({ status }: { status: string }) {
+  const words = status.replace(/_/g, " ").toLowerCase();
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-        statusTone[status] ?? "bg-slate-100 text-slate-700 border-slate-200",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        statusTone[status] ?? "bg-muted text-muted-foreground border-border",
       )}
     >
-      {status.replace(/_/g, " ")}
+      {words.charAt(0).toUpperCase() + words.slice(1)}
     </span>
   );
 }
@@ -198,52 +198,45 @@ function Card({
 }) {
   const { t } = useTranslation();
   return (
+    // Cards sit still: no lift, no shadow, no gradient header. The border and
+    // the header rule carry the structure.
     <section
       className={cn(
-        "group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
-        variant === "primary"
-          ? "min-h-[340px] border-slate-200/90 ring-1 ring-slate-900/5"
-          : "min-h-[290px] border-slate-200/70",
+        "flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card",
+        variant === "primary" ? "min-h-[340px]" : "min-h-[290px]",
         className,
       )}
     >
-      <div
-        className={cn(
-          "flex h-14 items-center justify-between border-b px-4 sm:px-5",
-          variant === "primary"
-            ? "border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-primary/[0.035]"
-            : "border-slate-100 bg-slate-50/70",
-        )}
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex h-14 items-center justify-between border-b border-border px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div
             className={cn(
-              "flex size-7 items-center justify-center rounded-lg shrink-0",
+              "flex size-7 shrink-0 items-center justify-center rounded-lg",
               variant === "primary"
-                ? "bg-primary/10 text-primary ring-1 ring-primary/10"
-                : "bg-slate-100 text-slate-500",
+                ? "bg-brand-50 text-primary"
+                : "bg-muted text-muted-foreground",
             )}
           >
-            <Icon className="size-4" />
+            <Icon className="size-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-[13.5px] font-bold text-slate-800 tracking-tight truncate">
+              <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
                 {title}
               </h2>
               {badge}
             </div>
             {subtitle && (
-              <p className="text-[11px] text-slate-500 truncate">{subtitle}</p>
+              <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
             )}
           </div>
         </div>
         <Link
           href={href}
-          className="ml-2 flex shrink-0 items-center gap-1 text-xs font-bold text-primary transition-transform group-hover:translate-x-0.5 hover:underline"
+          className="ml-2 flex shrink-0 items-center gap-1 text-sm font-medium text-primary transition-colors duration-150 hover:text-brand-500 hover:underline"
         >
           <span>{t("dashboard.viewAll")}</span>
-          <ArrowUpRight className="size-3.5" />
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
       <div className="flex-1 overflow-x-auto overflow-y-auto">{children}</div>
@@ -253,11 +246,11 @@ function Card({
 
 function Empty({ label }: { label: string }) {
   return (
-    <div className="flex h-full min-h-[180px] flex-col items-center justify-center gap-2 p-4">
-      <div className="rounded-full bg-slate-50 p-3 shadow-inner border border-slate-100">
-        <ClipboardList className="size-5 text-slate-400" />
+    <div className="flex h-full min-h-[180px] flex-col items-center justify-center gap-2.5 p-4">
+      <div className="rounded-full border border-border bg-muted p-3">
+        <ClipboardList className="size-5 text-muted-foreground" aria-hidden="true" />
       </div>
-      <p className="text-sm font-semibold text-slate-700">{label}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -270,13 +263,15 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
     <div className="space-y-6">
       {/* Tier 1: High-Priority Time-Sensitive Action Items */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-primary animate-pulse" />
-            Time-Sensitive Action Items
+        {/* The pulsing dot that led this heading signalled nothing; the counts
+            on the right are the actual status. */}
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-foreground">
+            {t("dashboard.todaysWork")}
           </h2>
-          <span className="text-xs text-slate-400 font-medium">
-            {openTasks.length} pending · {visits.length} scheduled
+          <span data-numeric className="text-xs text-muted-foreground">
+            {openTasks.length} {t("dashboard.pending")} · {visits.length}{" "}
+            {t("dashboard.scheduled")}
           </span>
         </div>
 
@@ -284,17 +279,17 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
           {/* 1. Open Tasks (Primary Time-Sensitive) */}
           <Card
             title={t("dashboard.openTasks")}
-            subtitle="Requires immediate agent follow-up & action"
+            subtitle={t("dashboard.openTasksHint")}
             icon={ClipboardList}
             href="/tasks"
             variant="primary"
             badge={
               openTasks.length > 0 ? (
-                <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning-strong border border-warning/30">
+                <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-bold text-warning-strong border border-warning/30">
                   {openTasks.length} Pending
                 </span>
               ) : (
-                <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success-strong border border-success/30">
+                <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-bold text-success-strong border border-success/30">
                   All Done
                 </span>
               )
@@ -308,7 +303,7 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
               // unreachable at 360px.
               <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
-                  <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                  <thead className="bg-muted text-muted-foreground font-semibold border-b border-border sticky top-0">
                     <tr>
                       <th className="px-4 py-2.5">{t("dashboard.taskTitle")}</th>
                       <th className="px-4 py-2.5">{t("dashboard.dueDate")}</th>
@@ -316,22 +311,22 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
                       <th className="px-4 py-2.5">{t("dashboard.assignee")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {tasks.slice(0, 6).map((task: any) => (
                       <tr
                         key={task.id}
-                        className="hover:bg-slate-50/50 transition-colors"
+                        className="hover:bg-muted transition-colors duration-150"
                       >
-                        <td className="px-4 py-2.5 font-semibold text-slate-800">
+                        <td className="px-4 py-2.5 font-semibold text-foreground">
                           {task.title}
                         </td>
-                        <td className="px-4 py-2.5 text-slate-500 font-medium">
+                        <td className="px-4 py-2.5 text-muted-foreground font-medium">
                           {fmtDate(task.dueDate)}
                         </td>
                         <td className="px-4 py-2.5">
                           <StatusBadge status={task.status} />
                         </td>
-                        <td className="px-4 py-2.5 text-slate-600">
+                        <td className="px-4 py-2.5 text-muted-foreground">
                           {task.assignee
                             ? `${task.assignee.firstName} ${task.assignee.lastName}`
                             : t("dashboard.unassigned")}
@@ -347,13 +342,13 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
           {/* 2. Scheduled Meetings & Site Visits (Primary Time-Sensitive) */}
           <Card
             title={t("dashboard.scheduledMeetings")}
-            subtitle="Today's property walkthroughs & buyer meetings"
+            subtitle={t("dashboard.scheduledMeetingsHint")}
             icon={CalendarDays}
             href="/site-visits"
             variant="primary"
             badge={
               visits.length > 0 ? (
-                <span className="rounded-full bg-info/15 px-2 py-0.5 text-[10px] font-bold text-info-strong border border-info/30">
+                <span className="rounded-full bg-info/15 px-2 py-0.5 text-xs font-bold text-info-strong border border-info/30">
                   {visits.length} Scheduled
                 </span>
               ) : null
@@ -367,7 +362,7 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
               // unreachable at 360px.
               <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
-                  <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                  <thead className="bg-muted text-muted-foreground font-semibold border-b border-border sticky top-0">
                     <tr>
                       <th className="px-4 py-2.5">{t("dashboard.meetingVisit")}</th>
                       <th className="px-4 py-2.5">{t("dashboard.date")}</th>
@@ -375,19 +370,19 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
                       <th className="px-4 py-2.5">{t("dashboard.client")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {visits.slice(0, 6).map((visit: any) => (
                       <tr
                         key={visit.id}
-                        className="hover:bg-slate-50/50 transition-colors"
+                        className="hover:bg-muted transition-colors duration-150"
                       >
-                        <td className="px-4 py-2.5 font-semibold text-slate-800">
+                        <td className="px-4 py-2.5 font-semibold text-foreground">
                           Site Visit with{" "}
                           {visit.customer?.firstName ||
                             visit.lead?.firstName ||
                             t("dashboard.client")}
                         </td>
-                        <td className="px-4 py-2.5 text-slate-500 font-medium">
+                        <td className="px-4 py-2.5 text-muted-foreground font-medium">
                           {fmtDate(visit.date)}
                         </td>
                         <td className="px-4 py-2.5">
@@ -417,10 +412,10 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
       {/* Tier 2: Pipeline Quick References & Record Shortcuts */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <h2 className="text-xs font-semibold text-muted-foreground">
             Pipeline Activity & Quick Reference
           </h2>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-muted-foreground">
             {todaysLeads.length} leads today · {deals.length} active opportunities
           </span>
         </div>
@@ -441,7 +436,7 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
               // unreachable at 360px.
               <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
-                  <thead className="bg-slate-50/60 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                  <thead className="bg-muted text-muted-foreground font-semibold border-b border-border sticky top-0">
                     <tr>
                       <th className="px-4 py-2.5">{t("dashboard.leadName")}</th>
                       <th className="px-4 py-2.5">{t("dashboard.company")}</th>
@@ -449,22 +444,22 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
                       <th className="px-4 py-2.5">{t("dashboard.status")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {(todaysLeads.length > 0 ? todaysLeads : deals.slice(0, 5)).map(
                       (item: any) => (
                         <tr
                           key={item.id}
-                          className="hover:bg-slate-50/50 transition-colors"
+                          className="hover:bg-muted transition-colors duration-150"
                         >
                           <td className="px-4 py-2.5 font-semibold text-primary hover:underline">
                             {item.firstName
                               ? `${item.firstName} ${item.lastName}`
                               : item.name}
                           </td>
-                          <td className="px-4 py-2.5 text-slate-600">
+                          <td className="px-4 py-2.5 text-muted-foreground">
                             {item.company || "—"}
                           </td>
-                          <td className="px-4 py-2.5 text-slate-500 font-medium">
+                          <td className="px-4 py-2.5 text-muted-foreground font-medium">
                             {item.source?.name || "Direct Referral"}
                           </td>
                           <td className="px-4 py-2.5">
@@ -494,7 +489,7 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
               // unreachable at 360px.
               <div className="flex h-full flex-col overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
-                  <thead className="bg-slate-50/60 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                  <thead className="bg-muted text-muted-foreground font-semibold border-b border-border sticky top-0">
                     <tr>
                       <th className="px-4 py-2.5">{t("dashboard.dealName")}</th>
                       <th className="px-4 py-2.5">{t("dashboard.value")}</th>
@@ -502,13 +497,13 @@ function OperationalGrid({ tasks, visits, todaysLeads, deals }: any) {
                       <th className="px-4 py-2.5">{t("dashboard.customer")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {deals.slice(0, 5).map((deal: Deal) => (
                       <tr
                         key={deal.id}
-                        className="hover:bg-slate-50/50 transition-colors"
+                        className="hover:bg-muted transition-colors duration-150"
                       >
-                        <td className="px-4 py-2.5 font-semibold text-slate-800">
+                        <td className="px-4 py-2.5 font-semibold text-foreground">
                           {deal.name}
                         </td>
                         <td className="px-4 py-2.5 font-bold text-primary">
@@ -617,11 +612,11 @@ export default function DashboardPage() {
       setLeads(leadsData.data);
       setSalesMetrics(salesData.metrics ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load dashboard");
+      setError(err instanceof Error ? err.message : t("dashboard.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
@@ -693,27 +688,22 @@ export default function DashboardPage() {
           <section aria-labelledby="dashboard-snapshot-title">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Sparkles className="size-3.5" />
-                  </span>
-                  <h2
-                    id="dashboard-snapshot-title"
-                    className="text-sm font-extrabold tracking-tight text-slate-900"
-                  >
-                    {t("dashboard.snapshotTitle")}
-                  </h2>
-                </div>
-                <p className="mt-1 text-xs font-medium text-slate-500">
+                <h2
+                  id="dashboard-snapshot-title"
+                  className="text-sm font-semibold tracking-tight text-foreground"
+                >
+                  {t("dashboard.snapshotTitle")}
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {t("dashboard.snapshotSubtitle")}
                 </p>
               </div>
               <Link
                 href="/reports/sales"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/15 bg-primary/[0.045] px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-primary transition-colors duration-150 hover:bg-brand-50"
               >
-                {t("dashboard.viewSalesReport")}{" "}
-                <ArrowUpRight className="size-3.5" />
+                {t("dashboard.viewSalesReport")}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
 
@@ -724,7 +714,6 @@ export default function DashboardPage() {
                 detail={`${deals.length} ${t("dashboard.activeOpportunities")}`}
                 icon={WalletCards}
                 color="indigo"
-                className="border-primary/15 bg-gradient-to-br from-primary/[0.075] via-white to-white"
               />
               <StatCard
                 label={t("dashboard.activeDeals")}
@@ -736,7 +725,6 @@ export default function DashboardPage() {
                 }
                 icon={TrendingUp}
                 color="blue"
-                className="border-info/15 bg-gradient-to-br from-info/[0.065] via-white to-white"
               />
               <StatCard
                 label={t("dashboard.openFollowUps")}
@@ -748,7 +736,6 @@ export default function DashboardPage() {
                 }
                 icon={ClipboardList}
                 color="amber"
-                className="border-warning/20 bg-gradient-to-br from-warning/[0.075] via-white to-white"
               />
               <StatCard
                 label={t("dashboard.todaysVisits")}
@@ -760,41 +747,42 @@ export default function DashboardPage() {
                 }
                 icon={CalendarDays}
                 color="emerald"
-                className="border-success/20 bg-gradient-to-br from-success/[0.07] via-white to-white"
               />
             </StatRow>
           </section>
 
           {/* Pipeline Stage Distribution Chart */}
           {pipelineByStage.length > 0 && (
-            <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-              <div className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-primary/[0.045] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <section className="overflow-hidden rounded-xl border border-border bg-card">
+              <div className="flex flex-col gap-4 border-b border-border bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10">
-                    <BarChart3 className="size-4" />
+                  <div className="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-primary">
+                    <BarChart3 className="size-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 tracking-tight">
-                      Pipeline Volume by Deal Stage
+                    <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                      {t("dashboard.pipelineByStage")}
                     </h3>
-                    <p className="text-xs text-slate-500">
-                      Live commercial breakdown of active deal opportunities across sales pipeline stages.
+                    <p className="text-xs text-muted-foreground">
+                      {t("dashboard.pipelineByStageHint")}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 self-start sm:self-auto">
-                  <div className="hidden rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-right shadow-sm sm:block">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="hidden rounded-lg border border-border px-3 py-1.5 text-right sm:block">
+                    <p className="text-xs text-muted-foreground">
                       {t("dashboard.totalPipelineLabel")}
                     </p>
-                    <p className="text-xs font-extrabold text-slate-800">{money(totalPipelineValue)}</p>
+                    <p data-numeric className="text-sm font-semibold text-foreground">
+                      {money(totalPipelineValue)}
+                    </p>
                   </div>
                   <Link
                     href="/pipeline?tab=deals"
-                    className="flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                    className="flex items-center gap-1 text-sm font-medium text-primary transition-colors duration-150 hover:text-brand-500 hover:underline"
                   >
                     <span>{t("dashboard.viewAll")}</span>
-                    <ArrowUpRight className="size-3.5" />
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -802,33 +790,23 @@ export default function DashboardPage() {
               <div className="h-56 w-full px-2 pb-3 pt-4 sm:h-64 sm:px-4">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={pipelineByStage} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                    <defs>
-                      {/* Bars read from the theme tokens so the chart follows a
-                          tenant's brand palette instead of a fixed indigo. */}
-                      <linearGradient id="pipelineVolume" x1="0" x2="0" y1="0" y2="1">
-                        <stop
-                          offset="0%"
-                          stopColor="var(--chart-1)"
-                          stopOpacity={0.95}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor="var(--chart-1)"
-                          stopOpacity={0.65}
-                        />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    {/* Flat fill from the theme token: a solid bar is easier to
+                        compare across stages than a graded one. */}
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="var(--border)"
+                    />
                     <XAxis
                       dataKey="stage"
                       tickLine={false}
-                      axisLine={{ stroke: "#e2e8f0" }}
-                      tick={{ fontSize: 12, fill: "#64748b" }}
+                      axisLine={{ stroke: "var(--border)" }}
+                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                     />
                     <YAxis
                       tickLine={false}
-                      axisLine={{ stroke: "#e2e8f0" }}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      axisLine={{ stroke: "var(--border)" }}
+                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                       tickFormatter={(val) =>
                         val >= 1_000_000
                           ? `${(val / 1_000_000).toFixed(0)}M`
@@ -838,21 +816,23 @@ export default function DashboardPage() {
                       }
                     />
                     <Tooltip
-                      formatter={(value) => [money(Number(value) || 0), "Pipeline Volume"]}
-                      labelFormatter={(label) => `Stage: ${label}`}
+                      cursor={{ fill: "var(--brand-50)" }}
+                      formatter={(value) => [
+                        money(Number(value) || 0),
+                        t("dashboard.pipelineValue"),
+                      ]}
+                      labelFormatter={(label) =>
+                        `${t("dashboard.stage")}: ${label}`
+                      }
                       contentStyle={{
-                        backgroundColor: "#0f172a",
-                        borderColor: "#334155",
+                        backgroundColor: "var(--brand-900)",
+                        borderColor: "var(--brand-700)",
                         borderRadius: "8px",
-                        color: "#fff",
+                        color: "#ffffff",
                         fontSize: "12px",
                       }}
                     />
-                    <Bar
-                      dataKey="value"
-                      fill="url(#pipelineVolume)"
-                      radius={[7, 7, 2, 2]}
-                    />
+                    <Bar dataKey="value" fill="var(--chart-1)" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -868,8 +848,8 @@ export default function DashboardPage() {
           />
 
           {/* Recent Activity Section */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-            <ActivityTimeline title="System Activity Audit Log" limit={15} />
+          <div className="rounded-xl border border-border bg-card p-5">
+            <ActivityTimeline title={t("dashboard.activityLog")} limit={15} />
           </div>
         </div>
       )}

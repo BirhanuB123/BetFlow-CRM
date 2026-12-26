@@ -44,9 +44,15 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Branding is cosmetic background config. Both lookups opt out of the
+  // global 401 redirect: without it a failed branding call navigates the user
+  // to /auth from whatever page they are on, and the catch blocks below never
+  // get the chance to fall back to the cached name.
   const refreshBranding = useCallback(async () => {
     try {
-      const tenant = await apiFetch<{ name?: string }>("/tenants");
+      const tenant = await apiFetch<{ name?: string }>("/tenants", {
+        suppressAuthRedirect: true,
+      });
       if (tenant?.name) {
         updateSystemName(tenant.name);
         return;
@@ -58,6 +64,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     try {
       const data = await apiFetch<Array<{ id: string; value: string }>>(
         "/saas/branding",
+        { suppressAuthRedirect: true },
       );
       if (Array.isArray(data)) {
         const nameSetting = data.find(

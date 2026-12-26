@@ -25,19 +25,17 @@ export function EmptyState({
   icon: Icon = FolderOpen,
 }: EmptyStateProps) {
   return (
-    <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300/80 bg-slate-50/40 p-8 text-center backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/40">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-[#233b66] shadow-xs dark:bg-primary/20 dark:text-primary/80">
-        <Icon className="h-7 w-7" />
+    <div className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-8 text-center">
+      <div className="flex size-14 items-center justify-center rounded-xl bg-brand-50 text-primary">
+        <Icon className="size-7" aria-hidden="true" />
       </div>
-      <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
-        {title}
-      </h3>
-      <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+      <h3 className="mt-4 text-base font-semibold text-foreground">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
         {description}
       </p>
       {hint && (
-        <p className="mt-2 rounded-lg bg-warning/10 px-3 py-1 text-[11px] font-medium text-warning-strong border border-warning/20">
-          💡 {hint}
+        <p className="mt-3 rounded-lg border border-warning/20 bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning-strong">
+          {hint}
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -45,9 +43,9 @@ export function EmptyState({
           <button
             type="button"
             onClick={onAction}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-xs transition-all duration-150 hover:bg-primary/90 active:scale-[0.98]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-brand-500"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="size-4" aria-hidden="true" />
             <span>{actionText}</span>
           </button>
         )}
@@ -55,7 +53,7 @@ export function EmptyState({
           <button
             type="button"
             onClick={onSecondaryAction}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 shadow-xs transition-all duration-150 hover:bg-slate-50 active:scale-[0.98]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-brand-50"
           >
             <span>{secondaryActionText}</span>
           </button>
