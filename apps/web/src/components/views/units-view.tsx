@@ -4,6 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Calculator, Grid, Table as TableIcon, X, SquareStack } from "lucide-react";
 
 import { CrmTable } from "@/components/tables/crm-table";
+import {
+  StackingPlan,
+  type StackingBuilding,
+  type StackingUnit,
+} from "@/components/inventory/stacking-plan";
 import { Button } from "@/components/ui/button";
 import { CardSkeleton, TableSkeleton } from "@/components/ui/skeleton-loaders";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -56,48 +61,17 @@ type ApiUnit = {
   _count: { deals: number; reservations: number; contracts: number };
 };
 
-type StackingUnit = {
-  id: string;
-  unitNumber: string;
-  type: string;
-  status: string;
-  price: string;
-  area: number | null;
-  stageInfo?: StageInfo;
-};
-
-type StackingFloor = {
-  id: string;
-  floorNumber: number;
-  name: string | null;
-  units: StackingUnit[];
-};
-
-type StackingBuilding = {
-  id: string;
-  name: string;
-  project?: {
-    id: string;
-    name: string;
-    constructionStage?: string;
-    progressPercentage?: number;
-    stageInfo?: StageInfo;
-  } | null;
-  floors: StackingFloor[];
-};
-
+/**
+ * Table-row tone for a unit's status. Kept in step with the stacking plan:
+ * sold is navy, not red, because a sold unit is the goal rather than a fault.
+ */
 const statusClass: Record<string, string> = {
   AVAILABLE: "bg-success/10 text-success-strong border-success/30",
   RESERVED: "bg-warning/10 text-warning-strong border-warning/30",
-  SOLD: "bg-destructive/10 text-destructive border-destructive/30",
+  HELD: "bg-warning/10 text-warning-strong border-warning/30",
+  SOLD: "bg-info/10 text-info-strong border-info/30",
 };
 
-const statusTileBg: Record<string, string> = {
-  AVAILABLE:
-    "bg-success/10 text-success-strong border-success/30 hover:bg-success/10",
-  RESERVED: "bg-warning/10 text-warning-strong border-warning/30 hover:bg-warning/10",
-  SOLD: "bg-destructive/10 text-destructive border-destructive/30 hover:bg-destructive/10",
-};
 
 function formatPrice(value: string | number) {
   return formatCurrency(value);
@@ -117,7 +91,7 @@ function FilterField({
     <div className="flex flex-col gap-1">
       <label
         htmlFor={htmlFor}
-        className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+        className="text-xs font-medium text-muted-foreground"
       >
         {label}
       </label>
@@ -182,11 +156,11 @@ export function UnitsView({ projectId }: UnitsViewProps) {
       setUnits(filteredUnits);
       setStackingPlan(filteredStacking);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load units");
+      setError(err instanceof Error ? err.message : t("units.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, [projectId, t]);
 
   useEffect(() => {
     void load();
@@ -381,63 +355,45 @@ export function UnitsView({ projectId }: UnitsViewProps) {
             onClick={() => setViewMode("STACKING_PLAN")}
             className="h-9 gap-1.5 text-xs font-semibold"
           >
-            <Grid className="size-4" />
-            Interactive Stacking Matrix
+            <Grid className="size-4" aria-hidden="true" />
+            {t("units.viewPlan")}
           </Button>
           <Button
             variant={viewMode === "TABLE" ? "default" : "outline"}
             onClick={() => setViewMode("TABLE")}
-            className="h-9 gap-1.5 text-xs font-semibold"
+            className="h-9 gap-1.5"
           >
-            <TableIcon className="size-4" />
-            Inventory Table
+            <TableIcon className="size-4" aria-hidden="true" />
+            {t("units.viewTable")}
           </Button>
         </div>
 
-        {/* Legend. Each swatch carries its own text label rather than relying
-            on colour alone, so the plan is readable without colour vision. */}
-        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-          <span className="flex items-center gap-1 text-success-strong">
-            <span className="size-2.5 rounded-full bg-success" aria-hidden />
-            {t("units.statusAvailable")} ({counts.AVAILABLE})
-          </span>
-          <span className="flex items-center gap-1 text-warning-strong">
-            <span className="size-2.5 rounded-full bg-warning" aria-hidden />
-            {t("units.statusReserved")} ({counts.RESERVED})
-          </span>
-          <span className="flex items-center gap-1 text-destructive">
-            <span className="size-2.5 rounded-full bg-destructive" aria-hidden />
-            {t("units.statusSold")} ({counts.SOLD})
-          </span>
+        {/* The status legend lives with the drawing, inside StackingPlan, so
+            it is never separated from the colours it explains. What belongs
+            here is the connection state, which applies to both views. */}
+        <span
+          className={cn(
+            "flex items-center gap-1.5 text-xs",
+            liveConnected ? "text-success-strong" : "text-muted-foreground",
+          )}
+        >
           <span
             className={cn(
-              "flex items-center gap-1",
-              liveConnected ? "text-success-strong" : "text-muted-foreground",
+              "size-2 rounded-full",
+              liveConnected ? "bg-success" : "bg-border",
             )}
-            title={
-              liveConnected
-                ? t("unitFilters.liveConnected")
-                : t("unitFilters.liveDisconnected")
-            }
-          >
-            <span
-              className={cn(
-                "size-2 rounded-full",
-                liveConnected ? "bg-success animate-pulse" : "bg-brand-100",
-              )}
-              aria-hidden
-            />
-            {liveConnected
-              ? t("unitFilters.liveConnected")
-              : t("unitFilters.liveDisconnected")}
-          </span>
-        </div>
+            aria-hidden
+          />
+          {liveConnected
+            ? t("unitFilters.liveConnected")
+            : t("unitFilters.liveDisconnected")}
+        </span>
       </div>
 
       {/* Filters: budget, type, area, floor and status */}
       <div className="rounded-xl border border-border bg-card p-3 shadow-2xs">
         <div className="flex flex-wrap items-end gap-2.5">
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             {t("unitFilters.title")}
             {activeFilterCount > 0 && (
               <span className="rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
@@ -560,115 +516,41 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               <CardSkeleton count={3} />
             </div>
           ) : stackingPlan.length === 0 ? (
-            <div className="p-12 text-center text-xs text-muted-foreground bg-card rounded-xl border border-border">
-              No building stacking data available for this selection.
+            <div className="rounded-xl border border-border bg-card p-12 text-center text-sm text-muted-foreground">
+              {t("units.noStackingData")}
             </div>
           ) : (
-            stackingPlan.map((b) => (
-              <div
-                key={b.id}
-                className="rounded-xl border border-border bg-card p-5 shadow-2xs"
-              >
-                <div className="mb-4 flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-foreground">
-                        {b.name}
-                      </h3>
-                      {b.project?.stageInfo && (
-                        <span className="inline-flex items-center rounded-full bg-info/10 px-2.5 py-0.5 text-xs font-semibold text-info-strong border border-info/20">
-                          {b.project.stageInfo.badge} ({b.project.stageInfo.progressPercentage}%)
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Project: {b.project?.name || "Main Tower"} · Floor-by-Floor Unit Elevation Matrix
-                    </p>
-                  </div>
-                  <span className="rounded-md bg-muted px-3 py-1 text-xs font-semibold text-foreground">
-                    {b.floors.length} Floors
-                  </span>
-                </div>
-
-                {/* Floors Elevation Grid */}
-                <div className="space-y-3">
-                  {b.floors.map((f) => (
-                    <div
-                      key={f.id}
-                      className="flex flex-col gap-2 rounded-lg border border-border bg-muted p-3 sm:flex-row sm:items-center"
-                    >
-                      <div className="w-28 shrink-0 text-xs font-bold text-foreground">
-                        {f.name || `Floor ${f.floorNumber}`}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        {f.units
-                          .filter((u) => matchesFilters(u, f.floorNumber))
-                          .map((u) => (
-                          <button
-                            type="button"
-                            key={u.id}
-                            aria-label={`Unit ${u.unitNumber}, ${u.type}, ${u.status.toLowerCase()}, ${formatPrice(u.price)}`}
-                            className={cn(
-                              "group relative flex cursor-pointer flex-col justify-between rounded-lg border p-2.5 text-left shadow-2xs transition-colors duration-150 min-w-[125px]",
-                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
-                              statusTileBg[u.status] ??
-                                "bg-card border-border",
-                            )}
-                            onClick={() =>
-                              setPanelUnit({
-                                id: u.id,
-                                unitNumber: u.unitNumber,
-                                type: u.type,
-                                status: u.status,
-                                price: u.price,
-                                area: u.area,
-                                floorNumber: f.floorNumber,
-                                floorName: f.name,
-                                buildingName: b.name,
-                                projectName: b.project?.name,
-                              })
-                            }
-                          >
-                            <div className="flex items-center justify-between text-xs font-bold">
-                              <span>Unit {u.unitNumber}</span>
-                              <span className="text-xs opacity-75">
-                                {u.type}
-                              </span>
-                            </div>
-                            <div className="mt-2 text-xs font-semibold">
-                              {formatPrice(u.price)}
-                            </div>
-                            {u.stageInfo && (
-                              <div className="mt-1">
-                                <span className="inline-block rounded bg-info/10 px-1.5 py-0.5 text-xs font-semibold text-info-strong">
-                                  {u.stageInfo.badge}
-                                </span>
-                              </div>
-                            )}
-                            <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
-                              <span>{u.area ? `${u.area} m²` : "—"}</span>
-                              <span className="font-semibold text-primary group-hover:underline">
-                                {t("units.openPanel")}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))
+            <StackingPlan
+              buildings={stackingPlan}
+              counts={counts}
+              matches={(u, floorNumber) => matchesFilters(u, floorNumber)}
+              onSelectUnit={(u, f, b) =>
+                setPanelUnit({
+                  id: u.id,
+                  unitNumber: u.unitNumber,
+                  type: u.type,
+                  status: u.status,
+                  price: u.price,
+                  area: u.area,
+                  floorNumber: f.floorNumber,
+                  floorName: f.name,
+                  buildingName: b.name,
+                  projectName: b.project?.name,
+                })
+              }
+            />
           )}
         </section>
       ) : (
         /* 2. INVENTORY TABLE VIEW */
-        <section className="rounded-xl border border-border bg-card shadow-2xs overflow-hidden">
-          <div className="flex items-center justify-between gap-4 border-b border-border p-4 bg-muted">
+        <section className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="flex items-center justify-between gap-4 border-b border-border p-5">
             <div>
-              <h3 className="text-sm font-bold text-foreground">Unit availability</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                {t("units.availabilityTitle")}
+              </h3>
               <p className="text-xs text-muted-foreground">
-                Live inventory synced with reservations, construction stages, and contracts.
+                {t("units.availabilityHint")}
               </p>
             </div>
             {/* Status now lives in the shared filter bar above, which both this
@@ -685,10 +567,10 @@ export function UnitsView({ projectId }: UnitsViewProps) {
           ) : visible.length === 0 ? (
             <div className="p-6">
               <EmptyState
-                title="No units found"
+                title={t("units.noUnitsTitle")}
                 description={
                   activeFilterCount === 0
-                    ? "No building property units found in inventory database."
+                    ? t("units.noUnitsDescription")
                     : t("unitFilters.noMatches")
                 }
                 actionText={
@@ -700,17 +582,18 @@ export function UnitsView({ projectId }: UnitsViewProps) {
             </div>
           ) : (
             <CrmTable
+              numericColumns={[5, 6]}
               columns={[
-                "Unit",
-                "Project & Construction Stage",
-                "Building",
-                "Floor",
-                "Type",
-                "Area",
-                "Price",
-                "Status",
-                "Payment Plan",
-                "Override",
+                t("units.unitNumber"),
+                t("units.projectStage"),
+                t("units.building"),
+                t("units.floor"),
+                t("units.type"),
+                t("units.area"),
+                t("units.price"),
+                t("dashboard.status"),
+                t("units.plan"),
+                t("units.override"),
               ]}
               rows={visible.map((unit) => [
                 <button
@@ -796,7 +679,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               </div>
               <button
                 type="button"
-                aria-label="Close payment estimator"
+                aria-label={t("actions.close")}
                 onClick={() => setCalcUnit(null)}
                 className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
@@ -862,20 +745,32 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               )}
 
               {planCalc && (
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
-                  <div className="flex justify-between items-center text-foreground">
-                    <span>Downpayment Amount:</span>
-                    <span className="font-bold text-primary">{formatPrice(planCalc.downPaymentAmount || 0)}</span>
+                <dl className="space-y-2 rounded-xl border border-border bg-brand-50 p-4 text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted-foreground">
+                      {t("units.downPayment")}
+                    </dt>
+                    <dd data-numeric className="font-semibold text-foreground">
+                      {formatPrice(planCalc.downPaymentAmount || 0)}
+                    </dd>
                   </div>
-                  <div className="flex justify-between items-center text-foreground">
-                    <span>Handover Amount:</span>
-                    <span className="font-semibold">{formatPrice(planCalc.handoverAmount || 0)}</span>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted-foreground">
+                      {t("units.handoverAmount")}
+                    </dt>
+                    <dd data-numeric className="font-semibold text-foreground">
+                      {formatPrice(planCalc.handoverAmount || 0)}
+                    </dd>
                   </div>
-                  <div className="flex justify-between items-center border-t border-primary/20 pt-2 text-foreground font-bold">
-                    <span>Installment Amount:</span>
-                    <span className="text-success-strong text-sm">{formatPrice(planCalc.installmentAmount || 0)}</span>
+                  <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
+                    <dt className="font-semibold text-foreground">
+                      {t("units.installmentAmount")}
+                    </dt>
+                    <dd data-numeric className="font-semibold text-foreground">
+                      {formatPrice(planCalc.installmentAmount || 0)}
+                    </dd>
                   </div>
-                </div>
+                </dl>
               )}
             </div>
 
@@ -885,7 +780,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                 size="sm"
                 onClick={() => setCalcUnit(null)}
               >
-                Close Calculator
+                {t("actions.close")}
               </Button>
             </div>
           </div>

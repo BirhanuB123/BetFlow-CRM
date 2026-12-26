@@ -71,11 +71,11 @@ export function MatchingUnits({
         <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <SquareStack className="size-3.5" aria-hidden />
         </span>
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("unitMatch.title")}
         </h3>
         {data && data.matches.length > 0 && (
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary tabular-nums">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary tabular-nums">
             {data.matches.length}
           </span>
         )}
@@ -106,16 +106,16 @@ export function MatchingUnits({
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="h-14 animate-pulse rounded-lg bg-slate-100"
+              className="h-14 animate-pulse rounded-lg bg-muted"
             />
           ))}
         </div>
       ) : !data?.preferences ? (
-        <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-4 text-center text-xs text-slate-500">
+        <p className="rounded-lg border border-dashed border-border bg-muted p-4 text-center text-xs text-muted-foreground">
           {t("unitMatch.noPreferences")}
         </p>
       ) : data.matches.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-4 text-center text-xs text-slate-500">
+        <p className="rounded-lg border border-dashed border-border bg-muted p-4 text-center text-xs text-muted-foreground">
           {t("unitMatch.empty")}
         </p>
       ) : (
@@ -123,7 +123,7 @@ export function MatchingUnits({
           {data.matches.map((match) => (
             <li
               key={match.unitId}
-              className="rounded-lg border border-slate-200 bg-white p-3 transition-colors hover:border-primary/40"
+              className="rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-primary/40"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -136,11 +136,11 @@ export function MatchingUnits({
                       {t("units.unitNumber")} {match.unitNumber}
                     </button>
                   ) : (
-                    <p className="text-xs font-bold text-slate-900">
+                    <p className="text-xs font-bold text-foreground">
                       {t("units.unitNumber")} {match.unitNumber}
                     </p>
                   )}
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
                     <Building2 className="size-3 shrink-0" aria-hidden />
                     <span className="truncate">
                       {match.projectName} · {match.buildingName} ·{" "}
@@ -150,17 +150,17 @@ export function MatchingUnits({
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="text-xs font-extrabold text-slate-900">
+                  <p className="text-xs font-semibold text-foreground">
                     {formatCurrency(match.price)}
                   </p>
                   <p
                     className={cn(
-                      "mt-0.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                      "mt-0.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums",
                       match.matchScore >= 80
                         ? "bg-success/10 text-success-strong"
                         : match.matchScore >= 50
                           ? "bg-warning/10 text-warning-strong"
-                          : "bg-slate-100 text-slate-500",
+                          : "bg-muted text-muted-foreground",
                     )}
                   >
                     {match.matchScore}% {t("unitMatch.score")}
@@ -174,7 +174,7 @@ export function MatchingUnits({
                   {match.matchReasons.map((reason) => (
                     <li
                       key={reason}
-                      className="flex items-start gap-1.5 text-[11px] text-success-strong"
+                      className="flex items-start gap-1.5 text-xs text-success-strong"
                     >
                       <CheckCircle2
                         className="mt-px size-3 shrink-0"
@@ -186,7 +186,7 @@ export function MatchingUnits({
                   {match.matchWarnings.map((warning) => (
                     <li
                       key={warning}
-                      className="flex items-start gap-1.5 text-[11px] text-warning-strong"
+                      className="flex items-start gap-1.5 text-xs text-warning-strong"
                     >
                       <AlertTriangle
                         className="mt-px size-3 shrink-0"

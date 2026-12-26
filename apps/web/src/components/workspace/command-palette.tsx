@@ -190,14 +190,14 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
         aria-modal="true"
         aria-labelledby={labelId}
         onKeyDown={onKeyDown}
-        className="flex max-h-screen w-full flex-col overflow-hidden border-slate-200 bg-white shadow-2xl sm:max-h-[70vh] sm:max-w-xl sm:rounded-2xl sm:border"
+        className="flex max-h-screen w-full flex-col overflow-hidden border-border bg-card shadow-2xl sm:max-h-[70vh] sm:max-w-xl sm:rounded-xl sm:border"
       >
         <h2 id={labelId} className="sr-only">
           {t("palette.title")}
         </h2>
 
-        <div className="flex items-center gap-2 border-b border-slate-100 px-3.5 py-3">
-          <Search className="size-4 shrink-0 text-slate-400" aria-hidden />
+        <div className="flex items-center gap-2 border-b border-border px-3.5 py-3">
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
             ref={inputRef}
             value={query}
@@ -209,16 +209,16 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
             aria-activedescendant={
               results[activeIndex] ? `${labelId}-opt-${activeIndex}` : undefined
             }
-            className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
           {loading && (
-            <Loader2 className="size-4 shrink-0 animate-spin text-slate-400" aria-hidden />
+            <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
           )}
           <button
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-lg p-1 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -235,13 +235,13 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
           )}
 
           {showPrompt && !error && (
-            <p className="px-4 py-8 text-center text-xs text-slate-500">
+            <p className="px-4 py-8 text-center text-xs text-muted-foreground">
               {t("palette.prompt")}
             </p>
           )}
 
           {showEmpty && (
-            <p className="px-4 py-8 text-center text-xs text-slate-500">
+            <p className="px-4 py-8 text-center text-xs text-muted-foreground">
               {t("palette.noResults")} “{term}”
             </p>
           )}
@@ -268,8 +268,8 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => choose(result)}
                       className={cn(
-                        "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors",
-                        active ? "bg-primary/10" : "hover:bg-slate-50",
+                        "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors duration-150",
+                        active ? "bg-primary/10" : "hover:bg-muted",
                       )}
                     >
                       <span
@@ -277,7 +277,7 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
                           "flex size-7 shrink-0 items-center justify-center rounded-lg",
                           active
                             ? "bg-primary text-primary-foreground"
-                            : "bg-slate-100 text-slate-500",
+                            : "bg-muted text-muted-foreground",
                         )}
                         aria-hidden
                       >
@@ -285,15 +285,15 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
-                          <span className="truncate text-xs font-bold text-slate-900">
+                          <span className="truncate text-xs font-bold text-foreground">
                             {result.title}
                           </span>
-                          <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
                             {t(KIND_LABEL_KEY[result.kind])}
                           </span>
                         </span>
                         {(result.subtitle || result.matchedValue) && (
-                          <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+                          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                             {result.matchedValue ? (
                               <>
                                 <Phone className="size-3 shrink-0" aria-hidden />
@@ -315,7 +315,7 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
           )}
 
           {response && response.deniedKinds.length > 0 && (
-            <p className="flex items-center gap-1.5 border-t border-slate-100 px-3.5 py-2 text-[11px] font-medium text-slate-400">
+            <p className="flex items-center gap-1.5 border-t border-border px-3.5 py-2 text-xs font-medium text-muted-foreground">
               <ShieldAlert className="size-3 shrink-0" aria-hidden />
               {t("palette.deniedKinds")}:{" "}
               {response.deniedKinds
@@ -325,7 +325,7 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
           )}
         </div>
 
-        <div className="hidden items-center justify-between border-t border-slate-100 bg-slate-50/70 px-3.5 py-2 text-[10px] font-medium text-slate-400 sm:flex">
+        <div className="hidden items-center justify-between border-t border-border bg-muted px-3.5 py-2 text-xs font-medium text-muted-foreground sm:flex">
           <span className="flex items-center gap-2">
             <Key>↑</Key>
             <Key>↓</Key>
@@ -345,7 +345,7 @@ export function CommandPalette({ open, onClose, onSelectRecord }: Props) {
 
 function Key({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded border border-slate-200 bg-white px-1 font-mono text-[10px] text-slate-500">
+    <kbd className="rounded border border-border bg-card px-1 font-mono text-xs text-muted-foreground">
       {children}
     </kbd>
   );

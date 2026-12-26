@@ -162,9 +162,9 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:rounded-2xl"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl sm:rounded-xl"
       >
-        <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="mb-4 flex items-start justify-between gap-3 border-b border-border pb-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <CalendarCheck className="size-4" aria-hidden />
@@ -172,11 +172,11 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
             <div className="min-w-0">
               <h2
                 id={titleId}
-                className="truncate text-sm font-bold text-slate-900"
+                className="truncate text-sm font-bold text-foreground"
               >
                 {t("workspace.nextActionTitle")}
               </h2>
-              <p className="truncate text-xs text-slate-500">
+              <p className="truncate text-xs text-muted-foreground">
                 {target.contactName}
               </p>
             </div>
@@ -185,7 +185,7 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-lg p-1 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -195,7 +195,7 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
           <div>
             <label
               htmlFor="next-action-title"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-semibold text-foreground"
             >
               {t("workspace.nextStepLabel")}
             </label>
@@ -206,12 +206,12 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
               onChange={(e) => setTitle(e.target.value)}
               maxLength={160}
               placeholder={t("workspace.nextStepPlaceholder")}
-              className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-9 w-full rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
           </div>
 
           <div>
-            <span className="mb-1 block text-xs font-semibold text-slate-700">
+            <span className="mb-1 block text-xs font-semibold text-foreground">
               {t("workspace.dueLabel")}
             </span>
             <div className="mb-2 flex flex-wrap gap-1.5">
@@ -224,11 +224,11 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
                     aria-pressed={dueDay === day}
                     onClick={() => setDueDay(day)}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                      "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-150",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                       dueDay === day
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-slate-200 bg-slate-50 text-slate-600 hover:border-primary/40 hover:text-primary",
+                        : "border-border bg-muted text-muted-foreground hover:border-primary/40 hover:text-primary",
                     )}
                   >
                     {days === 1
@@ -248,7 +248,7 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
           <div>
             <label
               htmlFor="next-action-outcome"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-semibold text-foreground"
             >
               {t("workspace.outcomeLabel")}
             </label>
@@ -259,7 +259,7 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
               maxLength={2000}
               rows={3}
               placeholder={t("workspace.outcomePlaceholder")}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
           </div>
 
@@ -273,7 +273,7 @@ export function NextActionModal({ target, onClose, onSaved }: Props) {
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+        <div className="mt-5 flex items-center justify-end gap-2 border-t border-border pt-3">
           <Button
             type="button"
             variant="outline"

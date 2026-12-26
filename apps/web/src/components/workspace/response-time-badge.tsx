@@ -41,7 +41,7 @@ export function ResponseTimeBadge({ responseTime, className }: Props) {
   const { t } = useTranslation();
 
   if (!responseTime) {
-    return <span className="text-slate-400">—</span>;
+    return <span className="text-muted-foreground">—</span>;
   }
 
   if (responseTime.uncontacted) {
@@ -51,12 +51,12 @@ export function ResponseTimeBadge({ responseTime, className }: Props) {
         ? "bg-destructive/10 text-destructive border-destructive/20"
         : waited >= WARN_AFTER_MINUTES
           ? "bg-warning/10 text-warning-strong border-warning/20"
-          : "bg-slate-100 text-slate-600 border-slate-200";
+          : "bg-muted text-muted-foreground border-border";
 
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold",
           tone,
           className,
         )}
@@ -74,7 +74,7 @@ export function ResponseTimeBadge({ responseTime, className }: Props) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success-strong",
+        "inline-flex items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2 py-0.5 text-xs font-semibold text-success-strong",
         className,
       )}
       title={t("workspace.timeToFirstContact")}

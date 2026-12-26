@@ -55,7 +55,7 @@ export function HoldCountdown({ expiryDate, className }: Props) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-500",
+          "inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground",
           className,
         )}
       >
@@ -88,7 +88,7 @@ export function HoldCountdown({ expiryDate, className }: Props) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums",
         tone,
         className,
       )}

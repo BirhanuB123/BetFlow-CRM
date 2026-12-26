@@ -76,7 +76,7 @@ export function DuplicateWarning({
         className={className}
         aria-live="polite"
       >
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Loader2 className="size-3 animate-spin" aria-hidden />
           {t("duplicates.checking")}
         </span>
@@ -92,7 +92,7 @@ export function DuplicateWarning({
       aria-live="polite"
       className={`rounded-lg border border-warning/30 bg-warning/10 p-2.5 ${className ?? ""}`}
     >
-      <p className="flex items-center gap-1.5 text-[11px] font-bold text-warning-strong">
+      <p className="flex items-center gap-1.5 text-xs font-bold text-warning-strong">
         <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
         {matches.length === 1
           ? t("duplicates.oneMatch")
@@ -100,14 +100,14 @@ export function DuplicateWarning({
       </p>
       <ul className="mt-1.5 space-y-1">
         {matches.map((match) => (
-          <li key={`${match.kind}:${match.entityId}`} className="text-[11px]">
+          <li key={`${match.kind}:${match.entityId}`} className="text-xs">
             <Link
               href={match.href}
               className="font-semibold text-slate-800 underline underline-offset-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
             >
               {match.name}
             </Link>
-            <span className="text-slate-500">
+            <span className="text-muted-foreground">
               {" · "}
               {match.kind === "LEAD"
                 ? t("palette.kindLead")

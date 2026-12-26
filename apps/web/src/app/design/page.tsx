@@ -13,6 +13,10 @@
 import { useState } from "react";
 import { Building2, Users, Wallet, FileText } from "lucide-react";
 
+import {
+  StackingPlan,
+  type StackingBuilding,
+} from "@/components/inventory/stacking-plan";
 import { CrmTable } from "@/components/tables/crm-table";
 import { AvatarName } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +53,50 @@ const STATUS = [
   ["warning", "#a15c00", "With a text label"],
   ["danger", "#c02a4a", "With a text label"],
 ];
+
+/**
+ * An illustrative 6-storey building, 6 units per floor, so the plan can be
+ * reviewed without a database. Not product data.
+ */
+const SAMPLE_BUILDING: StackingBuilding[] = [
+  {
+    id: "b1",
+    name: "Tower A",
+    project: { id: "p1", name: "Bole Riverside" },
+    floors: Array.from({ length: 6 }, (_, floorIndex) => {
+      const floorNumber = floorIndex + 1;
+      return {
+        id: `f${floorNumber}`,
+        floorNumber,
+        name: null,
+        // The top two floors hold fewer, larger units, as a real tower often
+        // does — and it proves the rows still line up when counts differ.
+        units: Array.from({ length: floorNumber >= 5 ? 4 : 10 }, (_, unitIndex) => {
+          // A fixed spread of states, not a random one, so the picture is
+          // the same on every render and in every screenshot.
+          const states = ["AVAILABLE", "RESERVED", "SOLD"];
+          const status = states[(floorIndex + unitIndex) % 3];
+          return {
+            id: `u${floorNumber}-${unitIndex}`,
+            unitNumber: `${floorNumber}${String(unitIndex + 1).padStart(2, "0")}`,
+            type: unitIndex % 2 === 0 ? "2BR" : "3BR",
+            status,
+            price: String(3_500_000 + floorIndex * 250_000),
+            area: 96 + unitIndex * 8,
+          };
+        }),
+      };
+    }),
+  },
+];
+
+/** Counted from the sample building, so the legend shows its counted form. */
+const SAMPLE_COUNTS = SAMPLE_BUILDING[0].floors
+  .flatMap((f) => f.units)
+  .reduce<Record<string, number>>((acc, u) => {
+    acc[u.status] = (acc[u.status] ?? 0) + 1;
+    return acc;
+  }, {});
 
 /** Illustrative rows for the list and board previews. Not product data. */
 const SAMPLE_ROWS = [
@@ -483,6 +531,17 @@ export default function DesignSystemPage() {
               ))}
             </div>
           </div>
+        </Section>
+
+        <Section
+          title="Stacking plan"
+          note="The real StackingPlan component: highest floor at the top, uniform cells, a legend naming every colour."
+        >
+          <StackingPlan
+            buildings={SAMPLE_BUILDING}
+            counts={SAMPLE_COUNTS}
+            onSelectUnit={() => undefined}
+          />
         </Section>
 
         <Section

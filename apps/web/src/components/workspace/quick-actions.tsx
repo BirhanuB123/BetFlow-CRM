@@ -92,7 +92,7 @@ export function QuickActions({
             aria-label={channel.label}
             title={channel.label}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors",
+              "inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card text-muted-foreground transition-colors duration-150",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
               channel.tone,
               compact ? "size-8" : "h-8 px-2.5",
@@ -100,14 +100,14 @@ export function QuickActions({
           >
             <Icon className="size-3.5 shrink-0" aria-hidden />
             {!compact && (
-              <span className="text-[11px] font-semibold">{channel.label}</span>
+              <span className="text-xs font-semibold">{channel.label}</span>
             )}
           </a>
         );
       })}
 
       {!normalized && (
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="text-xs font-medium text-muted-foreground">
           {t("quickActions.noPhone")}
         </span>
       )}
@@ -117,7 +117,7 @@ export function QuickActions({
         type="button"
         onClick={onLogOutcome}
         className={cn(
-          "inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 font-semibold text-primary transition-colors hover:bg-primary/20",
+          "inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 font-semibold text-primary transition-colors duration-150 hover:bg-primary/20",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
           compact ? "size-8" : "h-8 px-2.5",
         )}
@@ -126,7 +126,7 @@ export function QuickActions({
       >
         <SquarePen className="size-3.5 shrink-0" aria-hidden />
         {!compact && (
-          <span className="text-[11px]">{t("quickActions.logOutcome")}</span>
+          <span className="text-xs">{t("quickActions.logOutcome")}</span>
         )}
       </button>
     </div>

@@ -119,20 +119,20 @@ export function RecordDrawer({ record, onClose, onChanged }: Props) {
           aria-modal="true"
           aria-labelledby={titleId}
           className={cn(
-            "absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-2xl border-slate-200 bg-white shadow-2xl",
+            "absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-2xl border-border bg-card shadow-2xl",
             "sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-full sm:max-w-md sm:rounded-none sm:border-l",
           )}
         >
-          <header className="flex items-start justify-between gap-3 border-b border-slate-100 p-4">
+          <header className="flex items-start justify-between gap-3 border-b border-border p-4">
             <div className="min-w-0">
               <h2
                 id={titleId}
-                className="truncate text-sm font-extrabold text-slate-900"
+                className="truncate text-sm font-semibold text-foreground"
               >
                 {record.name}
               </h2>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500">
-                <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs font-medium text-muted-foreground">
+                <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide">
                   {record.entityType === "Lead"
                     ? t("palette.kindLead")
                     : t("palette.kindCustomer")}
@@ -147,21 +147,21 @@ export function RecordDrawer({ record, onClose, onChanged }: Props) {
               type="button"
               onClick={onClose}
               aria-label={t("common.close")}
-              className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-lg p-1 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <X className="size-4" aria-hidden />
             </button>
           </header>
 
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="space-y-4 border-b border-slate-100 p-4">
+            <div className="space-y-4 border-b border-border p-4">
               {(record.phone || record.email) && (
                 <dl className="space-y-1.5 text-xs">
                   {record.phone && (
                     <div className="flex items-center gap-2">
                       <dt className="sr-only">{t("customers.phone")}</dt>
-                      <Phone className="size-3.5 shrink-0 text-slate-400" aria-hidden />
-                      <dd className="truncate font-mono text-slate-700">
+                      <Phone className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                      <dd className="truncate font-mono text-foreground">
                         {record.phone}
                       </dd>
                     </div>
@@ -169,8 +169,8 @@ export function RecordDrawer({ record, onClose, onChanged }: Props) {
                   {record.email && (
                     <div className="flex items-center gap-2">
                       <dt className="sr-only">{t("customers.email")}</dt>
-                      <Mail className="size-3.5 shrink-0 text-slate-400" aria-hidden />
-                      <dd className="truncate text-slate-700">{record.email}</dd>
+                      <Mail className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                      <dd className="truncate text-foreground">{record.email}</dd>
                     </div>
                   )}
                 </dl>
@@ -189,7 +189,7 @@ export function RecordDrawer({ record, onClose, onChanged }: Props) {
                 onLogOutcome={openOutcomePrompt}
               />
 
-              <p className="text-[11px] leading-relaxed text-slate-400">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {t("quickActions.logOutcomeHint")}
               </p>
 
@@ -205,7 +205,7 @@ export function RecordDrawer({ record, onClose, onChanged }: Props) {
             </div>
 
             {/* Inventory that fits what this buyer asked for on their visit. */}
-            <div className="border-b border-slate-100 p-4">
+            <div className="border-b border-border p-4">
               <MatchingUnits
                 entityType={record.entityType}
                 entityId={record.entityId}

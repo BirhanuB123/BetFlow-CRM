@@ -274,29 +274,29 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          "absolute inset-x-0 bottom-0 flex max-h-[90vh] flex-col rounded-t-2xl border-slate-200 bg-white shadow-2xl",
+          "absolute inset-x-0 bottom-0 flex max-h-[90vh] flex-col rounded-t-2xl border-border bg-card shadow-2xl",
           "sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-full sm:max-w-md sm:rounded-none sm:border-l",
         )}
       >
-        <header className="flex items-start justify-between gap-3 border-b border-slate-100 p-4">
+        <header className="flex items-start justify-between gap-3 border-b border-border p-4">
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="truncate text-sm font-extrabold text-slate-900"
+              className="truncate text-sm font-semibold text-foreground"
             >
               {t("units.unitNumber")} {unit.unitNumber}
             </h2>
             <p className="mt-1 flex flex-wrap items-center gap-1.5">
               <span
                 className={cn(
-                  "rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                  "rounded-full border px-2 py-0.5 text-xs font-bold uppercase tracking-wide",
                   STATUS_TONE[unit.status] ??
-                    "border-slate-200 bg-slate-100 text-slate-600",
+                    "border-border bg-muted text-muted-foreground",
                 )}
               >
                 {unit.status}
               </span>
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-xs font-medium text-muted-foreground">
                 {unit.type}
               </span>
             </p>
@@ -306,7 +306,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-lg p-1 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -329,11 +329,11 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
             </p>
           )}
 
-          <div className="rounded-xl bg-slate-50 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="rounded-xl bg-muted p-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t("units.price")}
             </p>
-            <p className="mt-0.5 text-lg font-extrabold text-slate-900">
+            <p className="mt-0.5 text-lg font-semibold text-foreground">
               {formatCurrency(unit.price)}
             </p>
           </div>
@@ -361,18 +361,18 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
           </dl>
 
           {/* Active hold */}
-          <section className="rounded-xl border border-slate-200 p-3">
+          <section className="rounded-xl border border-border p-3">
             <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-              <Lock className="size-3.5 text-slate-400" aria-hidden />
+              <Lock className="size-3.5 text-muted-foreground" aria-hidden />
               {t("holds.title")}
             </h3>
 
             {loadingHold ? (
-              <div className="mt-2 h-4 w-32 animate-pulse rounded bg-slate-200" />
+              <div className="mt-2 h-4 w-32 animate-pulse rounded bg-border" />
             ) : hold ? (
               <div className="mt-2 space-y-1.5">
                 <HoldCountdown expiryDate={hold.expiryDate} />
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   {hold.customerName ?? t("holds.unknownCustomer")} ·{" "}
                   {hold.holdPeriodDays} {t("holds.days")} · {hold.status}
                 </p>
@@ -381,7 +381,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
               <div className="mt-2.5 space-y-2">
                 <label
                   htmlFor="hold-customer"
-                  className="block text-[11px] font-semibold text-slate-600"
+                  className="block text-xs font-semibold text-muted-foreground"
                 >
                   {t("holds.customer")}
                 </label>
@@ -389,7 +389,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                   id="hold-customer"
                   value={holdCustomerId}
                   onChange={(e) => setHoldCustomerId(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                 >
                   <option value="">{t("holds.selectCustomer")}</option>
                   {customers.map((c) => (
@@ -403,7 +403,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                   <div>
                     <label
                       htmlFor="hold-days"
-                      className="block text-[11px] font-semibold text-slate-600"
+                      className="block text-xs font-semibold text-muted-foreground"
                     >
                       {t("holds.period")}
                     </label>
@@ -411,7 +411,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                       id="hold-days"
                       value={holdDays}
                       onChange={(e) => setHoldDays(Number(e.target.value))}
-                      className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                      className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                     >
                       <option value={7}>7 {t("holds.days")}</option>
                       <option value={14}>14 {t("holds.days")}</option>
@@ -421,7 +421,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                   <div>
                     <label
                       htmlFor="hold-amount"
-                      className="block text-[11px] font-semibold text-slate-600"
+                      className="block text-xs font-semibold text-muted-foreground"
                     >
                       {t("holds.deposit")}
                     </label>
@@ -432,7 +432,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                       step="0.01"
                       value={holdAmount}
                       onChange={(e) => setHoldAmount(e.target.value)}
-                      className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                      className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                     />
                   </div>
                 </div>
@@ -449,21 +449,21 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                 </Button>
               </div>
             ) : (
-              <p className="mt-2 text-[11px] text-slate-500">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {t("holds.notAvailable")}
               </p>
             )}
           </section>
 
           {/* Cost sheet */}
-          <section className="rounded-xl border border-slate-200 p-3">
+          <section className="rounded-xl border border-border p-3">
             <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-              <Calculator className="size-3.5 text-slate-400" aria-hidden />
+              <Calculator className="size-3.5 text-muted-foreground" aria-hidden />
               {t("costSheet.title")}
             </h3>
 
             {costSheet ? (
-              <div className="mt-2 space-y-1 text-[11px]">
+              <div className="mt-2 space-y-1 text-xs">
                 {costSheet.buyerLines.map((line) => (
                   <div
                     key={line.code}
@@ -474,7 +474,7 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                         "min-w-0 truncate",
                         line.unconfirmed
                           ? "text-warning-strong"
-                          : "text-slate-600",
+                          : "text-muted-foreground",
                       )}
                       title={line.legalBasis}
                     >
@@ -487,16 +487,16 @@ export function UnitPanel({ unit, onClose, onChanged }: Props) {
                     </span>
                   </div>
                 ))}
-                <div className="mt-1.5 flex items-baseline justify-between border-t border-slate-200 pt-1.5">
-                  <span className="font-bold text-slate-900">
+                <div className="mt-1.5 flex items-baseline justify-between border-t border-border pt-1.5">
+                  <span className="font-bold text-foreground">
                     {t("costSheet.total")}
                   </span>
-                  <span className="font-extrabold text-primary">
+                  <span className="font-semibold text-primary">
                     {formatCurrency(costSheet.totalPayableByBuyer)}
                   </span>
                 </div>
                 {costSheet.unconfirmedCodes.length > 0 && (
-                  <p className="mt-1.5 rounded border border-warning/20 bg-warning/10 p-1.5 text-[10px] font-medium text-warning-strong">
+                  <p className="mt-1.5 rounded border border-warning/20 bg-warning/10 p-1.5 text-xs font-medium text-warning-strong">
                     {t("costSheet.unconfirmedNotice")}
                   </p>
                 )}
@@ -548,11 +548,11 @@ function Detail({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <dt className="flex shrink-0 items-center gap-1.5 text-slate-400">
+      <dt className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
         <Icon className="size-3.5" aria-hidden />
         <span className="sr-only">{label}</span>
       </dt>
-      <dd className="min-w-0 truncate text-slate-700">{value}</dd>
+      <dd className="min-w-0 truncate text-foreground">{value}</dd>
     </div>
   );
 }

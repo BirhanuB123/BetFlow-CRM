@@ -197,17 +197,17 @@ export function TodayView() {
             </span>
             <h2
               id="today-queue-title"
-              className="text-sm font-extrabold tracking-tight text-slate-900"
+              className="text-sm font-semibold tracking-tight text-foreground"
             >
               {t("today.title")}
             </h2>
             {queue && totalOutstanding > 0 && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary tabular-nums">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary tabular-nums">
                 {totalOutstanding}
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs font-medium text-slate-500">
+          <p className="mt-1 text-xs font-medium text-muted-foreground">
             {queue?.scopedToTeam
               ? t("today.subtitleTeam")
               : t("today.subtitleMine")}
@@ -218,7 +218,7 @@ export function TodayView() {
           type="button"
           onClick={() => void load(true)}
           disabled={refreshing}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors duration-150 hover:border-primary/40 hover:text-primary disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           <RefreshCw
             className={cn("size-3.5", refreshing && "animate-spin")}
@@ -254,7 +254,7 @@ export function TodayView() {
           icon={CheckCircle2}
         />
       ) : (
-        <ol className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs divide-y divide-slate-100">
+        <ol className="overflow-hidden rounded-xl border border-border bg-card shadow-2xs divide-y divide-border">
           {queue.items.map((item) => (
             <TodayRow
               key={item.id}
@@ -288,7 +288,7 @@ function TodayRow({
         ? "bg-warning/10 text-warning-strong"
         : item.urgency === "WAITING"
           ? "bg-info/10 text-info-strong"
-          : "bg-slate-100 text-slate-500";
+          : "bg-muted text-muted-foreground";
 
   const timing =
     item.overdueByMinutes !== null
@@ -303,7 +303,7 @@ function TodayRow({
           : null;
 
   return (
-    <li className="flex flex-col gap-2.5 p-3 transition-colors hover:bg-slate-50/60 sm:flex-row sm:items-center sm:gap-3 sm:p-3.5">
+    <li className="flex flex-col gap-2.5 p-3 transition-colors duration-150 hover:bg-muted sm:flex-row sm:items-center sm:gap-3 sm:p-3.5">
       <span
         className={cn(
           "flex size-8 shrink-0 items-center justify-center rounded-lg",
@@ -318,15 +318,15 @@ function TodayRow({
         <div className="flex flex-wrap items-center gap-1.5">
           <Link
             href={hrefFor(item)}
-            className="truncate text-xs font-bold text-slate-900 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
+            className="truncate text-xs font-bold text-foreground hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 rounded"
           >
             {item.title}
           </Link>
-          <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+          <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
             {t(KIND_LABEL_KEY[item.kind])}
           </span>
         </div>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-slate-500">
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-muted-foreground">
           {item.subtitle && <span className="truncate">{item.subtitle}</span>}
           {item.contact && item.subtitle !== item.contact.name && (
             <span className="truncate">{item.contact.name}</span>
@@ -355,7 +355,7 @@ function TodayRow({
           <a
             href={`tel:${item.contact.phone}`}
             aria-label={`${t("today.actionCallLead")} ${item.contact.name}`}
-            className="inline-flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-success/40 hover:text-success-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="inline-flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors duration-150 hover:border-success/40 hover:text-success-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             <Phone className="size-3.5" aria-hidden />
           </a>
@@ -384,17 +384,17 @@ function TodaySkeleton() {
     <div
       role="status"
       aria-live="polite"
-      className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs divide-y divide-slate-100"
+      className="overflow-hidden rounded-xl border border-border bg-card shadow-2xs divide-y divide-border"
     >
       <span className="sr-only">Loading</span>
       {Array.from({ length: 5 }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 p-3.5">
-          <div className="size-8 shrink-0 animate-pulse rounded-lg bg-slate-200" />
+          <div className="size-8 shrink-0 animate-pulse rounded-lg bg-border" />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="h-3 w-2/5 animate-pulse rounded bg-slate-200" />
-            <div className="h-2.5 w-1/4 animate-pulse rounded bg-slate-100" />
+            <div className="h-3 w-2/5 animate-pulse rounded bg-border" />
+            <div className="h-2.5 w-1/4 animate-pulse rounded bg-muted" />
           </div>
-          <div className="h-8 w-24 shrink-0 animate-pulse rounded-lg bg-slate-100" />
+          <div className="h-8 w-24 shrink-0 animate-pulse rounded-lg bg-muted" />
         </div>
       ))}
     </div>

@@ -76,9 +76,9 @@ export function SmartListBar({
   const nothingActive = !activeSmartList && !activeSavedFilterId;
 
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white p-3 shadow-2xs">
+    <div className="rounded-xl border border-border bg-card p-3 shadow-2xs">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {scopedToTeam ? (
             <Users className="size-3.5" aria-hidden />
           ) : (
@@ -88,7 +88,7 @@ export function SmartListBar({
             ? t("smartLists.teamScope")
             : t("smartLists.myScope")}
           {loading && (
-            <Loader2 className="size-3 animate-spin text-slate-400" aria-hidden />
+            <Loader2 className="size-3 animate-spin text-muted-foreground" aria-hidden />
           )}
         </span>
 
@@ -130,7 +130,7 @@ export function SmartListBar({
           <button
             type="button"
             onClick={() => setShowSave(true)}
-            className="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors duration-150 hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             <BookmarkPlus className="size-3.5 shrink-0" aria-hidden />
             {t("smartLists.saveView")}
@@ -139,7 +139,7 @@ export function SmartListBar({
       </div>
 
       {showSave && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-border pt-2.5">
           <label className="sr-only" htmlFor="saved-filter-name">
             {t("smartLists.savedViewName")}
           </label>
@@ -156,13 +156,13 @@ export function SmartListBar({
             }}
             maxLength={60}
             placeholder={t("smartLists.savedViewName")}
-            className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 sm:w-56"
+            className="h-8 w-full rounded-lg border border-border bg-card px-2.5 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 sm:w-56"
           />
           <button
             type="button"
             onClick={() => void submitSave()}
             disabled={busy || !savingName.trim()}
-            className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary/90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             {busy && <Loader2 className="size-3 animate-spin" aria-hidden />}
             {t("common.save")}
@@ -170,7 +170,7 @@ export function SmartListBar({
           <button
             type="button"
             onClick={() => setShowSave(false)}
-            className="inline-flex h-8 items-center rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
             {t("common.cancel")}
           </button>
@@ -204,12 +204,12 @@ function Chip({
         onClick={onClick}
         aria-pressed={active}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-150",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
           onDelete ? "rounded-r-none border-r-0" : "",
           active
             ? "border-primary bg-primary text-primary-foreground"
-            : "border-slate-200 bg-slate-50 text-slate-600 hover:border-primary/40 hover:text-primary",
+            : "border-border bg-muted text-muted-foreground hover:border-primary/40 hover:text-primary",
         )}
       >
         {shared && <Users className="size-3 shrink-0" aria-hidden />}
@@ -217,8 +217,8 @@ function Chip({
         {count !== undefined && (
           <span
             className={cn(
-              "rounded-full px-1.5 text-[10px] font-bold tabular-nums",
-              active ? "bg-white/20" : "bg-slate-200 text-slate-700",
+              "rounded-full px-1.5 text-xs font-bold tabular-nums",
+              active ? "bg-card/20" : "bg-border text-foreground",
             )}
           >
             {count}
@@ -231,11 +231,11 @@ function Chip({
           onClick={onDelete}
           aria-label={`${deleteLabel}: ${label}`}
           className={cn(
-            "inline-flex items-center rounded-full rounded-l-none border border-l px-1.5 py-1 transition-colors",
+            "inline-flex items-center rounded-full rounded-l-none border border-l px-1.5 py-1 transition-colors duration-150",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
             active
               ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
-              : "border-slate-200 bg-slate-50 text-slate-400 hover:text-destructive",
+              : "border-border bg-muted text-muted-foreground hover:text-destructive",
           )}
         >
           <Trash2 className="size-3" aria-hidden />

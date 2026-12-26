@@ -49,8 +49,8 @@ const KIND_TONE: Record<TimelineEventKind, string> = {
   SMS: "bg-info/10 text-info-strong",
   MEETING: "bg-primary/10 text-primary",
   SITE_VISIT: "bg-warning/10 text-warning-strong",
-  NOTE: "bg-slate-100 text-slate-600",
-  DOCUMENT: "bg-slate-100 text-slate-600",
+  NOTE: "bg-muted text-muted-foreground",
+  DOCUMENT: "bg-muted text-muted-foreground",
   STAGE_CHANGE: "bg-primary/10 text-primary",
 };
 
@@ -146,11 +146,11 @@ export function ContactTimeline({
         <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <History className="size-3.5" aria-hidden />
         </span>
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {t("timeline.title")}
         </h3>
         {convertedFrom && (
-          <span className="rounded-full bg-info/10 px-2 py-0.5 text-[10px] font-bold text-info-strong">
+          <span className="rounded-full bg-info/10 px-2 py-0.5 text-xs font-bold text-info-strong">
             {t("timeline.includesLeadHistory")}
           </span>
         )}
@@ -178,7 +178,7 @@ export function ContactTimeline({
       ) : loading ? (
         <TimelineSkeleton />
       ) : events.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center text-xs text-slate-500">
+        <p className="rounded-lg border border-dashed border-border bg-muted p-6 text-center text-xs text-muted-foreground">
           {t("timeline.empty")}
         </p>
       ) : (
@@ -191,7 +191,7 @@ export function ContactTimeline({
                 <li key={event.id} className="relative flex gap-3 pb-4 last:pb-0">
                   {!last && (
                     <span
-                      className="absolute left-[13px] top-7 h-[calc(100%-1rem)] w-px bg-slate-200"
+                      className="absolute left-[13px] top-7 h-[calc(100%-1rem)] w-px bg-border"
                       aria-hidden
                     />
                   )}
@@ -207,31 +207,31 @@ export function ContactTimeline({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <p className="min-w-0 text-xs font-bold text-slate-900">
+                      <p className="min-w-0 text-xs font-bold text-foreground">
                         {event.title}
                       </p>
-                      <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
                         {t(KIND_LABEL_KEY[event.kind])}
                       </span>
                       {event.channel && event.channel !== "CALL" && (
-                        <span className="text-[10px] font-semibold text-slate-400">
+                        <span className="text-xs font-semibold text-muted-foreground">
                           {event.channel}
                         </span>
                       )}
                       {event.fromLeadHistory && (
-                        <span className="rounded-full bg-info/10 px-1.5 py-0.5 text-[10px] font-semibold text-info-strong">
+                        <span className="rounded-full bg-info/10 px-1.5 py-0.5 text-xs font-semibold text-info-strong">
                           {t("timeline.fromLead")}
                         </span>
                       )}
                     </div>
 
                     {event.body && (
-                      <p className="mt-1 whitespace-pre-wrap break-words text-xs text-slate-600">
+                      <p className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">
                         {event.body}
                       </p>
                     )}
 
-                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                       <time dateTime={event.occurredAt}>
                         {formatWhen(event.occurredAt)}
                       </time>
@@ -272,10 +272,10 @@ function TimelineSkeleton() {
       <span className="sr-only">Loading</span>
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="flex gap-3">
-          <div className="size-7 shrink-0 animate-pulse rounded-full bg-slate-200" />
+          <div className="size-7 shrink-0 animate-pulse rounded-full bg-border" />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="h-3 w-1/3 animate-pulse rounded bg-slate-200" />
-            <div className="h-2.5 w-2/3 animate-pulse rounded bg-slate-100" />
+            <div className="h-3 w-1/3 animate-pulse rounded bg-border" />
+            <div className="h-2.5 w-2/3 animate-pulse rounded bg-muted" />
           </div>
         </div>
       ))}

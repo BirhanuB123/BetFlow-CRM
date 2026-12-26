@@ -108,7 +108,7 @@ export function MoveStageMenu({
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onKeyDown}
         className={cn(
-          "flex h-7 w-full items-center justify-between gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 text-[11px] font-semibold text-slate-700 transition-colors",
+          "flex h-7 w-full items-center justify-between gap-1 rounded-md border border-border bg-muted px-2 text-xs font-semibold text-foreground transition-colors duration-150",
           "hover:border-primary/40 hover:text-primary disabled:opacity-60",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
         )}
@@ -130,7 +130,7 @@ export function MoveStageMenu({
           aria-label={t("pipeline.moveToStage")}
           tabIndex={-1}
           onKeyDown={onKeyDown}
-          className="absolute left-0 right-0 z-30 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-xl"
+          className="absolute left-0 right-0 z-30 mt-1 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-xl"
         >
           {stages.map((stage, index) => {
             const selected = stage.id === currentStageId;
@@ -144,13 +144,13 @@ export function MoveStageMenu({
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => choose(stage.id)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[11px] font-semibold transition-colors",
-                    active ? "bg-primary/10 text-primary" : "text-slate-700",
+                    "flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs font-semibold transition-colors duration-150",
+                    active ? "bg-primary/10 text-primary" : "text-foreground",
                   )}
                 >
                   <span className="min-w-0 truncate">{stage.name}</span>
                   <span className="flex shrink-0 items-center gap-1">
-                    <span className="text-[10px] font-medium text-slate-400">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {stage.probability}%
                     </span>
                     {selected && (

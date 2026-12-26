@@ -23,7 +23,7 @@ export function NextActionCell({ nextAction, onSchedule, className }: Props) {
   if (!nextAction) {
     if (!onSchedule) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-warning/20 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning-strong">
+        <span className="inline-flex items-center gap-1 rounded-full border border-warning/20 bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning-strong">
           <AlertTriangle className="size-3 shrink-0" aria-hidden />
           {t("workspace.noNextAction")}
         </span>
@@ -35,7 +35,7 @@ export function NextActionCell({ nextAction, onSchedule, className }: Props) {
         type="button"
         onClick={onSchedule}
         className={cn(
-          "inline-flex items-center gap-1 rounded-full border border-warning/20 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning-strong transition-colors hover:bg-warning/20",
+          "inline-flex items-center gap-1 rounded-full border border-warning/20 bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning-strong transition-colors duration-150 hover:bg-warning/20",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
           className,
         )}
@@ -52,7 +52,7 @@ export function NextActionCell({ nextAction, onSchedule, className }: Props) {
   return (
     <span
       className={cn(
-        "inline-flex max-w-[220px] items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+        "inline-flex max-w-[220px] items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold",
         nextAction.overdue
           ? "border-destructive/20 bg-destructive/10 text-destructive"
           : "border-info/20 bg-info/10 text-info-strong",

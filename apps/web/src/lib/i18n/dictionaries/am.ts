@@ -360,10 +360,11 @@ export const am: Dictionary = {
     searchLeads: "ሊዶችን ይፈልጉ...", // TODO: review-am
   },
   units: {
-    title: "የህንፃ ክፍሎች ማትሪክስ እና ወለል እይታ",
-    subtitle: "የክፍሎች ወለል እይታ፣ የዋጋ ማስተካከያ እና የቀጥታ ጊዜያዊ መያዣ መቆጣጠሪያ።",
-    building: "የህንፃ ፕሮጀክት",
-    floor: "ወለል (Floor)",
+    title: "የህንፃ ክፍሎች እይታ",
+    subtitle: "እያንዳንዱ ክፍል በወለል ቅደም ተከተል፣ ከነባራዊ ሁኔታው ጋር።", // TODO: review-am
+    building: "ህንፃ",
+    floor: "ወለል",
+    floorsLabel: "ወለሎች", // TODO: review-am
     unitNumber: "የክፍል ቁጥር",
     type: "የክፍል ዓይነት",
     price: "ዋጋ",
@@ -379,7 +380,21 @@ export const am: Dictionary = {
     holdForbidden: "መያዣዎችን የማስተዳደር ፈቃድ የለዎትም።",
     holdUnit: "ጊዜያዊ መያዣ አድርግ",
     reserveUnit: "በቅድመ ይዞታ ያዝ",
-    searchUnits: "ክፍሎችን ይፈልጉ...", // TODO: review-am
+    searchUnits: "ክፍሎችን ይፈልጉ…", // TODO: review-am
+    noStackingData: "በዚህ ምርጫ የሚዛመድ የህንፃ ክፍል የለም።", // TODO: review-am
+    noUnitsOnFloor: "በዚህ ወለል የሚዛመድ ክፍል የለም።", // TODO: review-am
+    viewPlan: "የወለል እይታ", // TODO: review-am
+    viewTable: "ሠንጠረዥ", // TODO: review-am
+    availabilityTitle: "የክፍሎች ክፍትነት", // TODO: review-am
+    availabilityHint: "ከቅድመ ይዞታ፣ ከውሎች እና ከግንባታ ደረጃ ጋር የተጣጣመ።", // TODO: review-am
+    noUnitsTitle: "ክፍል አልተገኘም", // TODO: review-am
+    noUnitsDescription: "በዚህ ፕሮጀክት ዝርዝር ውስጥ ገና ክፍሎች የሉም።", // TODO: review-am
+    projectStage: "ፕሮጀክትና ደረጃ", // TODO: review-am
+    override: "ቀይር", // TODO: review-am
+    loadFailed: "ዝርዝሩን መጫን አልተቻለም።", // TODO: review-am
+    downPayment: "ቅድመ ክፍያ", // TODO: review-am
+    handoverAmount: "በርክክብ ጊዜ", // TODO: review-am
+    installmentAmount: "በየክፍያው", // TODO: review-am
   },
   contracts: {
     title: "የሽያጭ ውሎች እና ዲጂታል ፊርማ",
