@@ -12,10 +12,20 @@ import { seedSupportAndDocuments } from './seeds/07_support_documents.seed';
 import { seedSaasAndSettings } from './seeds/08_saas_settings.seed';
 
 // `npm run seed` invokes ts-node directly, so Prisma's config (which loads
-// apps/api/.env for the CLI) never runs and DATABASE_URL was always unset —
-// every seed silently targeted the localhost fallback instead of the database
-// the API itself uses. Load the same .env here.
-loadEnv({ path: `${__dirname}/../.env` });
+// apps/api/.env for the CLI) never runs. Load the same files main.ts does, in
+// the same precedence order, so the seed and the API provably agree on the
+// target. DATABASE_URL itself comes from apps/api/.env; the later entries cover
+// the other keys the seeds read. These paths are anchored to __dirname rather
+// than the working directory, so the target does not change with where the seed
+// is invoked from. dotenv keeps the first value set for a key, and silently
+// skips files that do not exist.
+loadEnv({
+  path: [
+    `${__dirname}/../.env.local`,
+    `${__dirname}/../.env`,
+    `${__dirname}/../../../.env`,
+  ],
+});
 
 if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL =
