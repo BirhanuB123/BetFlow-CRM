@@ -15,6 +15,8 @@ export interface ErrorResponseBody {
   timestamp: string;
   path: string;
   correlationId?: string;
+  /** Underlying cause, included outside production only. */
+  detail?: string;
 }
 
 @Catch(HttpException)

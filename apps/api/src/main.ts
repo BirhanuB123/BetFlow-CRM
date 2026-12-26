@@ -4,6 +4,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { DatabaseExceptionFilter } from './common/filters/database-exception.filter';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
@@ -106,8 +108,15 @@ async function bootstrap() {
     }),
   );
 
-  // Global Exception Filters & Request Logging Interceptor
-  app.useGlobalFilters(new PrismaExceptionFilter(), new HttpExceptionFilter());
+  // Global Exception Filters & Request Logging Interceptor.
+  // Nest reverses this list, so the filter registered FIRST is evaluated LAST:
+  // the catch-all fallback must lead, with the narrower filters after it.
+  app.useGlobalFilters(
+    new AllExceptionsFilter(),
+    new DatabaseExceptionFilter(),
+    new PrismaExceptionFilter(),
+    new HttpExceptionFilter(),
+  );
   app.useGlobalInterceptors(new LoggingInterceptor());
 
   // Rewrite requests missing /api prefix (e.g. /auth/login -> /api/auth/login)

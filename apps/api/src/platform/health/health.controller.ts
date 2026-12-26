@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { describeDatabaseFailure } from '../../common/filters/database-failure';
 
 @Controller('health')
 export class HealthController {
@@ -8,10 +9,13 @@ export class HealthController {
   @Get()
   async checkHealth() {
     let dbStatus = 'connected';
+    let dbError: string | undefined;
     try {
       await this.prisma.$queryRaw`SELECT 1`;
-    } catch {
+    } catch (error) {
       dbStatus = 'disconnected';
+      // Surface why, so a dead database is diagnosable without reading logs.
+      dbError = describeDatabaseFailure(error);
     }
 
     let storageStatus = 'ready';
@@ -35,6 +39,7 @@ export class HealthController {
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.floor(process.uptime()),
       database: dbStatus,
+      ...(dbError ? { databaseError: dbError } : {}),
       storage: storageStatus,
       memory: {
         rssMb: Math.round((memoryUsage.rss / 1024 / 1024) * 100) / 100,
