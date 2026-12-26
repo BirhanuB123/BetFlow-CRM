@@ -229,16 +229,16 @@ export function MeetingsView() {
       />
 
       {/* Schedule Header & Action */}
-      <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+      <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <CalendarDays className="size-5 text-[#233b66]" />
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-foreground">
                 {t("meetings.title")}
               </h2>
             </div>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               {t("meetings.subtitle")}
             </p>
           </div>
@@ -247,7 +247,7 @@ export function MeetingsView() {
             disabled={
               !showForm && customers.length === 0 && leads.length === 0
             }
-            className="font-medium shadow-sm transition-all"
+            className="font-medium transition-colors duration-150"
           >
             {showForm ? (
               <X className="size-4 mr-1.5" />
@@ -262,7 +262,7 @@ export function MeetingsView() {
         {showForm && (
           <form
             onSubmit={handleCreate}
-            className="mt-6 rounded-xl border border-primary/20 bg-gradient-to-b from-[#233b66]/5 to-slate-50/50 p-5 shadow-inner"
+            className="mt-6 rounded-xl border border-primary/20 bg-card p-5"
           >
             <h3 className="text-xs font-bold text-[#233b66] uppercase tracking-wider mb-4">
               Meeting Appointment Details
@@ -270,7 +270,7 @@ export function MeetingsView() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Meeting Title / Subject *
                 </label>
                 <input
@@ -281,12 +281,12 @@ export function MeetingsView() {
                   onChange={(e) =>
                     setForm({ ...form, title: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Meeting Format
                 </label>
                 <select
@@ -294,7 +294,7 @@ export function MeetingsView() {
                   onChange={(e) =>
                     setForm({ ...form, meetingType: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 >
                   <option value="IN_PERSON_OFFICE">
                     In-Person Office Meeting
@@ -307,7 +307,7 @@ export function MeetingsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Participant Type
                 </label>
                 <select
@@ -319,7 +319,7 @@ export function MeetingsView() {
                       withId: "",
                     })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 >
                   <option value="customer">Customer (Contact)</option>
                   <option value="lead">Lead (Prospect)</option>
@@ -327,7 +327,7 @@ export function MeetingsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Select Person *
                 </label>
                 <select
@@ -336,7 +336,7 @@ export function MeetingsView() {
                   onChange={(e) =>
                     setForm({ ...form, withId: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 >
                   <option value="">Select {form.withType}…</option>
                   {withOptions.map((person) => (
@@ -348,7 +348,7 @@ export function MeetingsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Date & Time *
                 </label>
                 <input
@@ -356,12 +356,12 @@ export function MeetingsView() {
                   type="datetime-local"
                   value={form.date}
                   onChange={(e) => setForm({ ...form, date: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Duration (Minutes)
                 </label>
                 <select
@@ -369,7 +369,7 @@ export function MeetingsView() {
                   onChange={(e) =>
                     setForm({ ...form, durationMinutes: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 >
                   <option value="15">15 Minutes</option>
                   <option value="30">30 Minutes</option>
@@ -380,7 +380,7 @@ export function MeetingsView() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Location / Video Link
                 </label>
                 <input
@@ -390,12 +390,12 @@ export function MeetingsView() {
                   onChange={(e) =>
                     setForm({ ...form, location: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 />
               </div>
 
               <div className="sm:col-span-3">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Agenda & Meeting Notes
                 </label>
                 <textarea
@@ -405,7 +405,7 @@ export function MeetingsView() {
                   onChange={(e) =>
                     setForm({ ...form, agenda: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66] shadow-sm"
+                  className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
                 />
               </div>
             </div>
@@ -415,14 +415,14 @@ export function MeetingsView() {
                 type="button"
                 variant="outline"
                 onClick={() => setShowForm(false)}
-                className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs"
+                className="border-border text-foreground hover:bg-muted text-xs"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="font-medium text-xs shadow-sm"
+                className="font-medium text-xs"
               >
                 {saving ? "Scheduling…" : "Save & Book Meeting"}
               </Button>
@@ -438,8 +438,8 @@ export function MeetingsView() {
       </section>
 
       {/* Meetings List Table */}
-      <section className="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-100 bg-slate-50/50 px-5 py-4 flex items-center justify-between">
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="border-b border-border bg-muted px-5 py-4 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-800">
             Scheduled Meetings & Consultations ({meetings.length})
           </h3>
@@ -447,26 +447,26 @@ export function MeetingsView() {
 
         {loading ? (
           <div className="flex h-36 items-center justify-center">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Loading scheduled meetings…
             </p>
           </div>
         ) : meetings.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-8 text-center">
-            <div className="rounded-full bg-slate-50 p-4 border border-slate-100 mb-2">
-              <CalendarDays className="size-6 text-slate-400" />
+            <div className="rounded-full bg-muted p-4 border border-border mb-2">
+              <CalendarDays className="size-6 text-muted-foreground" />
             </div>
             <p className="text-sm font-semibold text-slate-800">
               {t("meetings.noMeetingsFound")}
             </p>
-            <p className="text-xs text-slate-500 max-w-sm mt-1">
+            <p className="text-xs text-muted-foreground max-w-sm mt-1">
               {t("meetings.subtitle")}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
-              <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <thead className="bg-muted text-muted-foreground font-semibold border-b border-border">
                 <tr>
                   <th className="px-5 py-3">{t("meetings.meetingTitle")}</th>
                   <th className="px-5 py-3">{t("meetings.attendees")}</th>
@@ -477,7 +477,7 @@ export function MeetingsView() {
                   <th className="px-5 py-3 text-right">{t("actions.status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {meetings.map((meeting) => {
                   const person = meeting.customer ?? meeting.lead;
                   const isCustomer = Boolean(meeting.customer);
@@ -487,7 +487,7 @@ export function MeetingsView() {
                   return (
                     <tr
                       key={meeting.id}
-                      className="hover:bg-slate-50/60 transition-colors"
+                      className="hover:bg-muted transition-colors duration-150"
                     >
                       <td className="px-5 py-3 font-semibold text-slate-800">
                         {meeting.title}
@@ -505,9 +505,9 @@ export function MeetingsView() {
                             </Link>
                           ) : (
                             <span className="font-semibold text-slate-800 inline-flex items-center gap-1.5">
-                              <User className="size-3.5 text-slate-400" />
+                              <User className="size-3.5 text-muted-foreground" />
                               {person.firstName} {person.lastName}{" "}
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 border border-slate-200">
+                              <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground border border-border">
                                 Lead
                               </span>
                             </span>
@@ -518,25 +518,25 @@ export function MeetingsView() {
                       </td>
 
                       <td className="px-5 py-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 border border-slate-200">
+                        <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground border border-border">
                           <TypeIcon className="size-3 text-[#233b66]" />
                           {meetingTypeLabels[meeting.meetingType] ??
                             meeting.meetingType}
                         </span>
                       </td>
 
-                      <td className="px-5 py-3 text-slate-600 font-medium">
+                      <td className="px-5 py-3 text-muted-foreground font-medium">
                         {(() => {
                           const dt = fmtDateTime(meeting.date);
                           return (
                             <div className="flex flex-col gap-0.5">
-                              <span className="font-semibold text-slate-900">{dt.gc}</span>
+                              <span className="font-semibold text-foreground">{dt.gc}</span>
                               {dt.ecText && (
-                                <span className="text-[10px] font-bold text-info-strong bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
+                                <span className="text-xs font-bold text-info-strong bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
                                   🇪🇹 {dt.ecText}
                                 </span>
                               )}
-                              <span className="text-[10px] text-slate-400 font-normal">
+                              <span className="text-xs text-muted-foreground font-normal">
                                 {meeting.durationMinutes} mins duration
                               </span>
                             </div>
@@ -544,14 +544,14 @@ export function MeetingsView() {
                         })()}
                       </td>
 
-                      <td className="px-5 py-3 text-slate-600">
+                      <td className="px-5 py-3 text-muted-foreground">
                         {meeting.location ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-700 truncate max-w-[180px]">
-                            <MapPin className="size-3 text-slate-400" />
+                          <span className="inline-flex items-center gap-1 text-xs text-foreground truncate max-w-[180px]">
+                            <MapPin className="size-3 text-muted-foreground" />
                             {meeting.location}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic">
+                          <span className="text-muted-foreground italic">
                             Office / TBD
                           </span>
                         )}
@@ -560,9 +560,9 @@ export function MeetingsView() {
                       <td className="px-5 py-3">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold border",
+                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border",
                             statusClass[meeting.status] ??
-                              "bg-slate-100 text-slate-700 border-slate-200",
+                              "bg-muted text-foreground border-border",
                           )}
                         >
                           {meeting.status === "COMPLETED" && (
@@ -590,7 +590,7 @@ export function MeetingsView() {
                                 onClick={() =>
                                   changeStatus(meeting.id, "COMPLETED")
                                 }
-                                className="h-7 text-[11px] px-2"
+                                className="h-7 text-xs px-2"
                               >
                                 Complete
                               </Button>
@@ -600,7 +600,7 @@ export function MeetingsView() {
                                 onClick={() =>
                                   changeStatus(meeting.id, "NO_SHOW")
                                 }
-                                className="border-warning/30 text-warning-strong hover:bg-warning/10 h-7 text-[11px] px-2"
+                                className="border-warning/30 text-warning-strong hover:bg-warning/10 h-7 text-xs px-2"
                               >
                                 No-show
                               </Button>
@@ -610,7 +610,7 @@ export function MeetingsView() {
                           <button
                             type="button"
                             onClick={() => handleDelete(meeting.id)}
-                            className="rounded p-1.5 text-slate-400 hover:bg-destructive/10 hover:text-destructive transition-colors"
+                            className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors duration-150"
                             title="Delete meeting"
                           >
                             <Trash2 className="size-3.5" />

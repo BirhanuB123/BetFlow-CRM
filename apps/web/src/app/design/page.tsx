@@ -13,6 +13,8 @@
 import { useState } from "react";
 import { Building2, Users, Wallet, FileText } from "lucide-react";
 
+import { CrmTable } from "@/components/tables/crm-table";
+import { AvatarName } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -46,6 +48,34 @@ const STATUS = [
   ["success", "#0f7a55", "With a text label"],
   ["warning", "#a15c00", "With a text label"],
   ["danger", "#c02a4a", "With a text label"],
+];
+
+/** Illustrative rows for the list and board previews. Not product data. */
+const SAMPLE_ROWS = [
+  {
+    name: "Abebe Bekele",
+    email: "abebe@example.et",
+    unit: "A-1204",
+    status: "RESERVED",
+    amount: "ETB 4,250,000",
+    paid: "ETB 850,000",
+  },
+  {
+    name: "Hanna Girma",
+    email: "hanna@example.et",
+    unit: "B-0803",
+    status: "SOLD",
+    amount: "ETB 6,100,000",
+    paid: "ETB 6,100,000",
+  },
+  {
+    name: "Mulugeta Tadesse",
+    email: "mulugeta@example.et",
+    unit: "C-0210",
+    status: "AVAILABLE",
+    amount: "ETB 3,980,000",
+    paid: "ETB 0",
+  },
 ];
 
 const TYPE_SCALE: [string, string, string][] = [
@@ -372,6 +402,86 @@ export default function DesignSystemPage() {
             <CardSkeleton count={3} />
             <TableSkeleton rows={4} cols={5} />
             <FormSkeleton fields={4} />
+          </div>
+        </Section>
+
+        <Section
+          title="List"
+          note="The shared CrmTable: 48px rows, sticky header, avatar beside the name, amounts right-aligned in tabular figures."
+        >
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <CrmTable
+              numericColumns={[3, 4]}
+              columns={["Customer", "Unit", "Status", "Amount", "Paid"]}
+              rows={SAMPLE_ROWS.map((row) => [
+                <AvatarName key="n" name={row.name} />,
+                row.unit,
+                <StatusPill key="s" status={row.status} />,
+                row.amount,
+                row.paid,
+              ])}
+            />
+          </div>
+        </Section>
+
+        <Section
+          title="Board column"
+          note="Quiet column with a count and a total; cards carry only the fields that have data."
+        >
+          <div className="flex w-full max-w-72 flex-col rounded-xl border border-border bg-muted p-3">
+            <div className="mb-3 border-b border-border px-1 pb-2.5">
+              <div className="flex items-center gap-2">
+                <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+                  Offer and negotiation
+                </h3>
+                <span
+                  data-numeric
+                  className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-primary"
+                >
+                  3
+                </span>
+              </div>
+              <div className="mt-1 flex items-baseline justify-between gap-2">
+                <p className="min-w-0 truncate text-xs text-muted-foreground">
+                  Win probability{" "}
+                  <span data-numeric className="font-medium text-foreground">
+                    60%
+                  </span>
+                </p>
+                <span
+                  data-numeric
+                  className="shrink-0 text-sm font-semibold whitespace-nowrap text-foreground"
+                >
+                  ETB 7,400,000
+                </span>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {SAMPLE_ROWS.slice(0, 2).map((row) => (
+                <article
+                  key={row.name}
+                  className="rounded-xl border border-border bg-card p-3.5"
+                >
+                  <h4 className="truncate text-sm font-semibold text-foreground">
+                    {row.unit} — {row.name}
+                  </h4>
+                  <p className="mt-2 truncate text-xs text-muted-foreground">
+                    {row.name} · Unit {row.unit}
+                  </p>
+                  <div className="mt-3.5 border-t border-border pt-2.5">
+                    <p
+                      data-numeric
+                      className="text-sm font-semibold whitespace-nowrap text-foreground"
+                    >
+                      {row.amount}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      <span data-numeric>ETB 1,440,000</span> forecast
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </Section>
 

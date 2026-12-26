@@ -378,16 +378,16 @@ export function SiteVisitsView() {
       />
 
       {/* Main Header & Schedule Button */}
-      <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+      <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <Building2 className="size-5 text-[#233b66]" />
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-foreground">
                 {t("siteVisits.title")}
               </h2>
             </div>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               {t("siteVisits.subtitle")}
             </p>
           </div>
@@ -396,7 +396,7 @@ export function SiteVisitsView() {
             disabled={
               !showForm && customers.length === 0 && leads.length === 0
             }
-            className="font-medium shadow-sm transition-all"
+            className="font-medium transition-colors duration-150"
           >
             {showForm ? (
               <X className="size-4 mr-1.5" />
@@ -411,11 +411,11 @@ export function SiteVisitsView() {
         {showForm && (
           <form
             onSubmit={handleCreate}
-            className="mt-6 rounded-xl border border-primary/20 bg-gradient-to-b from-[#233b66]/5 to-slate-50/50 p-5 shadow-inner"
+            className="mt-6 rounded-xl border border-primary/20 bg-card p-5"
           >
             <div className="border-b border-primary/20 pb-3 mb-4 flex items-center justify-between">
               <h3 className="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground font-bold">
+                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground font-bold">
                   1
                 </span>
                 Visit Appointment & Client Selection
@@ -424,7 +424,7 @@ export function SiteVisitsView() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Visit With
                 </label>
                 <select
@@ -436,7 +436,7 @@ export function SiteVisitsView() {
                       withId: "",
                     })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   <option value="customer">
                     Customer (Converted Contact)
@@ -446,7 +446,7 @@ export function SiteVisitsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Select Client / Lead *
                 </label>
                 <select
@@ -455,7 +455,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, withId: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   <option value="">Select {form.withType}…</option>
                   {withOptions.map((person) => (
@@ -477,7 +477,7 @@ export function SiteVisitsView() {
                   }}
                 />
                 <div className="mt-2">
-                  <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                  <label className="block text-xs font-semibold text-muted-foreground mb-1">
                     Time (ሰዓት)
                   </label>
                   <input
@@ -496,7 +496,7 @@ export function SiteVisitsView() {
             {/* Section 2: Ethiopian Real Estate Buyer Preferences & Demands */}
             <div className="border-b border-primary/10 pb-3 my-5 pt-2 flex items-center justify-between">
               <h3 className="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] text-white font-bold">
+                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs text-white font-bold">
                   2
                 </span>
                 Buyer Property Specifications & Placement Demands
@@ -505,7 +505,7 @@ export function SiteVisitsView() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Property Type
                 </label>
                 <select
@@ -513,7 +513,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, propertyType: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   {PROPERTY_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -524,7 +524,7 @@ export function SiteVisitsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Required Area (Square Meters / ካሬ)
                 </label>
                 <div className="relative">
@@ -536,16 +536,16 @@ export function SiteVisitsView() {
                     onChange={(e) =>
                       setForm({ ...form, preferredSqm: e.target.value })
                     }
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white pl-3 pr-10 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                    className="w-full h-9 rounded-lg border border-border bg-card pl-3 pr-10 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   />
-                  <span className="absolute right-3 top-2.5 text-[11px] font-bold text-slate-400">
+                  <span className="absolute right-3 top-2.5 text-xs font-bold text-muted-foreground">
                     m²
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Bedrooms Count
                 </label>
                 <select
@@ -553,7 +553,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, bedroomCount: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   <option value="1">1 Bedroom (Studio / Single)</option>
                   <option value="2">2 Bedrooms</option>
@@ -563,7 +563,7 @@ export function SiteVisitsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Floor Placement Preference
                 </label>
                 <select
@@ -571,7 +571,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, preferredFloor: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   {FLOOR_PREFERENCES.map((f) => (
                     <option key={f} value={f}>
@@ -582,7 +582,7 @@ export function SiteVisitsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Orientation & Facing
                 </label>
                 <select
@@ -590,7 +590,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, facingDirection: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   {FACING_DIRECTIONS.map((d) => (
                     <option key={d} value={d}>
@@ -601,7 +601,7 @@ export function SiteVisitsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Purchase Purpose
                 </label>
                 <select
@@ -609,7 +609,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, purpose: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   {PURPOSES.map((p) => (
                     <option key={p} value={p}>
@@ -620,7 +620,7 @@ export function SiteVisitsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Target Budget (ETB / ብር)
                 </label>
                 <input
@@ -630,12 +630,12 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, budgetETB: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Payment Plan Preference
                 </label>
                 <select
@@ -643,7 +643,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, paymentMethod: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   {PAYMENT_METHODS.map((pm) => (
                     <option key={pm} value={pm}>
@@ -657,7 +657,7 @@ export function SiteVisitsView() {
             {/* Section 3: Detailed Demands & Follow-up Notes */}
             <div className="border-b border-primary/10 pb-3 my-5 pt-2 flex items-center justify-between">
               <h3 className="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] text-white font-bold">
+                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs text-white font-bold">
                   3
                 </span>
                 Specific Demands & Visit Notes
@@ -666,7 +666,7 @@ export function SiteVisitsView() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Client Custom Demands & Requests
                 </label>
                 <textarea
@@ -676,12 +676,12 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, demands: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   General Visit Notes & Outcome
                 </label>
                 <textarea
@@ -691,7 +691,7 @@ export function SiteVisitsView() {
                   onChange={(e) =>
                     setForm({ ...form, notes: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
+                  className="w-full rounded-lg border border-border bg-card p-2.5 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
@@ -701,14 +701,14 @@ export function SiteVisitsView() {
                 type="button"
                 variant="outline"
                 onClick={() => setShowForm(false)}
-                className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs"
+                className="border-border text-foreground hover:bg-muted text-xs"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="font-medium text-xs shadow-sm"
+                className="font-medium text-xs"
               >
                 {saving
                   ? "Scheduling Intake…"
@@ -726,22 +726,22 @@ export function SiteVisitsView() {
       </section>
 
       {/* Site Visits Data Table / Calendar */}
-      <section className="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
         {/* Section header with view toggle */}
-        <div className="border-b border-slate-100 bg-slate-50/50 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-b border-border bg-muted px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-bold text-slate-800">
             Scheduled Visits & Demand Records ({visits.length})
           </h3>
           {/* List / Calendar toggle */}
-          <div className="flex items-center rounded-lg border border-slate-200 bg-white p-0.5 gap-0.5">
+          <div className="flex items-center rounded-lg border border-border bg-card p-0.5 gap-0.5">
             <button
               type="button"
               onClick={() => setViewMode("list")}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all",
+                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-150",
                 viewMode === "list"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-100",
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-slate-800 hover:bg-muted",
               )}
               aria-label="List view"
             >
@@ -752,10 +752,10 @@ export function SiteVisitsView() {
               type="button"
               onClick={() => setViewMode("calendar")}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all",
+                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-150",
                 viewMode === "calendar"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-slate-100",
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-slate-800 hover:bg-muted",
               )}
               aria-label="Calendar view"
             >
@@ -778,7 +778,7 @@ export function SiteVisitsView() {
                 <button
                   type="button"
                   onClick={goToPrevMonth}
-                  className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 transition-colors"
+                  className="rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-muted transition-colors duration-150"
                   aria-label="Previous month"
                 >
                   <ChevronLeft className="size-4" />
@@ -789,7 +789,7 @@ export function SiteVisitsView() {
                 <button
                   type="button"
                   onClick={goToNextMonth}
-                  className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 transition-colors"
+                  className="rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-muted transition-colors duration-150"
                   aria-label="Next month"
                 >
                   <ChevronRight className="size-4" />
@@ -798,7 +798,7 @@ export function SiteVisitsView() {
               <button
                 type="button"
                 onClick={goToToday}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+                className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted transition-colors duration-150"
               >
                 Today
               </button>
@@ -818,7 +818,7 @@ export function SiteVisitsView() {
               ].map(([full, short]) => (
                 <div
                   key={full}
-                  className="py-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400"
+                  className="py-1.5 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground"
                 >
                   <span className="sm:hidden" aria-hidden>
                     {short}
@@ -830,13 +830,13 @@ export function SiteVisitsView() {
             </div>
 
             {/* Calendar grid */}
-            <div className="grid grid-cols-7 gap-px bg-slate-200 rounded-xl overflow-hidden border border-slate-200">
+            <div className="grid grid-cols-7 gap-px bg-border rounded-xl overflow-hidden border border-border">
               {calendarGrid.map((day, idx) => {
                 if (day === null) {
                   return (
                     <div
                       key={`pad-${idx}`}
-                      className="bg-slate-50/60 min-h-[58px] p-1 sm:min-h-[90px]"
+                      className="bg-muted min-h-[58px] p-1 sm:min-h-[90px]"
                     />
                   );
                 }
@@ -847,17 +847,17 @@ export function SiteVisitsView() {
                   <div
                     key={cellKey}
                     className={cn(
-                      "bg-white min-h-[58px] p-1 flex flex-col gap-1 sm:min-h-[90px] sm:p-1.5",
+                      "bg-card min-h-[58px] p-1 flex flex-col gap-1 sm:min-h-[90px] sm:p-1.5",
                       isToday && "bg-info/10",
                     )}
                   >
                     {/* Date number */}
                     <span
                       className={cn(
-                        "inline-flex size-6 items-center justify-center rounded-full text-[11px] font-bold self-end",
+                        "inline-flex size-6 items-center justify-center rounded-full text-xs font-bold self-end",
                         isToday
                           ? "bg-primary text-primary-foreground"
-                          : "text-slate-500",
+                          : "text-muted-foreground",
                       )}
                     >
                       {day}
@@ -884,12 +884,12 @@ export function SiteVisitsView() {
                             title={`${name} — ${time}`}
                             aria-label={`${name} at ${time}`}
                             className={cn(
-                              "rounded border font-semibold leading-tight transition-all hover:brightness-95 hover:shadow-sm",
+                              "rounded border font-semibold leading-tight transition-colors duration-150 hover:brightness-95",
                               "size-2.5 shrink-0 rounded-full p-0",
-                              "sm:size-auto sm:w-full sm:rounded sm:px-1.5 sm:py-0.5 sm:text-left sm:text-[10px] sm:truncate",
+                              "sm:size-auto sm:w-full sm:rounded sm:px-1.5 sm:py-0.5 sm:text-left sm:text-xs sm:truncate",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                               statusChipClass[v.status] ??
-                                "bg-slate-100 text-slate-700 border-slate-200",
+                                "bg-muted text-foreground border-border",
                             )}
                           >
                             <span className="hidden sm:block sm:truncate">
@@ -903,7 +903,7 @@ export function SiteVisitsView() {
                       })}
                       {/* +N more indicator */}
                       {dayVisits.length > 3 && (
-                        <span className="text-[10px] font-semibold text-slate-400 sm:px-1">
+                        <span className="text-xs font-semibold text-muted-foreground sm:px-1">
                           +{dayVisits.length - 3}
                           <span className="hidden sm:inline"> more</span>
                         </span>
@@ -915,7 +915,7 @@ export function SiteVisitsView() {
             </div>
 
             {/* Legend */}
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold">
               {([
                 ["SCHEDULED",  "bg-info/10 text-info-strong",    t("siteVisits.statusScheduled")],
                 ["COMPLETED",  "bg-success/10 text-success-strong", t("siteVisits.statusCompleted")],
@@ -934,20 +934,20 @@ export function SiteVisitsView() {
           </div>
         ) : visits.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-8 text-center">
-            <div className="rounded-full bg-slate-50 p-4 border border-slate-100 mb-2">
-              <Building2 className="size-6 text-slate-400" />
+            <div className="rounded-full bg-muted p-4 border border-border mb-2">
+              <Building2 className="size-6 text-muted-foreground" />
             </div>
             <p className="text-sm font-semibold text-slate-800">
               {t("siteVisits.noVisitsFound")}
             </p>
-            <p className="text-xs text-slate-500 max-w-sm mt-1">
+            <p className="text-xs text-muted-foreground max-w-sm mt-1">
               {t("siteVisits.subtitle")}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
-              <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <thead className="bg-muted text-muted-foreground font-semibold border-b border-border">
                 <tr>
                   <th className="px-5 py-3">{t("siteVisits.client")}</th>
                   <th className="px-5 py-3">{t("siteVisits.scheduledTime")}</th>
@@ -958,14 +958,14 @@ export function SiteVisitsView() {
                   <th className="px-5 py-3 text-right">{t("actions.status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {visits.map((visit) => {
                   const person = visit.customer ?? visit.lead;
                   const isCustomer = Boolean(visit.customer);
                   return (
                     <tr
                       key={visit.id}
-                      className="hover:bg-slate-50/60 transition-colors"
+                      className="hover:bg-muted transition-colors duration-150"
                     >
                       <td className="px-5 py-3 font-medium">
                         {person ? (
@@ -979,9 +979,9 @@ export function SiteVisitsView() {
                             </Link>
                           ) : (
                             <span className="font-semibold text-slate-800 inline-flex items-center gap-1.5">
-                              <User className="size-3.5 text-slate-400" />
+                              <User className="size-3.5 text-muted-foreground" />
                               {person.firstName} {person.lastName}{" "}
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 border border-slate-200">
+                              <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground border border-border">
                                 Lead
                               </span>
                             </span>
@@ -991,14 +991,14 @@ export function SiteVisitsView() {
                         )}
                       </td>
 
-                      <td className="px-5 py-3 text-slate-600 font-medium">
+                      <td className="px-5 py-3 text-muted-foreground font-medium">
                         {(() => {
                           const dt = fmtDateTime(visit.date);
                           return (
                             <div className="flex flex-col gap-0.5">
-                              <span className="font-semibold text-slate-900">{dt.gc}</span>
+                              <span className="font-semibold text-foreground">{dt.gc}</span>
                               {dt.ecText && (
-                                <span className="text-[10px] font-bold text-info-strong bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
+                                <span className="text-xs font-bold text-info-strong bg-info/10 px-1.5 py-0.2 rounded w-fit border border-info/20">
                                   🇪🇹 {dt.ecText}
                                 </span>
                               )}
@@ -1015,22 +1015,22 @@ export function SiteVisitsView() {
                           <div className="flex flex-col gap-0.5">
                             <div className="flex items-center gap-1.5">
                               {visit.preferredSqm && (
-                                <span className="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
+                                <span className="font-bold text-foreground bg-muted px-2 py-0.5 rounded text-xs">
                                   {visit.preferredSqm} m²
                                 </span>
                               )}
                               {visit.bedroomCount && (
-                                <span className="text-slate-600 font-medium">
+                                <span className="text-muted-foreground font-medium">
                                   {visit.bedroomCount} Bed
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-slate-500 truncate max-w-[160px]">
+                            <span className="text-xs text-muted-foreground truncate max-w-[160px]">
                               {visit.propertyType ?? "Apartment"}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic">
+                          <span className="text-muted-foreground italic">
                             Not specified
                           </span>
                         )}
@@ -1039,16 +1039,16 @@ export function SiteVisitsView() {
                       {/* Placement & Facing */}
                       <td className="px-5 py-3">
                         {visit.preferredFloor || visit.facingDirection ? (
-                          <div className="flex flex-col gap-0.5 text-[11px]">
+                          <div className="flex flex-col gap-0.5 text-xs">
                             <span className="font-medium text-slate-800">
                               {visit.preferredFloor ?? "Any floor"}
                             </span>
-                            <span className="text-slate-500 truncate max-w-[160px]">
+                            <span className="text-muted-foreground truncate max-w-[160px]">
                               {visit.facingDirection ?? "Any orientation"}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic">
+                          <span className="text-muted-foreground italic">
                             Flexible
                           </span>
                         )}
@@ -1061,14 +1061,14 @@ export function SiteVisitsView() {
                             <span className="font-bold text-success-strong">
                               {formatCurrency(visit.budgetETB)}
                             </span>
-                            <span className="text-[10px] text-slate-500 truncate max-w-[150px]">
+                            <span className="text-xs text-muted-foreground truncate max-w-[150px]">
                               {visit.paymentMethod
                                 ? visit.paymentMethod.split("(")[0]
                                 : "Standard"}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic">TBD</span>
+                          <span className="text-muted-foreground italic">TBD</span>
                         )}
                       </td>
 
@@ -1076,9 +1076,9 @@ export function SiteVisitsView() {
                       <td className="px-5 py-3">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold border",
+                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold border",
                             statusClass[visit.status] ??
-                              "bg-slate-100 text-slate-700 border-slate-200",
+                              "bg-muted text-foreground border-border",
                           )}
                         >
                           {visit.status === "COMPLETED" && (
@@ -1104,7 +1104,7 @@ export function SiteVisitsView() {
                           <button
                             type="button"
                             onClick={() => setActiveModalVisit(visit)}
-                            className="rounded bg-primary/10 p-1.5 text-primary hover:bg-primary/20 transition-colors"
+                            className="rounded bg-primary/10 p-1.5 text-primary hover:bg-primary/20 transition-colors duration-150"
                             title="View Full Customer Demands"
                           >
                             <Eye className="size-3.5" />
@@ -1117,7 +1117,7 @@ export function SiteVisitsView() {
                                 onClick={() =>
                                   changeStatus(visit.id, "COMPLETED")
                                 }
-                                className="h-7 text-[11px] px-2"
+                                className="h-7 text-xs px-2"
                               >
                                 Complete
                               </Button>
@@ -1127,7 +1127,7 @@ export function SiteVisitsView() {
                                 onClick={() =>
                                   changeStatus(visit.id, "NO_SHOW")
                                 }
-                                className="border-warning/30 text-warning-strong hover:bg-warning/10 h-7 text-[11px] px-2"
+                                className="border-warning/30 text-warning-strong hover:bg-warning/10 h-7 text-xs px-2"
                               >
                                 No-show
                               </Button>
@@ -1137,7 +1137,7 @@ export function SiteVisitsView() {
                           <button
                             type="button"
                             onClick={() => handleDelete(visit.id)}
-                            className="rounded p-1.5 text-slate-400 hover:bg-destructive/10 hover:text-destructive transition-colors"
+                            className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors duration-150"
                             title="Delete visit"
                           >
                             <Trash2 className="size-3.5" />
@@ -1156,17 +1156,17 @@ export function SiteVisitsView() {
       {/* Customer Requirements Full Specs Modal */}
       {activeModalVisit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Building2 className="size-5 text-primary" />
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-foreground">
                   Buyer Specifications & Demands
                 </h3>
               </div>
               <button
                 onClick={() => setActiveModalVisit(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
               >
                 <X className="size-5" />
               </button>
@@ -1175,7 +1175,7 @@ export function SiteVisitsView() {
             <div className="mt-4 space-y-4 text-xs">
               <div className="flex items-center justify-between rounded-lg bg-primary/10 p-3">
                 <div>
-                  <p className="text-[11px] font-medium text-slate-500">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Client / Visitor
                   </p>
                   <p className="text-sm font-bold text-primary">
@@ -1188,7 +1188,7 @@ export function SiteVisitsView() {
                 </div>
                 <span
                   className={cn(
-                    "px-2.5 py-1 rounded-full text-[11px] font-semibold border",
+                    "px-2.5 py-1 rounded-full text-xs font-semibold border",
                     statusClass[activeModalVisit.status],
                   )}
                 >
@@ -1197,8 +1197,8 @@ export function SiteVisitsView() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <div className="rounded-lg border border-border p-3 bg-muted">
+                  <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <Ruler className="size-3 text-primary" /> Required Area
                   </p>
                   <p className="mt-1 text-sm font-bold text-slate-800">
@@ -1208,8 +1208,8 @@ export function SiteVisitsView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <div className="rounded-lg border border-border p-3 bg-muted">
+                  <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <Layers className="size-3 text-primary" /> Bedrooms &
                     Type
                   </p>
@@ -1220,8 +1220,8 @@ export function SiteVisitsView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <div className="rounded-lg border border-border p-3 bg-muted">
+                  <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <Compass className="size-3 text-primary" /> Placement &
                     Floor
                   </p>
@@ -1230,8 +1230,8 @@ export function SiteVisitsView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <div className="rounded-lg border border-border p-3 bg-muted">
+                  <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <Compass className="size-3 text-primary" /> Facing /
                     Orientation
                   </p>
@@ -1240,8 +1240,8 @@ export function SiteVisitsView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <div className="rounded-lg border border-border p-3 bg-muted">
+                  <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <Banknote className="size-3 text-success-strong" /> Target
                     Budget (ETB)
                   </p>
@@ -1252,8 +1252,8 @@ export function SiteVisitsView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <div className="rounded-lg border border-border p-3 bg-muted">
+                  <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                     <FileText className="size-3 text-primary" /> Payment
                     Terms
                   </p>
@@ -1265,21 +1265,21 @@ export function SiteVisitsView() {
 
               {activeModalVisit.demands && (
                 <div className="rounded-lg border border-warning/20 bg-warning/10 p-3">
-                  <p className="text-[11px] font-bold text-warning-strong mb-1">
+                  <p className="text-xs font-bold text-warning-strong mb-1">
                     Specific Buyer Demands & Requests
                   </p>
-                  <p className="text-xs text-slate-700 leading-relaxed">
+                  <p className="text-xs text-foreground leading-relaxed">
                     {activeModalVisit.demands}
                   </p>
                 </div>
               )}
 
               {activeModalVisit.notes && (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-[11px] font-bold text-slate-700 mb-1">
+                <div className="rounded-lg border border-border bg-muted p-3">
+                  <p className="text-xs font-bold text-foreground mb-1">
                     Visit Notes & Next Steps
                   </p>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     {activeModalVisit.notes}
                   </p>
                 </div>
@@ -1287,7 +1287,7 @@ export function SiteVisitsView() {
 
               {/* Automated Recommended Available Units Shortlist */}
               {activeModalVisit.recommendedUnits && activeModalVisit.recommendedUnits.length > 0 && (
-                <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary via-info to-slate-50 p-3.5 shadow-2xs">
+                <div className="rounded-xl border border-primary/20 bg-card p-3.5 shadow-2xs">
                   <div className="flex items-center justify-between mb-2.5 border-b border-primary/10 pb-2">
                     <div className="flex items-center gap-1.5">
                       <span className="text-base">🎯</span>
@@ -1295,7 +1295,7 @@ export function SiteVisitsView() {
                         Automated Recommended Units Shortlist
                       </h4>
                     </div>
-                    <span className="rounded bg-primary px-2 py-0.5 text-[10px] font-extrabold text-white">
+                    <span className="rounded bg-primary px-2 py-0.5 text-xs font-semibold text-white">
                       {activeModalVisit.recommendedUnits.length} Matched Units
                     </span>
                   </div>
@@ -1303,31 +1303,31 @@ export function SiteVisitsView() {
                     {activeModalVisit.recommendedUnits.map((u) => (
                       <div
                         key={u.id}
-                        className="flex items-center justify-between rounded-lg border border-primary/10 bg-white p-2.5 shadow-2xs hover:border-primary/30 transition-colors"
+                        className="flex items-center justify-between rounded-lg border border-primary/10 bg-card p-2.5 shadow-2xs hover:border-primary/30 transition-colors duration-150"
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-slate-900 text-xs">Unit {u.unitNumber}</span>
-                            <span className="rounded-full bg-success/10 px-2 py-0.2 text-[10px] font-bold text-success-strong border border-success/30">
+                            <span className="font-bold text-foreground text-xs">Unit {u.unitNumber}</span>
+                            <span className="rounded-full bg-success/10 px-2 py-0.2 text-xs font-bold text-success-strong border border-success/30">
                               {u.matchPercentage}% Match
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-xs text-muted-foreground mt-0.5">
                             {u.projectName} · {u.buildingName} (Floor {u.floorNumber}) · {u.type} {u.area ? `· ${u.area}m²` : ""}
                           </p>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {u.matchReasons.map((reason, idx) => (
-                              <span key={idx} className="text-[9px] font-medium bg-slate-100 text-slate-600 rounded px-1.5 py-0.2">
+                              <span key={idx} className="text-xs font-medium bg-muted text-muted-foreground rounded px-1.5 py-0.2">
                                 ✓ {reason}
                               </span>
                             ))}
                           </div>
                         </div>
                         <div className="text-right pl-3 shrink-0">
-                          <p className="font-extrabold text-xs text-primary">{formatCurrency(u.price)}</p>
+                          <p className="font-semibold text-xs text-primary">{formatCurrency(u.price)}</p>
                           <Link
                             href="/units"
-                            className="inline-block mt-1 text-[10px] font-bold text-primary hover:underline"
+                            className="inline-block mt-1 text-xs font-bold text-primary hover:underline"
                           >
                             View Stacking →
                           </Link>

@@ -2,6 +2,8 @@
 
 import React from "react";
 
+import { useTranslation } from "@/lib/i18n/language-context";
+
 export interface StatusPillProps {
   status: string;
   size?: "sm" | "md" | "lg";
@@ -71,9 +73,17 @@ function toSentenceCase(value: string) {
  * the dot is a static reinforcement rather than an animated one.
  */
 export function StatusPill({ status, size = "md" }: StatusPillProps) {
+  const { t } = useTranslation();
   const norm = status?.trim().toUpperCase().replace(/[\s-]+/g, "_") || "UNKNOWN";
   const tone = TONE_BY_STATUS[norm] ?? "neutral";
   const { box, dot } = TONE_CLASS[tone];
+
+  // t() returns the key path unchanged when it misses, so an unmapped status
+  // falls back to a readable sentence-cased version of the enum rather than
+  // rendering "statuses.SOMETHING_NEW" on screen.
+  const key = `statuses.${norm}`;
+  const translated = t(key);
+  const label = translated === key ? toSentenceCase(norm) : translated;
 
   // Nothing drops below 12px, so sm and md share a size and differ in padding.
   const padding =
@@ -84,7 +94,7 @@ export function StatusPill({ status, size = "md" }: StatusPillProps) {
       className={`inline-flex items-center gap-1.5 rounded-full border font-medium whitespace-nowrap ${box} ${padding}`}
     >
       <span className={`size-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-      <span>{toSentenceCase(norm)}</span>
+      <span>{label}</span>
     </span>
   );
 }

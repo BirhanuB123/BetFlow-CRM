@@ -607,16 +607,16 @@ export function LeadsView() {
       )}
 
       {/* Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 rounded-t-lg border border-zinc-200 bg-white p-3 sm:p-4 shadow-2xs">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 rounded-t-lg border border-zinc-200 bg-card p-3 sm:p-4 shadow-2xs">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 w-full lg:w-auto custom-scrollbar">
           <button
             type="button"
             onClick={() => setOriginFilter("ALL")}
             className={cn(
-              "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors border shrink-0 cursor-pointer",
+              "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors duration-150 border shrink-0 cursor-pointer",
               originFilter === "ALL"
                 ? "bg-primary/10 text-primary border-primary/20"
-                : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50",
+                : "bg-card text-zinc-600 border-zinc-200 hover:bg-zinc-50",
             )}
           >
             All Leads
@@ -625,7 +625,7 @@ export function LeadsView() {
             type="button"
             onClick={() => setOriginFilter("DIASPORA")}
             className={cn(
-              "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors border flex items-center gap-1 shrink-0 cursor-pointer",
+              "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors duration-150 border flex items-center gap-1 shrink-0 cursor-pointer",
               originFilter === "DIASPORA"
                 ? "bg-warning/10 text-warning-strong border-warning/30 font-bold"
                 : "bg-warning/10 text-warning-strong border-warning/20 hover:bg-warning/10",
@@ -637,7 +637,7 @@ export function LeadsView() {
             type="button"
             onClick={() => setOriginFilter("LOCAL")}
             className={cn(
-              "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors border flex items-center gap-1 shrink-0 cursor-pointer",
+              "rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors duration-150 border flex items-center gap-1 shrink-0 cursor-pointer",
               originFilter === "LOCAL"
                 ? "bg-success/10 text-success-strong border-success/30 font-bold"
                 : "bg-success/10 text-success-strong border-success/20 hover:bg-success/10",
@@ -649,9 +649,9 @@ export function LeadsView() {
             type="button"
             onClick={() => setShowSocialDrawer((prev) => !prev)}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors border shrink-0 cursor-pointer",
+              "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors duration-150 border shrink-0 cursor-pointer",
               showSocialDrawer
-                ? "bg-info text-white border-info shadow-sm"
+                ? "bg-info text-white border-info"
                 : "bg-info/10 text-info-strong border-info/20 hover:bg-info/10",
             )}
           >
@@ -663,7 +663,7 @@ export function LeadsView() {
             type="button"
             onClick={() => setShowFilters((v) => !v)}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs sm:text-sm hover:bg-zinc-100 transition-colors font-medium shrink-0 cursor-pointer",
+              "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs sm:text-sm hover:bg-zinc-100 transition-colors duration-150 font-medium shrink-0 cursor-pointer",
               showFilters ? "text-primary bg-primary/10 font-bold" : "text-zinc-600",
             )}
           >
@@ -712,7 +712,7 @@ export function LeadsView() {
                 setSearch(e.target.value);
                 setPage(0);
               }}
-              className="w-full rounded-md border border-zinc-200 bg-white py-1.5 pl-9 pr-3 text-xs sm:text-sm placeholder:text-zinc-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
+              className="w-full rounded-md border border-zinc-200 bg-card py-1.5 pl-9 pr-3 text-xs sm:text-sm placeholder:text-zinc-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
             />
             {search ? (
               <button
@@ -737,7 +737,7 @@ export function LeadsView() {
 
       {/* Social Webhook Lead Gen Drawer Banner */}
       {showSocialDrawer ? (
-        <div className="rounded-lg border border-info/20 bg-gradient-to-r from-info via-primary/10 to-info p-4 shadow-sm animate-in fade-in duration-200">
+        <div className="rounded-lg border border-info/20 bg-card p-4 animate-in fade-in duration-200">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -762,7 +762,7 @@ export function LeadsView() {
                   setCopiedUrl(true);
                   setTimeout(() => setCopiedUrl(false), 2000);
                 }}
-                className="flex items-center gap-1.5 rounded-md border border-info/20 bg-white px-3 py-1.5 text-xs font-semibold text-info-strong hover:bg-info/10 shadow-2xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 rounded-md border border-info/20 bg-card px-3 py-1.5 text-xs font-semibold text-info-strong hover:bg-info/10 shadow-2xs transition-colors duration-150 cursor-pointer"
               >
                 {copiedUrl ? (
                   <>
@@ -792,15 +792,15 @@ export function LeadsView() {
       <div className="flex flex-col md:flex-row gap-4 items-start">
         {/* Filter Panel */}
         {showFilters ? (
-          <div className="w-full md:w-56 shrink-0 rounded-lg border border-zinc-200 bg-white p-3 space-y-4 shadow-xs">
+          <div className="w-full md:w-56 shrink-0 rounded-lg border border-zinc-200 bg-card p-3 space-y-4">
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2 flex items-center justify-between">
+              <h4 className="text-xs font-semibold text-zinc-500 mb-2 flex items-center justify-between">
                 <span>Lead Status</span>
                 {statusFilter.size > 0 ? (
                   <button
                     type="button"
                     onClick={() => setStatusFilter(new Set())}
-                    className="text-[10px] text-primary hover:underline font-normal normal-case cursor-pointer"
+                    className="text-xs text-primary hover:underline font-normal normal-case cursor-pointer"
                   >
                     Clear
                   </button>
@@ -815,7 +815,7 @@ export function LeadsView() {
                       type="button"
                       onClick={() => toggleSet(setStatusFilter, status)}
                       className={cn(
-                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors text-left cursor-pointer",
+                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 text-left cursor-pointer",
                         active
                           ? "bg-primary/10 text-primary font-semibold"
                           : "text-zinc-600 hover:bg-zinc-50",
@@ -832,13 +832,13 @@ export function LeadsView() {
             </div>
 
             <div className="border-t border-zinc-100 pt-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2 flex items-center justify-between">
+              <h4 className="text-xs font-semibold text-zinc-500 mb-2 flex items-center justify-between">
                 <span>Acquisition Source</span>
                 {sourceFilter.size > 0 ? (
                   <button
                     type="button"
                     onClick={() => setSourceFilter(new Set())}
-                    className="text-[10px] text-primary hover:underline font-normal normal-case cursor-pointer"
+                    className="text-xs text-primary hover:underline font-normal normal-case cursor-pointer"
                   >
                     Clear
                   </button>
@@ -853,7 +853,7 @@ export function LeadsView() {
                       type="button"
                       onClick={() => toggleSet(setSourceFilter, src.id)}
                       className={cn(
-                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors text-left truncate cursor-pointer",
+                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 text-left truncate cursor-pointer",
                         active
                           ? "bg-primary/10 text-primary font-semibold"
                           : "text-zinc-600 hover:bg-zinc-50",
@@ -872,7 +872,7 @@ export function LeadsView() {
         ) : null}
 
         {/* Table Panel */}
-        <div className="min-w-0 w-full flex-1 rounded-lg border border-zinc-200 bg-white shadow-xs overflow-hidden">
+        <div className="min-w-0 w-full flex-1 rounded-lg border border-zinc-200 bg-card overflow-hidden">
           {error ? (
             isForbidden || error.toLowerCase().includes("permission") || error.toLowerCase().includes("forbidden") ? (
               <div className="p-6">
@@ -1015,7 +1015,7 @@ export function LeadsView() {
                       <tr
                         key={lead.id}
                         className={cn(
-                          "transition-colors hover:bg-zinc-50/80 group",
+                          "transition-colors duration-150 hover:bg-zinc-50/80 group",
                           isSelected && "bg-primary/5",
                         )}
                       >
@@ -1033,7 +1033,7 @@ export function LeadsView() {
                             onClick={() => openDrawer(lead)}
                             className="flex w-full items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                           >
-                            <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary text-[11px] font-extrabold shrink-0">
+                            <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold shrink-0">
                               {initials(fullName(lead))}
                             </span>
                             <span className="min-w-0">
@@ -1041,7 +1041,7 @@ export function LeadsView() {
                                 {fullName(lead)}
                               </span>
                               {lead.email || lead.phone ? (
-                                <span className="block truncate text-[11px] text-zinc-400 font-normal">
+                                <span className="block truncate text-xs text-zinc-400 font-normal">
                                   {[lead.phone, lead.email].filter(Boolean).join(" · ")}
                                 </span>
                               ) : null}
@@ -1053,12 +1053,12 @@ export function LeadsView() {
                         </td>
                         <td className="px-3 py-3">
                           {isDiaspora ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-bold text-warning-strong border border-warning/20">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-bold text-warning-strong border border-warning/20">
                               <span>{lead.diasporaTag?.flag || "🌍"}</span>
                               <span>{lead.diasporaTag?.originCountry}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success-strong border border-success/20">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success-strong border border-success/20">
                               <span>🇪🇹</span> Local Ethiopia
                             </span>
                           )}
@@ -1100,7 +1100,7 @@ export function LeadsView() {
                             >
                               <span
                                 className={cn(
-                                  "rounded px-1.5 py-0.5 text-[11px] font-extrabold text-white",
+                                  "rounded px-1.5 py-0.5 text-xs font-semibold text-white",
                                   lead.aiScore.intent === "HOT" && "bg-destructive",
                                   lead.aiScore.intent === "WARM" && "bg-warning",
                                   lead.aiScore.intent === "COLD" && "bg-info",
@@ -1108,7 +1108,7 @@ export function LeadsView() {
                               >
                                 {lead.aiScore.score}
                               </span>
-                              <span className="text-[11px] font-semibold text-info-strong underline underline-offset-2 decoration-purple-300 group-hover/ai:decoration-purple-600">
+                              <span className="text-xs font-semibold text-info-strong underline underline-offset-2 decoration-purple-300 group-hover/ai:decoration-purple-600">
                                 {lead.aiScore.intent}
                               </span>
                             </button>
@@ -1126,7 +1126,7 @@ export function LeadsView() {
                                 type="button"
                                 title="Convert to Customer"
                                 onClick={() => setConvertLead(lead)}
-                                className="rounded p-1 text-success-strong hover:bg-success/10 hover:text-success-strong transition-colors"
+                                className="rounded p-1 text-success-strong hover:bg-success/10 hover:text-success-strong transition-colors duration-150"
                               >
                                 <UserRoundCheck className="size-4" />
                               </button>
@@ -1135,7 +1135,7 @@ export function LeadsView() {
                               type="button"
                               title="Edit Lead"
                               onClick={(e) => handleEditOpen(lead, e)}
-                              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors"
+                              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors duration-150"
                             >
                               <Pencil className="size-4" />
                             </button>
@@ -1143,7 +1143,7 @@ export function LeadsView() {
                               type="button"
                               title="Delete Lead"
                               onClick={() => handleDelete(lead.id, fullName(lead))}
-                              className="rounded p-1 text-zinc-400 hover:bg-destructive/10 hover:text-destructive transition-colors"
+                              className="rounded p-1 text-zinc-400 hover:bg-destructive/10 hover:text-destructive transition-colors duration-150"
                             >
                               <Trash2 className="size-4" />
                             </button>
@@ -1160,11 +1160,11 @@ export function LeadsView() {
           {/* Mobile Card List (below md) */}
           <div className="block md:hidden p-3 space-y-3">
             {loading ? (
-              <div className="py-12 text-center text-xs text-zinc-500 bg-white rounded-xl border border-zinc-200">
+              <div className="py-12 text-center text-xs text-zinc-500 bg-card rounded-xl border border-zinc-200">
                 Loading demand pipeline...
               </div>
             ) : pageRows.length === 0 ? (
-              <div className="py-12 text-center text-xs text-zinc-500 bg-white rounded-xl border border-zinc-200">
+              <div className="py-12 text-center text-xs text-zinc-500 bg-card rounded-xl border border-zinc-200">
                 No leads match the active filters or search criteria.
               </div>
             ) : (
@@ -1176,7 +1176,7 @@ export function LeadsView() {
                   <div
                     key={lead.id}
                     className={cn(
-                      "rounded-xl border border-zinc-200/90 bg-white p-3.5 shadow-2xs space-y-2.5 transition-all",
+                      "rounded-xl border border-zinc-200/90 bg-card p-3.5 shadow-2xs space-y-2.5 transition-colors duration-150",
                       isSelected && "border-primary/40 bg-primary/5",
                     )}
                   >
@@ -1190,7 +1190,7 @@ export function LeadsView() {
                           className="rounded border-zinc-300 text-primary focus:ring-primary size-4 cursor-pointer accent-primary shrink-0"
                         />
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-extrabold shrink-0 border border-primary/20">
+                          <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold shrink-0 border border-primary/20">
                             {initials(fullName(lead))}
                           </span>
                           <button
@@ -1201,7 +1201,7 @@ export function LeadsView() {
                             <span className="block truncate text-sm font-bold text-zinc-900 leading-tight">
                               {fullName(lead)}
                             </span>
-                            <span className="text-[11px] text-zinc-400 font-medium truncate block">
+                            <span className="text-xs text-zinc-400 font-medium truncate block">
                               {lead.company || "Individual Buyer"}
                             </span>
                           </button>
@@ -1214,7 +1214,7 @@ export function LeadsView() {
                             type="button"
                             title="Convert to Customer"
                             onClick={() => setConvertLead(lead)}
-                            className="p-1.5 text-success-strong hover:bg-success/10 rounded-lg transition-colors"
+                            className="p-1.5 text-success-strong hover:bg-success/10 rounded-lg transition-colors duration-150"
                           >
                             <UserRoundCheck className="size-4" />
                           </button>
@@ -1223,7 +1223,7 @@ export function LeadsView() {
                           type="button"
                           title="Edit Lead"
                           onClick={(e) => handleEditOpen(lead, e)}
-                          className="p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 rounded-lg transition-colors"
+                          className="p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 rounded-lg transition-colors duration-150"
                         >
                           <Pencil className="size-4" />
                         </button>
@@ -1231,7 +1231,7 @@ export function LeadsView() {
                           type="button"
                           title="Delete Lead"
                           onClick={() => handleDelete(lead.id, fullName(lead))}
-                          className="p-1.5 text-zinc-400 hover:bg-destructive/10 hover:text-destructive rounded-lg transition-colors"
+                          className="p-1.5 text-zinc-400 hover:bg-destructive/10 hover:text-destructive rounded-lg transition-colors duration-150"
                         >
                           <Trash2 className="size-4" />
                         </button>
@@ -1242,7 +1242,7 @@ export function LeadsView() {
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       <span
                         className={cn(
-                          "inline-block rounded-md px-2 py-0.5 text-[11px] font-bold border border-current/20",
+                          "inline-block rounded-md px-2 py-0.5 text-xs font-bold border border-current/20",
                           statusClass[lead.status] || "bg-zinc-100 text-zinc-700",
                         )}
                       >
@@ -1250,12 +1250,12 @@ export function LeadsView() {
                       </span>
 
                       {isDiaspora ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-strong border border-warning/20">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-bold text-warning-strong border border-warning/20">
                           <span>{lead.diasporaTag?.flag || "🌍"}</span>
                           <span>{lead.diasporaTag?.originCountry}</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success-strong border border-success/20">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success-strong border border-success/20">
                           <span>🇪🇹</span> Local
                         </span>
                       )}
@@ -1266,7 +1266,7 @@ export function LeadsView() {
                         <button
                           type="button"
                           onClick={() => setAiInsightLead(lead)}
-                          className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary border border-primary/20 hover:bg-primary/15 transition-colors"
+                          className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary border border-primary/20 hover:bg-primary/15 transition-colors duration-150"
                         >
                           <Sparkles className="size-3 text-primary" />
                           <span>Score: {lead.aiScore.score}</span>
@@ -1299,7 +1299,7 @@ export function LeadsView() {
                             <Phone className="size-3 text-zinc-400 shrink-0" />
                             <a
                               href={`tel:${lead.phone}`}
-                              className="font-mono text-zinc-700 hover:text-primary hover:underline text-[11px]"
+                              className="font-mono text-zinc-700 hover:text-primary hover:underline text-xs"
                             >
                               {lead.phone}
                             </a>
@@ -1310,7 +1310,7 @@ export function LeadsView() {
                             <Mail className="size-3 text-zinc-400 shrink-0" />
                             <a
                               href={`mailto:${lead.email}`}
-                              className="truncate text-zinc-700 hover:text-primary hover:underline text-[11px]"
+                              className="truncate text-zinc-700 hover:text-primary hover:underline text-xs"
                             >
                               {lead.email}
                             </a>
@@ -1320,7 +1320,7 @@ export function LeadsView() {
                     )}
 
                     {/* Bottom Row: Assignee */}
-                    <div className="flex items-center justify-between border-t border-zinc-100 pt-2 text-[11px] text-zinc-500">
+                    <div className="flex items-center justify-between border-t border-zinc-100 pt-2 text-xs text-zinc-500">
                       <span className="font-medium text-zinc-400">Assignee:</span>
                       <span className="font-semibold text-zinc-700">
                         {ownerName(lead)}
@@ -1369,7 +1369,7 @@ export function LeadsView() {
       {/* Create Lead Modal */}
       {createOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 shadow-xl space-y-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-card p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
                 <Plus className="size-5 text-primary" />
@@ -1461,7 +1461,7 @@ export function LeadsView() {
                   <select
                     value={form.sourceId}
                     onChange={(e) => setForm({ ...form, sourceId: e.target.value })}
-                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-white"
+                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-card"
                   >
                     <option value="">Select source...</option>
                     {sources.map((s) => (
@@ -1480,7 +1480,7 @@ export function LeadsView() {
                     onChange={(e) =>
                       setForm({ ...form, status: e.target.value as LeadStatus })
                     }
-                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-white font-medium"
+                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-card font-medium"
                   >
                     {LEAD_STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -1516,7 +1516,7 @@ export function LeadsView() {
       {/* Edit Lead Modal */}
       {editingLead ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 shadow-xl space-y-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-card p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
                 <Pencil className="size-4 text-primary" />
@@ -1612,7 +1612,7 @@ export function LeadsView() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, sourceId: e.target.value })
                     }
-                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-white"
+                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-card"
                   >
                     <option value="">Select source...</option>
                     {sources.map((s) => (
@@ -1634,7 +1634,7 @@ export function LeadsView() {
                         status: e.target.value as LeadStatus,
                       })
                     }
-                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-white font-medium"
+                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary bg-card font-medium"
                   >
                     {LEAD_STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -1734,7 +1734,7 @@ function LeadConvertModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-white p-6 shadow-xl space-y-4">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-zinc-200 bg-card p-6 shadow-xl space-y-4">
         <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
           <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
             <UserRoundCheck className="size-5 text-success-strong" />
@@ -1753,7 +1753,7 @@ function LeadConvertModal({
         </p>
         <div className="rounded-lg bg-success/10 p-3 text-xs text-success-strong border border-success/20">
           <p className="font-bold mb-1">Target Customer Details:</p>
-          <ul className="space-y-0.5 text-[11px] text-success-strong">
+          <ul className="space-y-0.5 text-xs text-success-strong">
             <li>• Name: {fullName(lead)}</li>
             <li>• Email: {lead.email || "N/A"}</li>
             <li>• Phone: {lead.phone || "N/A"}</li>
@@ -1790,7 +1790,7 @@ function AiScoringDrawer({
   if (!score) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-zinc-200 bg-white p-6 shadow-2xl animate-in slide-in-from-right duration-200 overflow-y-auto">
+    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-zinc-200 bg-card p-6 shadow-2xl animate-in slide-in-from-right duration-200 overflow-y-auto">
       <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
         <div className="flex items-center gap-2">
           <span className="text-xl">
@@ -1824,7 +1824,7 @@ function AiScoringDrawer({
           <p className="text-xs font-semibold uppercase tracking-wider text-info-strong">
             Lead Score
           </p>
-          <p className="text-3xl font-extrabold text-info-strong mt-0.5">
+          <p className="text-3xl font-semibold text-info-strong mt-0.5">
             {score.score}{" "}
             <span className="text-sm font-normal text-info-strong">/ 100</span>
           </p>
@@ -1851,7 +1851,7 @@ function AiScoringDrawer({
 
       {/* Factors */}
       <div className="mb-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+        <h3 className="text-xs font-semibold text-zinc-500 mb-2">
           AI Scoring Breakdown Factors
         </h3>
         <ul className="space-y-1.5 text-xs">
@@ -1869,7 +1869,7 @@ function AiScoringDrawer({
 
       {/* Suggested Next Action */}
       <div className="mb-5 rounded-lg bg-warning/10 p-3.5 border border-warning/20">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-warning-strong mb-1 flex items-center gap-1.5">
+        <h3 className="text-xs font-semibold text-warning-strong mb-1 flex items-center gap-1.5">
           <span>💡</span> Recommended Smart Action
         </h3>
         <p className="text-xs leading-relaxed text-warning-strong/90 font-medium">

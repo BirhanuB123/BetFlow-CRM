@@ -31,6 +31,39 @@ export const am: Dictionary = {
     salesReports: "የሽያጭ ሪፖርቶች", // TODO: review-am
     toggleNavigation: "ዝርዝሩን ክፈት/ዝጋ", // TODO: review-am
   },
+  statuses: {
+    AVAILABLE: "ክፍት", // TODO: review-am
+    ACTIVE: "ንቁ", // TODO: review-am
+    VERIFIED: "የተረጋገጠ", // TODO: review-am
+    SIGNED: "የተፈረመ", // TODO: review-am
+    COMPLETED: "የተጠናቀቀ", // TODO: review-am
+    APPROVED: "የጸደቀ", // TODO: review-am
+    PAID: "የተከፈለ", // TODO: review-am
+    WON: "የተሳካ", // TODO: review-am
+    RESERVED: "የተያዘ", // TODO: review-am
+    PENDING: "በመጠባበቅ ላይ", // TODO: review-am
+    PENDING_REVIEW: "ግምገማ በመጠባበቅ ላይ", // TODO: review-am
+    PENDING_SIGNATURE: "ፊርማ በመጠባበቅ ላይ", // TODO: review-am
+    SCHEDULED: "ተቀጥሯል", // TODO: review-am
+    QUALIFIED: "ብቁ", // TODO: review-am
+    PROPOSAL: "ሃሳብ ቀርቧል", // TODO: review-am
+    WARM_LEADS: "ቅርብ ሊዶች", // TODO: review-am
+    SOLD: "የተሸጠ", // TODO: review-am
+    CONVERTED_TO_CONTRACT: "ወደ ውል ተቀይሯል", // TODO: review-am
+    TITLE_DEED: "ካርታና ደብተር", // TODO: review-am
+    HANDOVER_KEYS: "ቁልፍ ርክክብ", // TODO: review-am
+    CANCELLED: "የተሰረዘ", // TODO: review-am
+    EXPIRED: "ጊዜው ያለፈበት", // TODO: review-am
+    REJECTED: "ተቀባይነት ያላገኘ", // TODO: review-am
+    LOST: "ያልተሳካ", // TODO: review-am
+    OVERDUE: "ጊዜው ያለፈበት ክፍያ", // TODO: review-am
+    FAILED: "አልተሳካም", // TODO: review-am
+    NEW: "አዲስ", // TODO: review-am
+    COLD_LEADS: "ቀዝቃዛ ሊዶች", // TODO: review-am
+    SITE_VISITORS: "የቦታ ጎብኚዎች", // TODO: review-am
+    OTHER: "ሌላ", // TODO: review-am
+    UNKNOWN: "ያልታወቀ", // TODO: review-am
+  },
   navSections: {
     salesPipeline: "የሽያጭና የሂደት መስመር",
     activities: "እንቅስቃሴዎች እና ቀጠሮዎች",
@@ -377,7 +410,23 @@ export const am: Dictionary = {
     dealValue: "የስምምነቱ ዋጋ",
     probability: "የመሸጥ እድል (%)",
     newDeal: "አዲስ የሽያጭ ስምምነት", // TODO: review-am
-    searchDeals: "ስምምነቶችን ይፈልጉ...", // TODO: review-am
+    searchDeals: "ስምምነቶችን ይፈልጉ…", // TODO: review-am
+    winProbability: "የመሸጥ እድል",
+    winProbShort: "እድል %", // TODO: review-am
+    forecast: "ትንበያ", // TODO: review-am
+    dropHere: "ስምምነቶችን እዚህ ይጣሉ", // TODO: review-am
+    editDeal: "ስምምነቱን አስተካክል", // TODO: review-am
+    deleteDeal: "ስምምነቱን ሰርዝ", // TODO: review-am
+    dealName: "ስምምነት", // TODO: review-am
+    customer: "ደንበኛ",
+    unit: "ክፍል", // TODO: review-am
+    value: "ዋጋ",
+    stage: "ደረጃ", // TODO: review-am
+    weightedValue: "የተመዘነ ዋጋ", // TODO: review-am
+    actions: "እርምጃዎች", // TODO: review-am
+    forecastTable: "የትንበያ ዝርዝር", // TODO: review-am
+    forecastTableHint: "እያንዳንዱ ንቁ ስምምነት ከተመዘነ ዋጋው ጋር።", // TODO: review-am
+    noneFound: "ንቁ ስምምነት የለም።", // TODO: review-am
   },
   payments: {
     title: "የባንክ ክፍያ መርሃ ግብሮች እና ደረጃዎች",

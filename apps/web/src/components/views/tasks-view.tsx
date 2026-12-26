@@ -65,7 +65,7 @@ type ApiTask = {
 type UserOption = { id: string; firstName: string; lastName: string } | null;
 
 const statusClass: Record<string, string> = {
-  TODO: "bg-slate-100 text-slate-700 border-slate-200",
+  TODO: "bg-muted text-foreground border-border",
   IN_PROGRESS:
     "bg-primary/10 text-[#233b66] border-primary/20 font-semibold",
   DONE: "bg-success/10 text-success-strong border-success/20",
@@ -74,7 +74,7 @@ const statusClass: Record<string, string> = {
 const priorityClass: Record<string, string> = {
   HIGH: "bg-destructive/10 text-destructive border-destructive/20 font-bold",
   MEDIUM: "bg-warning/10 text-warning-strong border-warning/20 font-medium",
-  LOW: "bg-slate-100 text-slate-600 border-slate-200 font-normal",
+  LOW: "bg-muted text-muted-foreground border-border font-normal",
 };
 
 const categoryLabels: Record<string, string> = {
@@ -382,16 +382,16 @@ export function TasksView() {
   return (
     <div className="space-y-6">
       {/* Top Banner / Actions Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-4 rounded-xl border border-border shadow-2xs">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-primary/10 text-[#233b66] rounded-lg">
             <ClipboardList className="size-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-foreground">
               {t("tasks.title")}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               {t("tasks.subtitle")}
             </p>
           </div>
@@ -415,42 +415,42 @@ export function TasksView() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs mb-1 font-medium">
+        <div className="bg-card p-3.5 rounded-xl border border-border shadow-2xs">
+          <div className="flex items-center justify-between text-muted-foreground text-xs mb-1 font-medium">
             <span>{t("tasks.pendingTasks")}</span>
             <Clock className="size-4 text-info-strong" />
           </div>
-          <p className="text-xl font-extrabold text-slate-900 font-mono">
+          <p className="text-xl font-semibold text-foreground font-mono">
             {metrics.open}
           </p>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs mb-1 font-medium">
+        <div className="bg-card p-3.5 rounded-xl border border-border shadow-2xs">
+          <div className="flex items-center justify-between text-muted-foreground text-xs mb-1 font-medium">
             <span>{t("tasks.priorityHigh")}</span>
             <AlertTriangle className="size-4 text-destructive" />
           </div>
-          <p className="text-xl font-extrabold text-destructive font-mono">
+          <p className="text-xl font-semibold text-destructive font-mono">
             {metrics.high}
           </p>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs mb-1 font-medium">
+        <div className="bg-card p-3.5 rounded-xl border border-border shadow-2xs">
+          <div className="flex items-center justify-between text-muted-foreground text-xs mb-1 font-medium">
             <span>{t("dashboard.openTasks")}</span>
             <Sparkles className="size-4 text-warning-strong" />
           </div>
-          <p className="text-xl font-extrabold text-warning-strong font-mono">
+          <p className="text-xl font-semibold text-warning-strong font-mono">
             {metrics.dueToday}
           </p>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs mb-1 font-medium">
+        <div className="bg-card p-3.5 rounded-xl border border-border shadow-2xs">
+          <div className="flex items-center justify-between text-muted-foreground text-xs mb-1 font-medium">
             <span>{t("tasks.completedTasks")}</span>
             <CheckCircle2 className="size-4 text-success-strong" />
           </div>
-          <p className="text-xl font-extrabold text-success-strong font-mono">
+          <p className="text-xl font-semibold text-success-strong font-mono">
             {metrics.done}
           </p>
         </div>
@@ -460,16 +460,16 @@ export function TasksView() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl border border-primary/20 bg-white p-5 shadow-xs space-y-4 animate-in fade-in slide-in-from-top-2 duration-200"
+          className="rounded-xl border border-primary/20 bg-card p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
               <Plus className="size-4 text-[#233b66]" /> Create Action Task
             </h3>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="text-slate-400 hover:text-slate-600"
+              className="text-muted-foreground hover:text-muted-foreground"
             >
               <X className="size-4" />
             </button>
@@ -477,7 +477,7 @@ export function TasksView() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Task Title *
               </label>
               <input
@@ -486,12 +486,12 @@ export function TasksView() {
                 placeholder="e.g., Prepare Pro-Forma Invoice for Abebe Tadesse"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
+                className="w-full rounded-lg border border-border px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Workflow Category
               </label>
               <select
@@ -502,7 +502,7 @@ export function TasksView() {
                     category: e.target.value as TaskCategory,
                   })
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
+                className="w-full rounded-lg border border-border px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
               >
                 {TASK_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -513,7 +513,7 @@ export function TasksView() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Priority
               </label>
               <select
@@ -524,7 +524,7 @@ export function TasksView() {
                     priority: e.target.value as TaskPriority,
                   })
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
+                className="w-full rounded-lg border border-border px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
               >
                 {TASK_PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -535,19 +535,19 @@ export function TasksView() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Due Date
               </label>
               <input
                 type="date"
                 value={form.dueDate}
                 onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
+                className="w-full rounded-lg border border-border px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Assignee
               </label>
               <select
@@ -555,7 +555,7 @@ export function TasksView() {
                 onChange={(e) =>
                   setForm({ ...form, assigneeId: e.target.value })
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
+                className="w-full rounded-lg border border-border px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
               >
                 <option value="">Unassigned</option>
                 {users.map((u) => (
@@ -567,7 +567,7 @@ export function TasksView() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-foreground mb-1">
                 Description / Notes
               </label>
               <textarea
@@ -577,12 +577,12 @@ export function TasksView() {
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
+                className="w-full rounded-lg border border-border px-3 py-2 text-xs focus:border-[#233b66] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-border">
             <Button
               type="button"
               variant="outline"
@@ -603,11 +603,11 @@ export function TasksView() {
       )}
 
       {/* Main Content Area: Filters, Bulk Bar, and Table */}
-      <section className="rounded-xl border border-slate-200/80 bg-white shadow-2xs overflow-hidden">
+      <section className="rounded-xl border border-border bg-card shadow-2xs overflow-hidden">
         {/* Filters and Controls Header */}
-        <div className="p-4 border-b border-slate-200/80 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-4 border-b border-border bg-muted flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Main Status Tabs */}
-          <div className="flex items-center gap-1 bg-slate-200/60 p-1 rounded-lg self-start">
+          <div className="flex items-center gap-1 bg-border/60 p-1 rounded-lg self-start">
             {(
               [
                 { id: "OPEN", label: t("tasks.pendingTasks") },
@@ -621,10 +621,10 @@ export function TasksView() {
                 key={tTab.id}
                 onClick={() => setFilter(tTab.id)}
                 className={cn(
-                  "px-3 py-1.5 rounded-md text-xs font-semibold transition-all",
+                  "px-3 py-1.5 rounded-md text-xs font-semibold transition-colors duration-150",
                   filter === tTab.id
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/50",
+                    ? "bg-card text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 )}
               >
                 {tTab.label}
@@ -635,20 +635,20 @@ export function TasksView() {
           {/* Search and Dropdown Filters */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="size-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+              <Search className="size-3.5 absolute left-2.5 top-2.5 text-muted-foreground" />
               <input
                 type="text"
                 placeholder={t("tasks.searchTasks")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 text-xs bg-white rounded-lg border border-slate-200 text-slate-800 focus:outline-none focus:border-[#233b66] w-40 sm:w-48"
+                className="pl-8 pr-3 py-1.5 text-xs bg-card rounded-lg border border-border text-slate-800 focus:outline-none focus:border-[#233b66] w-40 sm:w-48"
               />
             </div>
 
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-white rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-[#233b66]"
+              className="px-2.5 py-1.5 text-xs bg-card rounded-lg border border-border text-foreground focus:outline-none focus:border-[#233b66]"
             >
               <option value="ALL">{t("tasks.priority")}: {t("tasks.allTasks")}</option>
               <option value="HIGH">{t("tasks.priorityHigh")}</option>
@@ -659,7 +659,7 @@ export function TasksView() {
             <select
               value={assigneeFilter}
               onChange={(e) => setAssigneeFilter(e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-white rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-[#233b66]"
+              className="px-2.5 py-1.5 text-xs bg-card rounded-lg border border-border text-foreground focus:outline-none focus:border-[#233b66]"
             >
               <option value="ALL">{t("tasks.assignee")}: {t("tasks.allTasks")}</option>
               <option value="UNASSIGNED">{t("dashboard.unassigned")}</option>
@@ -684,7 +684,7 @@ export function TasksView() {
                 size="xs"
                 variant="outline"
                 onClick={() => void handleBulkStatusChange("DONE")}
-                className="bg-white hover:bg-success/10 hover:text-success-strong border-slate-300 text-slate-700 text-[11px]"
+                className="bg-card hover:bg-success/10 hover:text-success-strong border-border text-foreground text-xs"
               >
                 Mark Selected Done
               </Button>
@@ -692,7 +692,7 @@ export function TasksView() {
                 size="xs"
                 variant="outline"
                 onClick={() => void handleBulkDelete()}
-                className="bg-white hover:bg-destructive/10 hover:text-destructive border-slate-300 text-destructive text-[11px]"
+                className="bg-card hover:bg-destructive/10 hover:text-destructive border-border text-destructive text-xs"
               >
                 <Trash2 className="size-3 mr-1" /> {t("actions.delete")}
               </Button>
@@ -708,24 +708,24 @@ export function TasksView() {
         )}
 
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-500">
+          <div className="p-8 text-center text-xs text-muted-foreground">
             Loading tasks…
           </div>
         ) : visible.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-500">
+          <div className="p-12 text-center text-xs text-muted-foreground">
             {t("tasks.noTasksFound")}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
-              <thead className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200">
+              <thead className="bg-muted text-muted-foreground font-semibold border-b border-border">
                 <tr>
                   <th className="px-4 py-3 w-10 text-center">
                     <input
                       type="checkbox"
                       checked={allVisibleSelected}
                       onChange={toggleSelectAll}
-                      className="rounded border-slate-300 text-primary focus:ring-primary"
+                      className="rounded border-border text-primary focus:ring-primary"
                     />
                   </th>
                   <th className="px-5 py-3">{t("tasks.taskTitle")}</th>
@@ -736,7 +736,7 @@ export function TasksView() {
                   <th className="px-5 py-3 text-right">{t("actions.status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {visible.map((task) => {
                   const CategoryIcon =
                     (task.category && categoryIcons[task.category]) ||
@@ -747,7 +747,7 @@ export function TasksView() {
                     <tr
                       key={task.id}
                       className={cn(
-                        "hover:bg-slate-50/70 transition-colors",
+                        "hover:bg-muted transition-colors duration-150",
                         isSelected && "bg-primary/10",
                       )}
                     >
@@ -756,27 +756,27 @@ export function TasksView() {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelectOne(task.id)}
-                          className="rounded border-slate-300 text-primary focus:ring-primary"
+                          className="rounded border-border text-primary focus:ring-primary"
                         />
                       </td>
 
                       <td className="px-5 py-3 max-w-xs sm:max-w-md truncate">
                         <div className="flex items-start gap-2.5">
-                          <div className="p-1.5 rounded-md bg-slate-100 text-slate-600 mt-0.5 shrink-0">
+                          <div className="p-1.5 rounded-md bg-muted text-muted-foreground mt-0.5 shrink-0">
                             <CategoryIcon className="size-3.5" />
                           </div>
                           <div className="truncate">
                             <p
                               className={cn(
-                                "font-semibold text-slate-900 truncate",
+                                "font-semibold text-foreground truncate",
                                 task.status === "DONE" &&
-                                  "line-through text-slate-400",
+                                  "line-through text-muted-foreground",
                               )}
                             >
                               {task.title}
                             </p>
                             {task.category && (
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-xs text-muted-foreground">
                                 {categoryLabels[task.category] || task.category}
                               </p>
                             )}
@@ -786,14 +786,14 @@ export function TasksView() {
 
                       <td className="px-5 py-3">
                         {task.assignee ? (
-                          <div className="flex items-center gap-1.5 text-slate-700">
-                            <User className="size-3.5 text-slate-400" />
+                          <div className="flex items-center gap-1.5 text-foreground">
+                            <User className="size-3.5 text-muted-foreground" />
                             <span>
                               {task.assignee.firstName} {task.assignee.lastName}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic">
+                          <span className="text-muted-foreground italic">
                             Unassigned
                           </span>
                         )}
@@ -802,7 +802,7 @@ export function TasksView() {
                       <td className="px-5 py-3">
                         <span
                           className={cn(
-                            "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] border",
+                            "inline-flex items-center rounded-md px-2 py-0.5 text-xs border",
                             priorityClass[task.priority || "LOW"],
                           )}
                         >
@@ -810,7 +810,7 @@ export function TasksView() {
                         </span>
                       </td>
 
-                      <td className="px-5 py-3 text-slate-600 font-mono">
+                      <td className="px-5 py-3 text-muted-foreground font-mono">
                         {fmtDate(task.dueDate)}
                       </td>
 
@@ -821,9 +821,9 @@ export function TasksView() {
                             void changeStatus(task.id, e.target.value)
                           }
                           className={cn(
-                            "rounded-md border px-2 py-0.5 text-[11px] font-medium outline-none cursor-pointer",
+                            "rounded-md border px-2 py-0.5 text-xs font-medium outline-none cursor-pointer",
                             statusClass[task.status] ||
-                              "bg-slate-100 text-slate-700",
+                              "bg-muted text-foreground",
                           )}
                           aria-label={`Status for ${task.title}`}
                         >
@@ -843,7 +843,7 @@ export function TasksView() {
                               onClick={() =>
                                 void changeStatus(task.id, "DONE")
                               }
-                              className="h-7 text-[11px] px-2 shadow-2xs font-medium"
+                              className="h-7 text-xs px-2 shadow-2xs font-medium"
                             >
                               Mark Done
                             </Button>
@@ -852,7 +852,7 @@ export function TasksView() {
                           <button
                             type="button"
                             onClick={(e) => void handleDeleteSingle(task.id, e)}
-                            className="rounded p-1.5 text-slate-400 hover:bg-destructive/10 hover:text-destructive transition-colors"
+                            className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors duration-150"
                             title="Delete task"
                           >
                             <Trash2 className="size-3.5" />
@@ -866,7 +866,7 @@ export function TasksView() {
             </table>
           </div>
         )}
-        <div className="border-t border-slate-200 px-5 py-2.5 text-xs text-slate-500">
+        <div className="border-t border-border px-5 py-2.5 text-xs text-muted-foreground">
           {loading
             ? "Loading…"
             : `Total Tasks: ${visible.length} ${visible.length !== tasks.length ? `(Filtered from ${tasks.length})` : ""}`}

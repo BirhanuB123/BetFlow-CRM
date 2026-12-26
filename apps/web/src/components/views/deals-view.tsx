@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { CrmTable } from "@/components/tables/crm-table";
+import { AvatarName } from "@/components/ui/avatar";
 import { MoveStageMenu } from "@/components/workspace/move-stage-menu";
 import { Button } from "@/components/ui/button";
 import { StatCard, StatRow } from "@/components/ui/stat-card";
@@ -57,10 +58,10 @@ function StageAge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+        "inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-semibold tabular-nums",
         isStale
           ? "border-destructive/30 bg-destructive/10 text-destructive"
-          : "border-slate-200 bg-slate-50 text-slate-500",
+          : "border-border bg-muted text-muted-foreground",
       )}
       title={
         isStale ? t("pipeline.staleHint") : t("pipeline.daysInStageHint")
@@ -316,16 +317,16 @@ export function DealsView() {
       {/* Edit Deal Modal */}
       {editingDeal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <Pencil className="size-4 text-primary" />
                 Edit Deal Opportunity
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingDeal(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
               >
                 <X className="size-4" />
               </button>
@@ -333,7 +334,7 @@ export function DealsView() {
 
             <form onSubmit={handleUpdateDeal} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Opportunity Name *
                 </label>
                 <input
@@ -343,12 +344,12 @@ export function DealsView() {
                     setEditingDeal({ ...editingDeal, name: e.target.value })
                   }
                   placeholder="e.g. Saron Taddesse - Penthouse Deal"
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Deal Value Amount ({currentCurrency()}) *
                 </label>
                 <input
@@ -361,12 +362,12 @@ export function DealsView() {
                     setEditingDeal({ ...editingDeal, value: e.target.value })
                   }
                   placeholder="Payment / deal value amount"
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary font-mono font-bold text-primary"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary font-mono font-bold text-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Associated Client / Customer *
                 </label>
                 <select
@@ -379,7 +380,7 @@ export function DealsView() {
                       customerId: e.target.value,
                     })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
                 >
                   <option value="">Select customer…</option>
                   {customers.map((customer) => (
@@ -391,7 +392,7 @@ export function DealsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Pipeline Stage *
                 </label>
                 <select
@@ -404,7 +405,7 @@ export function DealsView() {
                       stageId: e.target.value,
                     })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
                 >
                   <option value="">Select stage…</option>
                   {stages.map((stage) => (
@@ -415,7 +416,7 @@ export function DealsView() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -460,15 +461,15 @@ export function DealsView() {
       </StatRow>
 
       {/* Toolbar: Search + View Toggle + Action */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <label className="flex h-9 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-slate-500 sm:w-80">
-          <Search className="size-4 shrink-0 text-slate-400" />
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-card px-3 text-muted-foreground sm:w-80">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             aria-label="Search deals"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by deal or customer name…"
-            className="w-full bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent text-xs text-slate-800 outline-none placeholder:text-muted-foreground"
           />
         </label>
 
@@ -492,14 +493,14 @@ export function DealsView() {
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="grid gap-3.5 rounded-xl border border-primary/10 bg-primary/5 p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
+          className="grid gap-3.5 rounded-xl border border-primary/10 bg-primary/5 p-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           <input
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Deal Opportunity Name *"
-            className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+            className="h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
           />
           <input
             required
@@ -509,14 +510,14 @@ export function DealsView() {
             value={form.value}
             onChange={(e) => setForm({ ...form, value: e.target.value })}
             placeholder={`Deal Value (${currentCurrency()}) *`}
-            className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+            className="h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
           />
           <select
             required
             aria-label="Customer option"
             value={form.customerId}
             onChange={(e) => setForm({ ...form, customerId: e.target.value })}
-            className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+            className="h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
           >
             <option value="">Select customer…</option>
             {customers.map((customer) => (
@@ -530,7 +531,7 @@ export function DealsView() {
             aria-label="Stage option"
             value={form.stageId}
             onChange={(e) => setForm({ ...form, stageId: e.target.value })}
-            className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+            className="h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
           >
             <option value="">Select stage…</option>
             {stages.map((stage) => (
@@ -582,28 +583,34 @@ export function DealsView() {
                       setDraggingDealId(null);
                     }
                   }}
-                  className="w-full md:w-72 md:min-w-72 md:shrink-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 flex flex-col shadow-xs"
+                  className="flex w-full flex-col rounded-xl border border-border bg-muted p-3 md:w-72 md:min-w-72 md:shrink-0"
                 >
-                  {/* Stage Header */}
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3 px-1">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
-                          {stage.name}
-                        </h2>
-                        <span className="inline-flex items-center justify-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
-                          {stageDeals.length}
-                        </span>
-                      </div>
-                      <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                        Win prob:{" "}
-                        <span className="font-semibold text-slate-700">
+                  {/* Stage header: the name, how many, and how much. The total
+                      sits on its own line — beside the name it squeezed the
+                      stage down to "Offer and negot…" in a 288px column. */}
+                  <div className="mb-3 border-b border-border px-1 pb-2.5">
+                    <div className="flex items-center gap-2">
+                      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+                        {stage.name}
+                      </h2>
+                      <span
+                        data-numeric
+                        className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-primary"
+                      >
+                        {stageDeals.length}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex items-baseline justify-between gap-2">
+                      <p className="min-w-0 truncate text-xs text-muted-foreground">
+                        {t("deals.winProbability")}{" "}
+                        <span data-numeric className="font-medium text-foreground">
                           {stage.probability}%
                         </span>
                       </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xs font-bold text-primary block">
+                      <span
+                        data-numeric
+                        className="shrink-0 text-sm font-semibold whitespace-nowrap text-foreground"
+                      >
                         {formatValue(stageTotalVal)}
                       </span>
                     </div>
@@ -621,19 +628,24 @@ export function DealsView() {
                             setDraggingDealId(deal.id);
                           }}
                           className={cn(
-                            "group relative rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-primary/30 hover:shadow-md cursor-grab active:cursor-grabbing",
+                            "group relative cursor-grab rounded-xl border border-border bg-card p-3.5 transition-colors duration-150 hover:border-brand-100 active:cursor-grabbing",
                             draggingDealId === deal.id &&
-                              "opacity-50 border-dashed border-primary",
+                              "border-dashed border-primary opacity-50",
                           )}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <GripVertical className="size-4 text-slate-300 group-hover:text-primary/80 shrink-0" />
-                              <h3 className="font-bold text-slate-900 text-xs truncate">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <GripVertical
+                                className="size-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                              <h3 className="truncate text-sm font-semibold text-foreground">
                                 {deal.name}
                               </h3>
                             </div>
-                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            {/* Always visible: these were revealed on hover,
+                                which never happens on a phone. */}
+                            <div className="flex items-center gap-1">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -645,43 +657,55 @@ export function DealsView() {
                                     stageId: deal.stage.id,
                                   })
                                 }
-                                className="text-slate-400 hover:text-primary p-0.5 cursor-pointer"
-                                title="Edit deal details & payment amount"
-                                aria-label="Edit deal"
+                                className="cursor-pointer p-0.5 text-muted-foreground transition-colors duration-150 hover:text-primary"
+                                title={t("deals.editDeal")}
+                                aria-label={t("deals.editDeal")}
                               >
-                                <Pencil className="size-3.5" />
+                                <Pencil className="size-3.5" aria-hidden="true" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteDeal(deal.id)}
-                                className="text-slate-400 hover:text-destructive p-0.5 cursor-pointer"
-                                title="Delete deal"
-                                aria-label="Delete deal"
+                                className="cursor-pointer p-0.5 text-muted-foreground transition-colors duration-150 hover:text-danger"
+                                title={t("deals.deleteDeal")}
+                                aria-label={t("deals.deleteDeal")}
                               >
-                                <Trash2 className="size-3.5" />
+                                <Trash2 className="size-3.5" aria-hidden="true" />
                               </button>
                             </div>
                           </div>
 
-                          <p className="mt-2 text-xs text-slate-600 font-medium">
-                            👤 {deal.customer.firstName}{" "}
-                            {deal.customer.lastName}
+                          <p className="mt-2 truncate text-xs text-muted-foreground">
+                            {deal.customer.firstName} {deal.customer.lastName}
                             {deal.unit
-                              ? ` · 🏢 Unit ${deal.unit.unitNumber}`
+                              ? ` · ${t("deals.unit")} ${deal.unit.unitNumber}`
                               : ""}
                           </p>
 
-                          <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
-                            <span className="font-extrabold text-primary">
+                          {/* Stacked, not side by side: in a 288px column the
+                              two amounts competed, the deal value broke across
+                              lines and the forecast lost its own label, leaving
+                              two unlabelled numbers. */}
+                          <div className="mt-3.5 border-t border-border pt-2.5">
+                            <p
+                              data-numeric
+                              className="text-sm font-semibold whitespace-nowrap text-foreground"
+                            >
                               {formatValue(deal.value)}
-                            </span>
-                            <span className="text-[11px] font-semibold text-success-strong bg-success/10 border border-success/20 px-1.5 py-0.5 rounded">
-                              {Math.round(
-                                (Number(deal.value) || 0) *
-                                  (stage.probability / 100),
-                              )}{" "}
-                              forecast
-                            </span>
+                            </p>
+                            {/* A derived projection, not a status, so it does
+                                not borrow the success colour. */}
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              <span data-numeric>
+                                {formatValue(
+                                  Math.round(
+                                    (Number(deal.value) || 0) *
+                                      (stage.probability / 100),
+                                  ),
+                                )}
+                              </span>{" "}
+                              {t("deals.forecast")}
+                            </p>
                           </div>
 
                           {/* How long this deal has sat here. Dragging is
@@ -705,8 +729,8 @@ export function DealsView() {
                         </article>
                       ))
                     ) : (
-                      <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/50 p-4 text-center text-xs font-medium text-slate-400">
-                        Drop deals here
+                      <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                        {t("deals.dropHere")}
                       </div>
                     )}
                   </div>
@@ -716,51 +740,58 @@ export function DealsView() {
           </div>
 
           {/* Opportunity Table View */}
-          <section className="mt-6 rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
-            <div className="border-b border-slate-200 bg-slate-50/70 p-4">
-              <h2 className="text-sm font-bold text-slate-900">
-                Opportunities Forecast Audit Table
+          <section className="mt-6 overflow-hidden rounded-xl border border-border bg-card">
+            <div className="border-b border-border p-5">
+              <h2 className="text-sm font-semibold text-foreground">
+                {t("deals.forecastTable")}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Detailed financial breakdown of active sales opportunities.
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {t("deals.forecastTableHint")}
               </p>
             </div>
             {filteredDeals.length === 0 ? (
-              <p className="p-8 text-center text-xs text-slate-500 font-medium">
-                No active opportunities found.
+              <p className="p-8 text-center text-sm text-muted-foreground">
+                {t("deals.noneFound")}
               </p>
             ) : (
               <CrmTable
+                numericColumns={[3, 5, 6]}
                 columns={[
-                  "Opportunity Name",
-                  "Customer Account",
-                  "Unit Linked",
-                  "Raw Value",
-                  "Stage",
-                  "Win Prob %",
-                  "Weighted Value",
-                  "Actions",
+                  t("deals.dealName"),
+                  t("deals.customer"),
+                  t("deals.unit"),
+                  t("deals.value"),
+                  t("deals.stage"),
+                  t("deals.winProbShort"),
+                  t("deals.weightedValue"),
+                  t("deals.actions"),
                 ]}
                 rows={filteredDeals.map((deal) => {
                   const val = Number(deal.value) || 0;
                   const weighted = Math.round(
                     val * ((deal.stage?.probability ?? 0) / 100),
                   );
+                  const customerName =
+                    `${deal.customer?.firstName ?? ""} ${deal.customer?.lastName ?? ""}`.trim();
                   return [
-                    <span key="name" className="font-bold text-primary">
+                    <span key="name" className="font-medium text-primary">
                       {deal.name}
                     </span>,
-                    `${deal.customer?.firstName ?? ""} ${deal.customer?.lastName ?? ""}`,
-                    deal.unit ? `Unit ${deal.unit.unitNumber}` : "—",
+                    customerName ? (
+                      <AvatarName key="customer" name={customerName} />
+                    ) : (
+                      "—"
+                    ),
+                    deal.unit ? `${t("deals.unit")} ${deal.unit.unitNumber}` : "—",
                     formatValue(deal.value),
                     <span
                       key="stage"
-                      className="inline-flex items-center rounded-md bg-primary/10 border border-primary/10 px-2 py-0.5 text-xs font-bold text-primary"
+                      className="inline-flex items-center rounded-full border border-brand-100 bg-brand-50 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-primary"
                     >
                       {deal.stage?.name}
                     </span>,
                     `${deal.stage?.probability ?? 0}%`,
-                    <span key="weighted" className="font-bold text-success-strong">
+                    <span key="weighted" className="font-medium text-foreground">
                       {formatValue(weighted)}
                     </span>,
                     <div key="actions" className="flex items-center gap-2">
@@ -775,17 +806,18 @@ export function DealsView() {
                             stageId: deal.stage?.id ?? "",
                           })
                         }
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-700 hover:border-primary/30 hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-brand-50 hover:text-primary"
                       >
-                        <Pencil className="size-3" />
-                        <span>Edit</span>
+                        <Pencil className="size-3" aria-hidden="true" />
+                        <span>{t("actions.edit")}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteDeal(deal.id)}
-                        className="inline-flex items-center gap-1 rounded-md border border-destructive/20 bg-destructive/10 px-2 py-1 text-xs font-bold text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                        aria-label={t("deals.deleteDeal")}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-danger/20 bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger transition-colors duration-150 hover:bg-danger/20"
                       >
-                        <Trash2 className="size-3" />
+                        <Trash2 className="size-3" aria-hidden="true" />
                       </button>
                     </div>,
                   ];

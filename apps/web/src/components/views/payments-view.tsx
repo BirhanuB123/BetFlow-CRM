@@ -207,7 +207,7 @@ export function PaymentsView() {
   return (
     <div className="space-y-6">
       {/* Header & Action Controls */}
-      <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+      <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -215,10 +215,10 @@ export function PaymentsView() {
                 <Coins className="size-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-foreground">
                   Payment Collection & Milestone Schedules
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Track buyer construction installment milestones, log bank receipts, and verify collections.
                 </p>
               </div>
@@ -226,15 +226,15 @@ export function PaymentsView() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="flex items-center rounded-lg border border-border bg-muted p-1">
               <button
                 type="button"
                 onClick={() => setActiveTab("SCHEDULES")}
                 className={cn(
-                  "rounded-md px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                  "rounded-md px-3 py-1 text-xs font-bold transition-colors duration-150 cursor-pointer",
                   activeTab === "SCHEDULES"
-                    ? "bg-white text-[#233b66] shadow-xs"
-                    : "text-slate-600 hover:text-slate-900",
+                    ? "bg-card text-[#233b66]"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 Milestone Schedules
@@ -243,10 +243,10 @@ export function PaymentsView() {
                 type="button"
                 onClick={() => setActiveTab("LOGS")}
                 className={cn(
-                  "rounded-md px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                  "rounded-md px-3 py-1 text-xs font-bold transition-colors duration-150 cursor-pointer",
                   activeTab === "LOGS"
-                    ? "bg-white text-[#233b66] shadow-xs"
-                    : "text-slate-600 hover:text-slate-900",
+                    ? "bg-card text-[#233b66]"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 Payment Receipts Log ({payments.length})
@@ -258,7 +258,7 @@ export function PaymentsView() {
                 setSelectedScheduleId(null);
                 setShowPaymentForm(true);
               }}
-              className="h-9.5 font-semibold text-xs px-4 shadow-sm gap-1.5"
+              className="h-9.5 font-semibold text-xs px-4 gap-1.5"
             >
               <Plus className="size-4" />
               Record Payment
@@ -270,16 +270,16 @@ export function PaymentsView() {
       {/* Record Payment Form / Modal */}
       {showPaymentForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <Receipt className="size-5 text-success-strong" />
                 Record Buyer Payment Receipt
               </h3>
               <button
                 type="button"
                 onClick={() => setShowPaymentForm(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
               >
                 <X className="size-4" />
               </button>
@@ -287,7 +287,7 @@ export function PaymentsView() {
 
             <form onSubmit={handleRecordPayment} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Sales Contract / Buyer *
                 </label>
                 <select
@@ -296,7 +296,7 @@ export function PaymentsView() {
                   onChange={(e) =>
                     setForm({ ...form, contractId: e.target.value })
                   }
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-success"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-success"
                 >
                   <option value="">Select buyer contract…</option>
                   {contracts.map((c) => (
@@ -310,7 +310,7 @@ export function PaymentsView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Amount Received (ETB) *
                   </label>
                   <input
@@ -323,12 +323,12 @@ export function PaymentsView() {
                       setForm({ ...form, amount: e.target.value })
                     }
                     placeholder="Payment amount"
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-extrabold text-success-strong outline-none focus:border-success"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-success-strong outline-none focus:border-success"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Payment Method *
                   </label>
                   <select
@@ -337,7 +337,7 @@ export function PaymentsView() {
                     onChange={(e) =>
                       setForm({ ...form, method: e.target.value })
                     }
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-success"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-success"
                   >
                     {Object.entries(methodLabels).map(([key, label]) => (
                       <option key={key} value={key}>
@@ -349,7 +349,7 @@ export function PaymentsView() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Bank Reference / Receipt #
                 </label>
                 <input
@@ -359,12 +359,12 @@ export function PaymentsView() {
                     setForm({ ...form, receiptNumber: e.target.value })
                   }
                   placeholder="e.g. CBE-FT2026-00123"
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-success font-mono"
+                  className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-success font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Payment Notes / Remittance Details
                 </label>
                 <textarea
@@ -374,11 +374,11 @@ export function PaymentsView() {
                     setForm({ ...form, notes: e.target.value })
                   }
                   placeholder="Bank deposit confirmation, teller notes..."
-                  className="w-full rounded-lg border border-slate-300 p-2.5 text-xs outline-none focus:border-success"
+                  className="w-full rounded-lg border border-border p-2.5 text-xs outline-none focus:border-success"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -409,7 +409,7 @@ export function PaymentsView() {
 
       {/* Main Content Area */}
       {activeTab === "SCHEDULES" ? (
-        <section className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+        <section className="rounded-xl border border-border bg-card overflow-hidden">
           {loading ? (
             <TableSkeleton rows={5} cols={6} />
           ) : schedules.length === 0 ? (
@@ -422,7 +422,7 @@ export function PaymentsView() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/70 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+                <thead className="border-b border-border bg-muted text-foreground font-bold uppercase tracking-wider text-xs">
                   <tr>
                     <th className="px-4 py-3">Milestone Name</th>
                     <th className="px-4 py-3">Buyer & Unit</th>
@@ -433,7 +433,7 @@ export function PaymentsView() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
+                <tbody className="divide-y divide-border font-medium">
                   {schedules.map((sched) => {
                     const total = Number(sched.amount) || 0;
                     const paid = Number(sched.paidAmount) || 0;
@@ -442,15 +442,15 @@ export function PaymentsView() {
                     return (
                       <tr
                         key={sched.id}
-                        className="transition-colors hover:bg-slate-50/80 group"
+                        className="transition-colors duration-150 hover:bg-muted group"
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success-strong font-extrabold text-[11px]">
+                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success-strong font-semibold text-xs">
                               {sched.percentage}%
                             </span>
                             <div>
-                              <p className="font-extrabold text-slate-900">
+                              <p className="font-semibold text-foreground">
                                 {milestoneLabels[sched.milestoneName] ||
                                   sched.milestoneName}
                               </p>
@@ -462,28 +462,28 @@ export function PaymentsView() {
                           <div>
                             <Link
                               href={`/customers/${sched.contract.customer.id}`}
-                              className="font-bold text-slate-900 hover:text-[#233b66] hover:underline"
+                              className="font-bold text-foreground hover:text-[#233b66] hover:underline"
                             >
                               {sched.contract.customer.firstName}{" "}
                               {sched.contract.customer.lastName}
                             </Link>
-                            <p className="text-[10px] text-slate-400">
+                            <p className="text-xs text-muted-foreground">
                               Unit {sched.contract.unit.unitNumber}
                             </p>
                           </div>
                         </td>
 
-                        <td className="px-4 py-3 font-extrabold text-slate-900">
+                        <td className="px-4 py-3 font-semibold text-foreground">
                           {formatCurrency(sched.amount)}
                         </td>
 
                         <td className="px-4 py-3">
                           <div>
-                            <span className="font-extrabold text-success-strong block">
+                            <span className="font-semibold text-success-strong block">
                               {formatCurrency(paid)} paid
                             </span>
                             {rem > 0 && (
-                              <span className="text-[10px] text-destructive font-semibold">
+                              <span className="text-xs text-destructive font-semibold">
                                 {formatCurrency(rem)} remaining
                               </span>
                             )}
@@ -492,11 +492,11 @@ export function PaymentsView() {
 
                         <td className="px-4 py-3">
                           <div>
-                            <span className="font-semibold text-slate-900 block">
+                            <span className="font-semibold text-foreground block">
                               {fmtDate(sched.dueDate)}
                             </span>
                             {sched.isOverGrace && (
-                              <span className="text-[10px] text-destructive font-bold flex items-center gap-0.5">
+                              <span className="text-xs text-destructive font-bold flex items-center gap-0.5">
                                 <AlertTriangle className="size-3" />
                                 Overdue (+{sched.lateDaysAfterGrace}d)
                               </span>
@@ -508,7 +508,7 @@ export function PaymentsView() {
                           <span
                             className={cn(
                               "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-bold shadow-2xs uppercase tracking-wider",
-                              statusClass[sched.status] || "bg-slate-100 text-slate-700",
+                              statusClass[sched.status] || "bg-muted text-foreground",
                             )}
                           >
                             {sched.status}
@@ -520,7 +520,7 @@ export function PaymentsView() {
                             <Button
                               size="xs"
                               onClick={() => openDepositModalForSchedule(sched)}
-                              className="h-7 text-[11px] px-2.5 shadow-2xs gap-1"
+                              className="h-7 text-xs px-2.5 shadow-2xs gap-1"
                             >
                               <Plus className="size-3" />
                               Log Payment
@@ -537,7 +537,7 @@ export function PaymentsView() {
         </section>
       ) : (
         /* LOGS TAB */
-        <section className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+        <section className="rounded-xl border border-border bg-card overflow-hidden">
           {loading ? (
             <TableSkeleton rows={5} cols={5} />
           ) : payments.length === 0 ? (
@@ -550,7 +550,7 @@ export function PaymentsView() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/70 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+                <thead className="border-b border-border bg-muted text-foreground font-bold uppercase tracking-wider text-xs">
                   <tr>
                     <th className="px-4 py-3">Receipt / Ref #</th>
                     <th className="px-4 py-3">Buyer & Unit</th>
@@ -560,7 +560,7 @@ export function PaymentsView() {
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
+                <tbody className="divide-y divide-border font-medium">
                   {payments.map((p) => {
                     const buyer =
                       p.contract?.customer || p.reservation?.customer;
@@ -568,14 +568,14 @@ export function PaymentsView() {
                       p.contract?.unit || p.reservation?.unit;
 
                     return (
-                      <tr key={p.id} className="hover:bg-slate-50/80">
+                      <tr key={p.id} className="hover:bg-muted">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success-strong font-extrabold text-[11px]">
+                            <span className="flex size-7 items-center justify-center rounded-lg bg-success/10 text-success-strong font-semibold text-xs">
                               💳
                             </span>
                             <div>
-                              <p className="font-extrabold text-slate-900 font-mono">
+                              <p className="font-semibold text-foreground font-mono">
                                 {p.receiptNumber || `REC-${p.id.slice(0, 8)}`}
                               </p>
                             </div>
@@ -585,29 +585,29 @@ export function PaymentsView() {
                         <td className="px-4 py-3">
                           {buyer ? (
                             <div>
-                              <p className="font-bold text-slate-900">
+                              <p className="font-bold text-foreground">
                                 {buyer.firstName} {buyer.lastName}
                               </p>
                               {unit && (
-                                <p className="text-[10px] text-slate-400">
+                                <p className="text-xs text-muted-foreground">
                                   Unit {unit.unitNumber}
                                 </p>
                               )}
                             </div>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-muted-foreground">—</span>
                           )}
                         </td>
 
-                        <td className="px-4 py-3 font-extrabold text-success-strong">
+                        <td className="px-4 py-3 font-semibold text-success-strong">
                           {formatCurrency(p.amount)}
                         </td>
 
-                        <td className="px-4 py-3 text-slate-700 text-[11px]">
+                        <td className="px-4 py-3 text-foreground text-xs">
                           {methodLabels[p.method] || p.method}
                         </td>
 
-                        <td className="px-4 py-3 text-slate-600">
+                        <td className="px-4 py-3 text-muted-foreground">
                           {fmtDate(p.date)}
                         </td>
 

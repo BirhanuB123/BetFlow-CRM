@@ -117,7 +117,7 @@ function FilterField({
     <div className="flex flex-col gap-1">
       <label
         htmlFor={htmlFor}
-        className="text-[10px] font-semibold uppercase tracking-wide text-slate-400"
+        className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
       >
         {label}
       </label>
@@ -374,7 +374,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
       />
 
       {/* Top Header & View Mode Selector */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card p-4 rounded-xl border border-border shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant={viewMode === "STACKING_PLAN" ? "default" : "outline"}
@@ -412,7 +412,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
           <span
             className={cn(
               "flex items-center gap-1",
-              liveConnected ? "text-success-strong" : "text-slate-400",
+              liveConnected ? "text-success-strong" : "text-muted-foreground",
             )}
             title={
               liveConnected
@@ -423,7 +423,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
             <span
               className={cn(
                 "size-2 rounded-full",
-                liveConnected ? "bg-success animate-pulse" : "bg-slate-300",
+                liveConnected ? "bg-success animate-pulse" : "bg-brand-100",
               )}
               aria-hidden
             />
@@ -435,12 +435,12 @@ export function UnitsView({ projectId }: UnitsViewProps) {
       </div>
 
       {/* Filters: budget, type, area, floor and status */}
-      <div className="rounded-xl border border-slate-200/80 bg-white p-3 shadow-2xs">
+      <div className="rounded-xl border border-border bg-card p-3 shadow-2xs">
         <div className="flex flex-wrap items-end gap-2.5">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {t("unitFilters.title")}
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+              <span className="rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
                 {activeFilterCount}
               </span>
             )}
@@ -454,7 +454,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               inputMode="numeric"
               value={maxBudget}
               onChange={(e) => setMaxBudget(e.target.value)}
-              className="h-8 w-28 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-8 w-28 rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
           </FilterField>
 
@@ -463,7 +463,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               id="f-type"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-8 rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             >
               <option value="ALL">{t("unitFilters.allTypes")}</option>
               {typeOptions.map((type) => (
@@ -482,7 +482,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               inputMode="numeric"
               value={minArea}
               onChange={(e) => setMinArea(e.target.value)}
-              className="h-8 w-20 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-8 w-20 rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
           </FilterField>
 
@@ -494,7 +494,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               inputMode="numeric"
               value={maxArea}
               onChange={(e) => setMaxArea(e.target.value)}
-              className="h-8 w-20 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-8 w-20 rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
           </FilterField>
 
@@ -503,7 +503,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               id="f-floor"
               value={floorFilter}
               onChange={(e) => setFloorFilter(e.target.value)}
-              className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-8 rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             >
               <option value="ALL">{t("unitFilters.allFloors")}</option>
               {floorOptions.map((floor) => (
@@ -519,7 +519,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               id="f-status"
               value={filter}
               onChange={(e) => setFilter(e.target.value as UnitStatus | "ALL")}
-              className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-8 rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             >
               <option value="ALL">{t("unitFilters.allStatuses")}</option>
               {UNIT_STATUSES.map((s) => (
@@ -534,13 +534,13 @@ export function UnitsView({ projectId }: UnitsViewProps) {
             <button
               type="button"
               onClick={clearFilters}
-              className="h-8 rounded-lg border border-slate-300 px-2.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              className="h-8 rounded-lg border border-border px-2.5 text-xs font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
               {t("unitFilters.clear")}
             </button>
           )}
 
-          <span className="ml-auto text-[11px] font-semibold text-slate-500 tabular-nums">
+          <span className="ml-auto text-xs font-semibold text-muted-foreground tabular-nums">
             {visible.length} {t("unitFilters.resultCount")}
           </span>
         </div>
@@ -560,19 +560,19 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               <CardSkeleton count={3} />
             </div>
           ) : stackingPlan.length === 0 ? (
-            <div className="p-12 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200/80">
+            <div className="p-12 text-center text-xs text-muted-foreground bg-card rounded-xl border border-border">
               No building stacking data available for this selection.
             </div>
           ) : (
             stackingPlan.map((b) => (
               <div
                 key={b.id}
-                className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-2xs"
+                className="rounded-xl border border-border bg-card p-5 shadow-2xs"
               >
-                <div className="mb-4 flex flex-col gap-2 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mb-4 flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-slate-900">
+                      <h3 className="text-base font-bold text-foreground">
                         {b.name}
                       </h3>
                       {b.project?.stageInfo && (
@@ -581,11 +581,11 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       Project: {b.project?.name || "Main Tower"} · Floor-by-Floor Unit Elevation Matrix
                     </p>
                   </div>
-                  <span className="rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                  <span className="rounded-md bg-muted px-3 py-1 text-xs font-semibold text-foreground">
                     {b.floors.length} Floors
                   </span>
                 </div>
@@ -595,9 +595,9 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                   {b.floors.map((f) => (
                     <div
                       key={f.id}
-                      className="flex flex-col gap-2 rounded-lg border border-slate-100 bg-slate-50/50 p-3 sm:flex-row sm:items-center"
+                      className="flex flex-col gap-2 rounded-lg border border-border bg-muted p-3 sm:flex-row sm:items-center"
                     >
-                      <div className="w-28 shrink-0 text-xs font-bold text-slate-700">
+                      <div className="w-28 shrink-0 text-xs font-bold text-foreground">
                         {f.name || `Floor ${f.floorNumber}`}
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5">
@@ -609,10 +609,10 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                             key={u.id}
                             aria-label={`Unit ${u.unitNumber}, ${u.type}, ${u.status.toLowerCase()}, ${formatPrice(u.price)}`}
                             className={cn(
-                              "group relative flex cursor-pointer flex-col justify-between rounded-lg border p-2.5 text-left shadow-2xs transition-all hover:scale-105 min-w-[125px]",
+                              "group relative flex cursor-pointer flex-col justify-between rounded-lg border p-2.5 text-left shadow-2xs transition-colors duration-150 min-w-[125px]",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                               statusTileBg[u.status] ??
-                                "bg-white border-slate-200",
+                                "bg-card border-border",
                             )}
                             onClick={() =>
                               setPanelUnit({
@@ -631,21 +631,21 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                           >
                             <div className="flex items-center justify-between text-xs font-bold">
                               <span>Unit {u.unitNumber}</span>
-                              <span className="text-[10px] opacity-75">
+                              <span className="text-xs opacity-75">
                                 {u.type}
                               </span>
                             </div>
-                            <div className="mt-2 text-xs font-extrabold">
+                            <div className="mt-2 text-xs font-semibold">
                               {formatPrice(u.price)}
                             </div>
                             {u.stageInfo && (
                               <div className="mt-1">
-                                <span className="inline-block rounded bg-info/10 px-1.5 py-0.5 text-[9px] font-semibold text-info-strong">
+                                <span className="inline-block rounded bg-info/10 px-1.5 py-0.5 text-xs font-semibold text-info-strong">
                                   {u.stageInfo.badge}
                                 </span>
                               </div>
                             )}
-                            <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500">
+                            <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
                               <span>{u.area ? `${u.area} m²` : "—"}</span>
                               <span className="font-semibold text-primary group-hover:underline">
                                 {t("units.openPanel")}
@@ -663,17 +663,17 @@ export function UnitsView({ projectId }: UnitsViewProps) {
         </section>
       ) : (
         /* 2. INVENTORY TABLE VIEW */
-        <section className="rounded-xl border border-slate-200/80 bg-white shadow-2xs overflow-hidden">
-          <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 p-4 bg-slate-50/50">
+        <section className="rounded-xl border border-border bg-card shadow-2xs overflow-hidden">
+          <div className="flex items-center justify-between gap-4 border-b border-border p-4 bg-muted">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Unit availability</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-sm font-bold text-foreground">Unit availability</h3>
+              <p className="text-xs text-muted-foreground">
                 Live inventory synced with reservations, construction stages, and contracts.
               </p>
             </div>
             {/* Status now lives in the shared filter bar above, which both this
                 table and the stacking plan read from. */}
-            <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+            <span className="text-xs font-semibold text-muted-foreground tabular-nums">
               {visible.length} {t("unitFilters.resultCount")}
             </span>
           </div>
@@ -737,7 +737,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                 <div key="project-stage">
                   <div className="font-medium text-slate-800">{unit.floor.building.project.name}</div>
                   {unit.stageInfo && (
-                    <div className="text-[10px] font-semibold text-info-strong">
+                    <div className="text-xs font-semibold text-info-strong">
                       {unit.stageInfo.badge} ({unit.stageInfo.progressPercentage}%)
                     </div>
                   )}
@@ -750,8 +750,8 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                 <span
                   key="status"
                   className={cn(
-                    "inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold",
-                    statusClass[unit.status] ?? "bg-slate-100 text-slate-700",
+                    "inline-flex rounded-md border px-2 py-0.5 text-xs font-semibold",
+                    statusClass[unit.status] ?? "bg-muted text-foreground",
                   )}
                 >
                   {unit.status}
@@ -761,7 +761,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                   size="xs"
                   variant="outline"
                   onClick={() => setCalcUnit(unit)}
-                  className="gap-1 text-[11px]"
+                  className="gap-1 text-xs"
                 >
                   <Calculator className="size-3" /> Estimate
                 </Button>,
@@ -769,7 +769,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                   key="override"
                   value={unit.status}
                   onChange={(e) => void overrideStatus(unit.id, e.target.value)}
-                  className="rounded border border-slate-200 px-1.5 py-0.5 text-[11px] font-medium"
+                  className="rounded border border-border px-1.5 py-0.5 text-xs font-medium"
                 >
                   {UNIT_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -786,11 +786,11 @@ export function UnitsView({ projectId }: UnitsViewProps) {
       {/* Payment Plan Estimator Modal */}
       {calcUnit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Calculator className="size-5 text-primary" />
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-foreground">
                   Unit {calcUnit.unitNumber} Payment Estimator
                 </h3>
               </div>
@@ -798,20 +798,20 @@ export function UnitsView({ projectId }: UnitsViewProps) {
                 type="button"
                 aria-label="Close payment estimator"
                 onClick={() => setCalcUnit(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="size-4" />
               </button>
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="flex justify-between items-center rounded-lg bg-slate-50 p-3">
-                <span className="text-slate-500 font-medium">Total Unit Price:</span>
-                <span className="text-sm font-extrabold text-slate-900">{formatPrice(calcUnit.price)}</span>
+              <div className="flex justify-between items-center rounded-lg bg-muted p-3">
+                <span className="text-muted-foreground font-medium">Total Unit Price:</span>
+                <span className="text-sm font-semibold text-foreground">{formatPrice(calcUnit.price)}</span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Downpayment Percentage ({downpaymentPct}%)
                 </label>
                 <input
@@ -826,7 +826,7 @@ export function UnitsView({ projectId }: UnitsViewProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-foreground mb-1">
                   Installment Term Months ({months} Months)
                 </label>
                 <input
@@ -863,15 +863,15 @@ export function UnitsView({ projectId }: UnitsViewProps) {
 
               {planCalc && (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
-                  <div className="flex justify-between items-center text-slate-700">
+                  <div className="flex justify-between items-center text-foreground">
                     <span>Downpayment Amount:</span>
                     <span className="font-bold text-primary">{formatPrice(planCalc.downPaymentAmount || 0)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-slate-700">
+                  <div className="flex justify-between items-center text-foreground">
                     <span>Handover Amount:</span>
                     <span className="font-semibold">{formatPrice(planCalc.handoverAmount || 0)}</span>
                   </div>
-                  <div className="flex justify-between items-center border-t border-primary/20 pt-2 text-slate-900 font-bold">
+                  <div className="flex justify-between items-center border-t border-primary/20 pt-2 text-foreground font-bold">
                     <span>Installment Amount:</span>
                     <span className="text-success-strong text-sm">{formatPrice(planCalc.installmentAmount || 0)}</span>
                   </div>

@@ -241,28 +241,28 @@ export function CallsView() {
       />
 
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card p-4 rounded-xl border border-border shadow-2xs">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <PhoneCall className="size-5 text-[#233b66]" />
               {t("calls.title")}
             </h2>
             {socketConnected && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success-strong border border-success/20">
+              <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success-strong border border-success/20">
                 <span className="size-1.5 rounded-full bg-success animate-ping" />
                 Real-Time Socket Connected
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             {t("calls.subtitle")}
           </p>
         </div>
 
         <button
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors duration-150"
         >
           <Plus className="size-4" />
           {t("calls.newCall")}
@@ -270,15 +270,15 @@ export function CallsView() {
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-border bg-card p-4 shadow-2xs">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-2.5 size-4 text-slate-400" />
+          <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={t("calls.searchCalls")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-9 rounded-xl border border-slate-300 bg-slate-50/50 pl-9 pr-4 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
+            className="w-full h-9 rounded-xl border border-border bg-muted pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-[#233b66] focus:outline-none focus:ring-1 focus:ring-[#233b66]"
           />
         </div>
 
@@ -287,7 +287,7 @@ export function CallsView() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-700 focus:border-[#233b66] focus:outline-none"
+            className="h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
           >
             <option value="ALL">{t("calls.callType")}: {t("calls.allCalls")}</option>
             <option value="OUTBOUND">{t("calls.outbound")}</option>
@@ -300,7 +300,7 @@ export function CallsView() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-700 focus:border-[#233b66] focus:outline-none"
+            className="h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
           >
             <option value="ALL">{t("dashboard.status")}: {t("calls.allCalls")}</option>
             <option value="PENDING">{t("payments.statusPending")}</option>
@@ -314,18 +314,18 @@ export function CallsView() {
       {loading ? (
         <TableSkeleton rows={5} cols={6} />
       ) : filteredCalls.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-12 text-center">
           <PhoneCall className="size-12 text-slate-300 mb-3" />
           <h3 className="text-sm font-bold text-slate-800">{t("calls.noCallsFound")}</h3>
-          <p className="mt-1 text-xs text-slate-500 max-w-sm">
+          <p className="mt-1 text-xs text-muted-foreground max-w-sm">
             {t("calls.subtitle")}
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
-              <thead className="border-b border-slate-200/80 bg-slate-50/70 text-slate-500 font-semibold">
+              <thead className="border-b border-border bg-muted text-muted-foreground font-semibold">
                 <tr>
                   <th className="py-3.5 px-4">{t("calls.callNotes")}</th>
                   <th className="py-3.5 px-4">{t("calls.clientName")}</th>
@@ -336,17 +336,17 @@ export function CallsView() {
                   <th className="py-3.5 px-4 text-right">{t("actions.status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {filteredCalls.map((call) => (
-                  <tr key={call.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-3.5 px-4 font-semibold text-slate-900">
+                  <tr key={call.id} className="hover:bg-muted transition-colors duration-150">
+                    <td className="py-3.5 px-4 font-semibold text-foreground">
                       <div>{call.subject}</div>
-                      <span className="text-[11px] text-slate-400 font-normal">
+                      <span className="text-xs text-muted-foreground font-normal">
                         {call.callPurpose.replace(/_/g, " ")}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-700">
+                    <td className="py-3.5 px-4 text-foreground">
                       {call.leadName ? (
                         <span className="font-medium text-[#233b66]">
                           Lead: {call.leadName}
@@ -356,12 +356,12 @@ export function CallsView() {
                           Customer: {call.customerName}
                         </span>
                       ) : (
-                        <span className="text-slate-400 italic">General Outreach</span>
+                        <span className="text-muted-foreground italic">General Outreach</span>
                       )}
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground">
                         {call.callType === "OUTBOUND" && <PhoneOutgoing className="size-3 text-info-strong" />}
                         {call.callType === "INBOUND" && <PhoneIncoming className="size-3 text-success-strong" />}
                         {call.callType === "TELEGRAM" && <Send className="size-3 text-info-strong" />}
@@ -372,28 +372,28 @@ export function CallsView() {
 
                     <td className="py-3.5 px-4">
                       {call.callResult ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                           {call.callResult.replace(/_/g, " ")}
                         </span>
                       ) : (
-                        <span className="text-slate-400 italic">Pending Call</span>
+                        <span className="text-muted-foreground italic">Pending Call</span>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-slate-600">
+                    <td className="py-3.5 px-4 text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <Calendar className="size-3.5 text-slate-400" />
+                        <Calendar className="size-3.5 text-muted-foreground" />
                         {new Date(call.dueDate).toLocaleDateString()}
                       </span>
                     </td>
 
                     <td className="py-3.5 px-4">
                       {call.status === "COMPLETED" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success-strong">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success-strong">
                           <CheckCircle2 className="size-3 text-success-strong" /> Completed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-[11px] font-semibold text-warning-strong">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-semibold text-warning-strong">
                           <Clock className="size-3 text-warning-strong" /> Pending
                         </span>
                       )}
@@ -405,7 +405,7 @@ export function CallsView() {
                           <button
                             onClick={() => handleCompleteCall(call.id)}
                             title="Mark as Completed"
-                            className="rounded-lg bg-success/10 p-1.5 text-success-strong hover:bg-success/10 transition-colors"
+                            className="rounded-lg bg-success/10 p-1.5 text-success-strong hover:bg-success/10 transition-colors duration-150"
                           >
                             <Check className="size-4" />
                           </button>
@@ -413,7 +413,7 @@ export function CallsView() {
                         <button
                           onClick={() => handleDeleteCall(call.id)}
                           title="Delete Call Log"
-                          className="rounded-lg bg-destructive/10 p-1.5 text-destructive hover:bg-destructive/10 transition-colors"
+                          className="rounded-lg bg-destructive/10 p-1.5 text-destructive hover:bg-destructive/10 transition-colors duration-150"
                         >
                           <Trash2 className="size-4" />
                         </button>
@@ -430,17 +430,17 @@ export function CallsView() {
       {/* Modal Form */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-5 text-[#233b66]" />
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-foreground">
                   Log / Schedule Telephony Call
                 </h3>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
               >
                 <X className="size-4" />
               </button>
@@ -448,7 +448,7 @@ export function CallsView() {
 
             <form onSubmit={handleCreateCall} className="space-y-4 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="block font-semibold text-foreground mb-1">
                   Call Subject / Purpose *
                 </label>
                 <input
@@ -457,19 +457,19 @@ export function CallsView() {
                   placeholder="e.g. Post-site visit follow-up regarding 30% payment plan"
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                  className="w-full h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                  className="w-full h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block font-semibold text-foreground mb-1">
                     Call Type
                   </label>
                   <select
                     value={form.callType}
                     onChange={(e) => setForm({ ...form, callType: e.target.value as CallType })}
-                    className="w-full h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                    className="w-full h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                   >
                     <option value="OUTBOUND">Outbound Phone Call</option>
                     <option value="INBOUND">Inbound Inquiry</option>
@@ -479,13 +479,13 @@ export function CallsView() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block font-semibold text-foreground mb-1">
                     Call Purpose
                   </label>
                   <select
                     value={form.callPurpose}
                     onChange={(e) => setForm({ ...form, callPurpose: e.target.value as CallPurpose })}
-                    className="w-full h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                    className="w-full h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                   >
                     <option value="POST_VISIT_FOLLOWUP">Post-Site-Visit Follow-Up</option>
                     <option value="PAYMENT_REMINDER">Payment Milestone Reminder</option>
@@ -498,13 +498,13 @@ export function CallsView() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block font-semibold text-foreground mb-1">
                     Contact Category
                   </label>
                   <select
                     value={form.contactType}
                     onChange={(e) => setForm({ ...form, contactType: e.target.value as "LEAD" | "CUSTOMER", contactId: "" })}
-                    className="w-full h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                    className="w-full h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                   >
                     <option value="LEAD">Sales Lead</option>
                     <option value="CUSTOMER">Existing Customer</option>
@@ -512,13 +512,13 @@ export function CallsView() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block font-semibold text-foreground mb-1">
                     Select Contact
                   </label>
                   <select
                     value={form.contactId}
                     onChange={(e) => setForm({ ...form, contactId: e.target.value })}
-                    className="w-full h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                    className="w-full h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                   >
                     <option value="">Select contact…</option>
                     {form.contactType === "LEAD"
@@ -538,13 +538,13 @@ export function CallsView() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block font-semibold text-foreground mb-1">
                     Call Outcome / Result
                   </label>
                   <select
                     value={form.callResult}
                     onChange={(e) => setForm({ ...form, callResult: e.target.value as CallResult })}
-                    className="w-full h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                    className="w-full h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                   >
                     <option value="INTERESTED">Interested in Reservation</option>
                     <option value="REQUESTED_PROFORMA">Requested Proforma Invoice</option>
@@ -556,20 +556,20 @@ export function CallsView() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block font-semibold text-foreground mb-1">
                     Scheduled Date
                   </label>
                   <input
                     type="date"
                     value={form.dueDate}
                     onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                    className="w-full h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                    className="w-full h-9 rounded-xl border border-border bg-card px-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="block font-semibold text-foreground mb-1">
                   Call Notes / Conversation Summary
                 </label>
                 <textarea
@@ -577,22 +577,22 @@ export function CallsView() {
                   placeholder="Record key conversation notes, buyer preferences, or next steps…"
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-900 focus:border-[#233b66] focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-card p-3 text-xs text-foreground focus:border-[#233b66] focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-3">
+              <div className="flex justify-end gap-3 border-t border-border pt-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                  className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors duration-150"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors duration-150"
                 >
                   {submitting ? "Saving Call Log…" : "Save Call Log"}
                 </button>

@@ -10,6 +10,11 @@ type CrmTableProps = {
   cardTitleIndex?: number;
   /** Columns to leave off the card, e.g. a redundant id column. */
   hiddenOnCard?: number[];
+  /**
+   * Column indexes holding money or counts. They are right-aligned and set in
+   * tabular figures so a column of amounts lines up on the decimal.
+   */
+  numericColumns?: number[];
   className?: string;
 };
 
@@ -20,35 +25,57 @@ type CrmTableProps = {
  * is 760px wide at minimum, so on a 360px phone it previously forced horizontal
  * scrolling through eight or more columns; the card view pairs each cell with
  * its column heading instead, which is readable without scrolling sideways.
+ *
+ * Rows are 48px so a dense list stays scannable and stays a comfortable touch
+ * target, and the header sticks while the body scrolls.
  */
 export function CrmTable({
   columns,
   rows,
   cardTitleIndex = 0,
   hiddenOnCard = [],
+  numericColumns = [],
   className,
 }: CrmTableProps) {
   const hidden = new Set(hiddenOnCard);
+  const numeric = new Set(numericColumns);
 
   return (
     <div className={className}>
       {/* Table — md and up */}
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden max-h-[70vh] overflow-auto md:block">
         <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-slate-50 text-slate-600">
+          <thead className="sticky top-0 z-10 bg-muted text-muted-foreground">
             <tr>
-              {columns.map((column) => (
-                <th key={column} className="px-4 py-3 font-semibold">
+              {columns.map((column, columnIndex) => (
+                <th
+                  key={column}
+                  scope="col"
+                  className={cn(
+                    "h-11 border-b border-border px-4 font-semibold whitespace-nowrap",
+                    numeric.has(columnIndex) && "text-right",
+                  )}
+                >
                   {column}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-border">
             {rows.map((row, rowIndex) => (
-              <tr key={rowIndex} className="hover:bg-slate-50/60">
+              <tr
+                key={rowIndex}
+                className="transition-colors duration-150 hover:bg-brand-50"
+              >
                 {row.map((cell, cellIndex) => (
-                  <td key={cellIndex} className="px-4 py-3">
+                  <td
+                    key={cellIndex}
+                    data-numeric={numeric.has(cellIndex) ? "" : undefined}
+                    className={cn(
+                      "h-12 px-4 text-foreground",
+                      numeric.has(cellIndex) && "text-right",
+                    )}
+                  >
                     {cell}
                   </td>
                 ))}
@@ -59,11 +86,11 @@ export function CrmTable({
       </div>
 
       {/* Cards — below md */}
-      <ul className="divide-y divide-slate-100 md:hidden">
+      <ul className="divide-y divide-border md:hidden">
         {rows.map((row, rowIndex) => (
-          <li key={rowIndex} className="p-3">
+          <li key={rowIndex} className="p-4">
             {row[cardTitleIndex] !== undefined && (
-              <div className="mb-2 text-sm font-bold text-slate-900">
+              <div className="mb-2 text-sm font-semibold text-foreground">
                 {row[cardTitleIndex]}
               </div>
             )}
@@ -78,15 +105,13 @@ export function CrmTable({
                 }
                 return (
                   <div key={cellIndex} className="contents">
-                    <dt
-                      className={cn(
-                        "text-[11px] font-semibold uppercase tracking-wide text-slate-400",
-                        "self-center",
-                      )}
-                    >
+                    <dt className="self-center text-xs font-medium text-muted-foreground">
                       {columns[cellIndex] ?? ""}
                     </dt>
-                    <dd className="min-w-0 self-center text-xs text-slate-700">
+                    <dd
+                      data-numeric={numeric.has(cellIndex) ? "" : undefined}
+                      className="min-w-0 self-center text-sm text-foreground"
+                    >
                       {cell}
                     </dd>
                   </div>

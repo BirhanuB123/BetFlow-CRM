@@ -103,7 +103,7 @@ function FilterAccordion({
     <div className="border-b border-zinc-100 last:border-0">
       <button
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 transition-colors"
+        className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 transition-colors duration-150"
       >
         <div className="flex items-center gap-2">
           {open ? (
@@ -114,7 +114,7 @@ function FilterAccordion({
           <span>{title}</span>
         </div>
         {selectedCount > 0 && (
-          <span className="size-5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
+          <span className="size-5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
             {selectedCount}
           </span>
         )}
@@ -127,7 +127,7 @@ function FilterAccordion({
               <label
                 key={item}
                 className={cn(
-                  "flex items-center gap-2.5 cursor-pointer group rounded px-2 py-1.5 transition-colors select-none",
+                  "flex items-center gap-2.5 cursor-pointer group rounded px-2 py-1.5 transition-colors duration-150 select-none",
                   isChecked ? "bg-primary/10" : "hover:bg-zinc-100/70",
                 )}
               >
@@ -139,7 +139,7 @@ function FilterAccordion({
                 />
                 <span
                   className={cn(
-                    "text-[13px] transition-colors",
+                    "text-sm transition-colors duration-150",
                     isChecked
                       ? "text-primary font-medium"
                       : "text-zinc-600 group-hover:text-zinc-900",
@@ -492,7 +492,7 @@ export function CustomersView() {
         />
       )}
 
-    <div className="flex h-[calc(100vh-210px)] min-h-[500px] gap-0 overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm">
+    <div className="flex h-[calc(100vh-210px)] min-h-[500px] gap-0 overflow-hidden rounded-md border border-zinc-200 bg-card">
       {/* Left Pane: Filters Sidebar */}
       {showSidebar && (
         <div className="w-[280px] flex-shrink-0 border-r border-zinc-200 bg-[#f8f9fa] flex flex-col hidden md:flex">
@@ -524,7 +524,7 @@ export function CustomersView() {
                 value={filterSearch}
                 onChange={(e) => setFilterSearch(e.target.value)}
                 placeholder="Search filters or contacts"
-                className="w-full rounded border border-zinc-300 bg-white py-2 pl-9 pr-8 text-[13px] text-zinc-900 placeholder:text-zinc-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded border border-zinc-300 bg-card py-2 pl-9 pr-8 text-sm text-zinc-900 placeholder:text-zinc-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
               {filterSearch && (
                 <button
@@ -633,21 +633,21 @@ export function CustomersView() {
       )}
 
       {/* Right Pane: Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 bg-white">
+      <div className="flex-1 flex flex-col min-w-0 bg-card">
         {/* Top Header Row */}
-        <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3 h-[60px]">
+        <div className="flex items-center justify-between border-b border-zinc-200 bg-card px-4 py-3 h-[60px]">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <Button
                 variant={showSidebar ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => setShowSidebar(!showSidebar)}
-                className="h-8 text-[13px] font-medium border-zinc-300 text-zinc-700 relative"
+                className="h-8 text-sm font-medium border-zinc-300 text-zinc-700 relative"
               >
                 <Filter className="size-3.5 mr-1" />
                 Filter
                 {selectedFilters.size > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.2 bg-primary text-white rounded-full text-[10px] font-bold">
+                  <span className="ml-1.5 px-1.5 py-0.2 bg-primary text-white rounded-full text-xs font-bold">
                     {selectedFilters.size}
                   </span>
                 )}
@@ -656,7 +656,7 @@ export function CustomersView() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 text-[13px] font-medium text-zinc-700"
+                className="h-8 text-sm font-medium text-zinc-700"
               >
                 All Customers <ChevronDown className="size-3.5 ml-1" />
               </Button>
@@ -680,7 +680,7 @@ export function CustomersView() {
           <Button
             onClick={() => setShowForm((value) => !value)}
             size="sm"
-            className="h-8 rounded shadow-sm text-[13px] px-4 font-medium"
+            className="h-8 rounded text-sm px-4 font-medium"
           >
             <Plus className="size-3.5 mr-1" />
             {showForm ? t("actions.cancel") : t("customers.newCustomer")}
@@ -701,7 +701,7 @@ export function CustomersView() {
                 {item}
                 <button
                   onClick={() => handleToggleFilter(item)}
-                  className="hover:bg-primary/20 rounded-full p-0.5 transition-colors text-primary"
+                  className="hover:bg-primary/20 rounded-full p-0.5 transition-colors duration-150 text-primary"
                 >
                   <X className="size-3" />
                 </button>
@@ -729,28 +729,28 @@ export function CustomersView() {
                 setForm({ ...form, firstName: e.target.value })
               }
               placeholder={t("auth.firstName")}
-              className="h-9 rounded border border-zinc-300 bg-white px-3 text-[13px] shadow-sm"
+              className="h-9 rounded border border-zinc-300 bg-card px-3 text-sm"
             />
             <input
               required
               value={form.lastName}
               onChange={(e) => setForm({ ...form, lastName: e.target.value })}
               placeholder={t("auth.lastName")}
-              className="h-9 rounded border border-zinc-300 bg-white px-3 text-[13px] shadow-sm"
+              className="h-9 rounded border border-zinc-300 bg-card px-3 text-sm"
             />
             <input
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder={t("customers.email")}
-              className="h-9 rounded border border-zinc-300 bg-white px-3 text-[13px] shadow-sm"
+              className="h-9 rounded border border-zinc-300 bg-card px-3 text-sm"
             />
             <div>
               <input
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder={t("customers.phone")}
-                className="h-9 w-full rounded border border-zinc-300 bg-white px-3 text-[13px] shadow-sm"
+                className="h-9 w-full rounded border border-zinc-300 bg-card px-3 text-sm"
               />
               <DuplicateWarning phone={form.phone ?? ""} className="mt-1.5" />
             </div>
@@ -784,10 +784,10 @@ export function CustomersView() {
               <div className="rounded-full bg-zinc-50 p-4 mb-3 border border-zinc-100">
                 <Search className="size-6 text-zinc-300" />
               </div>
-              <h3 className="text-[15px] font-semibold text-zinc-900">
+              <h3 className="text-base font-semibold text-zinc-900">
                 {t("customers.noCustomersFound")}
               </h3>
-              <p className="text-[13px] text-zinc-500 mt-1 max-w-sm">
+              <p className="text-sm text-zinc-500 mt-1 max-w-sm">
                 {t("customers.subtitle")}
               </p>
               {(selectedFilters.size > 0 || filterSearch) && (
@@ -805,8 +805,8 @@ export function CustomersView() {
             <>
               {/* Desktop Table (md and above) */}
               <div className="hidden md:block overflow-x-auto">
-                <table className="w-full min-w-[700px] text-left text-[13px] whitespace-nowrap">
-                  <thead className="bg-[#f8f9fa] text-zinc-700 font-semibold sticky top-0 border-b border-zinc-200 shadow-sm z-10">
+                <table className="w-full min-w-[700px] text-left text-sm whitespace-nowrap">
+                  <thead className="bg-[#f8f9fa] text-zinc-700 font-semibold sticky top-0 border-b border-zinc-200 z-10">
                     <tr>
                       <th className="px-4 py-2.5 w-10 text-center">
                         <input
@@ -841,7 +841,7 @@ export function CustomersView() {
                         <tr
                           key={customer.id}
                           className={cn(
-                            "transition-colors group cursor-pointer",
+                            "transition-colors duration-150 group cursor-pointer",
                             isSelected ? "bg-primary/5" : "hover:bg-[#f8f9fa]",
                           )}
                         >
@@ -881,7 +881,7 @@ export function CustomersView() {
                               }
                               className="inline-flex items-center gap-1.5 rounded font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                             >
-                              <span className="size-6 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-primary text-[10px] font-bold">
+                              <span className="size-6 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-primary text-xs font-bold">
                                 {customer.firstName[0]}
                                 {customer.lastName[0]}
                               </span>
@@ -914,7 +914,7 @@ export function CustomersView() {
                             />
                           </td>
                           <td className="px-4 py-2.5 text-zinc-700 flex items-center gap-1.5">
-                            <div className="size-5 rounded-full bg-zinc-200 flex items-center justify-center text-zinc-600 text-[9px] font-bold overflow-hidden">
+                            <div className="size-5 rounded-full bg-zinc-200 flex items-center justify-center text-zinc-600 text-xs font-bold overflow-hidden">
                               BB
                             </div>
                             Birhanu Baynesagn
@@ -933,7 +933,7 @@ export function CustomersView() {
                                     phone: customer.phone || "",
                                   });
                                 }}
-                                className="p-1 text-zinc-400 hover:text-primary hover:bg-primary/10 rounded transition-colors"
+                                className="p-1 text-zinc-400 hover:text-primary hover:bg-primary/10 rounded transition-colors duration-150"
                                 title={t("customers.editCustomer")}
                               >
                                 <Pencil className="size-3.5" />
@@ -944,7 +944,7 @@ export function CustomersView() {
                                   e.stopPropagation();
                                   handleDelete(customer.id);
                                 }}
-                                className="p-1 text-zinc-400 hover:text-destructive hover:bg-destructive/10 rounded transition-colors"
+                                className="p-1 text-zinc-400 hover:text-destructive hover:bg-destructive/10 rounded transition-colors duration-150"
                                 title={t("customers.deleteCustomer")}
                               >
                                 <Trash2 className="size-3.5" />
@@ -966,7 +966,7 @@ export function CustomersView() {
                     <div
                       key={customer.id}
                       className={cn(
-                        "rounded-xl border border-zinc-200/90 bg-white p-3.5 shadow-2xs space-y-2.5 transition-all",
+                        "rounded-xl border border-zinc-200/90 bg-card p-3.5 shadow-2xs space-y-2.5 transition-colors duration-150",
                         isSelected && "border-primary/40 bg-primary/5",
                       )}
                     >
@@ -981,7 +981,7 @@ export function CustomersView() {
                           />
                           <Link
                             href={`/customers/${customer.id}`}
-                            className="font-bold text-zinc-900 hover:text-primary transition-colors flex items-center gap-2 min-w-0"
+                            className="font-bold text-zinc-900 hover:text-primary transition-colors duration-150 flex items-center gap-2 min-w-0"
                           >
                             <div className="size-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xs font-bold shrink-0">
                               {customer.firstName[0]}
@@ -991,7 +991,7 @@ export function CustomersView() {
                               <p className="truncate text-sm font-bold text-zinc-900 leading-tight">
                                 {customer.firstName} {customer.lastName}
                               </p>
-                              <span className="text-[11px] text-zinc-400 font-medium">
+                              <span className="text-xs text-zinc-400 font-medium">
                                 BetFlow Deals
                               </span>
                             </div>
@@ -1011,7 +1011,7 @@ export function CustomersView() {
                                 phone: customer.phone || "",
                               });
                             }}
-                            className="p-1.5 text-zinc-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                            className="p-1.5 text-zinc-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors duration-150"
                             title={t("customers.editCustomer")}
                           >
                             <Pencil className="size-3.5" />
@@ -1022,7 +1022,7 @@ export function CustomersView() {
                               e.stopPropagation();
                               handleDelete(customer.id);
                             }}
-                            className="p-1.5 text-zinc-400 hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+                            className="p-1.5 text-zinc-400 hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors duration-150"
                             title={t("customers.deleteCustomer")}
                           >
                             <Trash2 className="size-3.5" />
@@ -1057,7 +1057,7 @@ export function CustomersView() {
                       </div>
 
                       {/* Bottom Footer: Assignee */}
-                      <div className="flex items-center justify-between border-t border-zinc-100 pt-2 text-[11px] text-zinc-500">
+                      <div className="flex items-center justify-between border-t border-zinc-100 pt-2 text-xs text-zinc-500">
                         <span className="font-medium text-zinc-400">
                           {t("dashboard.assignee")}:
                         </span>
@@ -1078,7 +1078,7 @@ export function CustomersView() {
 
         {/* Pagination Footer — page and total come from the server */}
         {total > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-card px-4 py-2.5 text-xs text-zinc-500">
             <span>
               {total === 0 ? 0 : page * CUSTOMERS_PAGE_SIZE + 1}–
               {Math.min((page + 1) * CUSTOMERS_PAGE_SIZE, total)}{" "}
@@ -1122,7 +1122,7 @@ export function CustomersView() {
       {/* Edit Customer Modal */}
       {editingCustomer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-lg border border-zinc-200 bg-white p-5 shadow-xl">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-lg border border-zinc-200 bg-card p-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <h3 className="text-sm font-bold text-zinc-900">{t("customers.editCustomer")}</h3>
               <button

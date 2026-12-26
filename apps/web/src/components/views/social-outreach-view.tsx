@@ -118,7 +118,7 @@ function formatTelegramPreview(text: string) {
     .replace(/&lt;\/i&gt;/gi, "</i>")
     .replace(/&lt;u&gt;/gi, "<u>")
     .replace(/&lt;\/u&gt;/gi, "</u>")
-    .replace(/&lt;code&gt;/gi, "<code class='bg-muted text-warning-strong px-1 rounded text-[11px]'>")
+    .replace(/&lt;code&gt;/gi, "<code class='bg-muted text-warning-strong px-1 rounded text-xs'>")
     .replace(/&lt;\/code&gt;/gi, "</code>");
 
   formatted = formatted.replace(
@@ -147,13 +147,13 @@ const channelConfig: Record<
   },
   FACEBOOK: {
     label: "Meta Lead Broadcast",
-    badge: "bg-slate-100 text-slate-500 border-slate-200 font-medium",
+    badge: "bg-muted text-muted-foreground border-border font-medium",
     icon: Share2,
     connected: false,
   },
   WHATSAPP: {
     label: "WhatsApp Business Bot",
-    badge: "bg-slate-100 text-slate-500 border-slate-200 font-medium",
+    badge: "bg-muted text-muted-foreground border-border font-medium",
     icon: MessageSquare,
     connected: false,
   },
@@ -300,7 +300,7 @@ export function SocialOutreachView() {
   return (
     <div className="space-y-6">
       {/* Header Toolbar */}
-      <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+      <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -308,10 +308,10 @@ export function SocialOutreachView() {
                 <Megaphone className="size-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-foreground">
                   {t("socialOutreach.title")}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   {t("socialOutreach.subtitle")}
                 </p>
               </div>
@@ -321,19 +321,19 @@ export function SocialOutreachView() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative min-w-[220px] flex-1 sm:flex-none">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 placeholder={t("socialOutreach.searchBroadcasts")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-9.5 w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary focus:ring-primary transition-all"
+                className="h-9.5 w-full rounded-lg border border-border bg-muted pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:bg-card focus:border-primary focus:ring-primary transition-colors duration-150"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -341,7 +341,7 @@ export function SocialOutreachView() {
             </div>
 
             {/* Channel Filters */}
-            <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="flex items-center rounded-lg border border-border bg-muted p-1">
               {(
                 [
                   { id: "ALL", label: t("socialOutreach.allBroadcasts") },
@@ -355,10 +355,10 @@ export function SocialOutreachView() {
                   type="button"
                   onClick={() => setChannelFilter(item.id)}
                   className={cn(
-                    "rounded-md px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                    "rounded-md px-3 py-1 text-xs font-bold transition-colors duration-150 cursor-pointer",
                     channelFilter === item.id
-                      ? "bg-white text-primary shadow-xs"
-                      : "text-slate-600 hover:text-slate-900",
+                      ? "bg-card text-primary"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {item.label}
@@ -368,7 +368,7 @@ export function SocialOutreachView() {
 
             <Button
               onClick={() => setShowComposer(true)}
-              className="h-9.5 font-semibold text-xs px-4 shadow-sm gap-1.5"
+              className="h-9.5 font-semibold text-xs px-4 gap-1.5"
             >
               <Plus className="size-4" />
               {t("socialOutreach.newBroadcast")}
@@ -380,30 +380,30 @@ export function SocialOutreachView() {
       {/* Composer Modal */}
       {showComposer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl transition-all my-auto max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-4xl rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xl transition-colors duration-150 my-auto max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-5 text-primary" />
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-foreground">
                     Compose Channel Broadcast Message
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Format with rich text, emojis, and live real estate templates for your Telegram channel.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowComposer(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors duration-150"
               >
                 <X className="size-5" />
               </button>
             </div>
 
             {/* Template Selector Bar */}
-            <div className="pt-3 pb-2 flex flex-wrap items-center gap-1.5 border-b border-slate-100">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">
+            <div className="pt-3 pb-2 flex flex-wrap items-center gap-1.5 border-b border-border">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider mr-1">
                 Quick Templates:
               </span>
               {BROADCAST_TEMPLATES.map((tmpl) => (
@@ -417,7 +417,7 @@ export function SocialOutreachView() {
                       message: tmpl.message,
                     });
                   }}
-                  className="rounded-md border border-slate-200 bg-slate-50 hover:bg-primary/10 hover:border-primary/30 hover:text-primary px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                  className="rounded-md border border-border bg-muted hover:bg-primary/10 hover:border-primary/30 hover:text-primary px-2.5 py-1 text-xs font-semibold text-foreground transition-colors duration-150 cursor-pointer"
                 >
                   {tmpl.label}
                 </button>
@@ -429,7 +429,7 @@ export function SocialOutreachView() {
               <form onSubmit={handleSendBroadcast} className="lg:col-span-7 space-y-3.5 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Campaign Title / Internal Subject *
                     </label>
                     <input
@@ -438,13 +438,13 @@ export function SocialOutreachView() {
                       placeholder="e.g. Kera Luxury Residences Launch"
                       value={form.title}
                       onChange={(e) => setForm({ ...form, title: e.target.value })}
-                      className="w-full h-9 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
+                      className="w-full h-9 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Target Channel *
                       </label>
                       <select
@@ -462,7 +462,7 @@ export function SocialOutreachView() {
                                   : `${newChan} Audience (Not Connected)`,
                           });
                         }}
-                        className="w-full h-9 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                        className="w-full h-9 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                       >
                         <option value="TELEGRAM">Telegram Official Channel (Active)</option>
                         <option value="SMS">Ethio Telecom SMS Broadcast (Active)</option>
@@ -472,14 +472,14 @@ export function SocialOutreachView() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Recipient Segment *
                       </label>
                       <input
                         type="text"
                         value={form.segment}
                         onChange={(e) => setForm({ ...form, segment: e.target.value })}
-                        className="w-full h-9 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                        className="w-full h-9 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                       />
                     </div>
                   </div>
@@ -489,7 +489,7 @@ export function SocialOutreachView() {
                       <AlertCircle className="size-4 text-warning-strong shrink-0 mt-0.5" />
                       <div>
                         <p className="font-bold text-warning-strong">Channel Integration Not Connected</p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           {form.channel === "FACEBOOK"
                             ? "Meta / Facebook Marketing API is not configured yet."
                             : "WhatsApp Business Cloud API is not configured yet."}{" "}
@@ -504,7 +504,7 @@ export function SocialOutreachView() {
                       <Sparkles className="size-4 text-success-strong shrink-0 mt-0.5" />
                       <div>
                         <p className="font-bold text-success-strong">Ethio Telecom & AfroMessage SMS Gateway Active</p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Broadcast SMS will be dispatched directly to your CRM phone contacts with live status logging in the SMS Outbox.
                         </p>
                       </div>
@@ -513,21 +513,21 @@ export function SocialOutreachView() {
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label className="block text-xs font-bold text-foreground">
                         Broadcast Message Body (HTML & Emojis supported) *
                       </label>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-xs text-muted-foreground">
                         {form.message.length} chars
                       </span>
                     </div>
 
                     {/* Quick Emojis and Tag Inserters */}
-                    <div className="flex flex-wrap items-center gap-1 mb-1.5 p-1 bg-slate-50 rounded-md border border-slate-200 text-[11px]">
-                      <span className="text-[10px] text-slate-400 font-bold px-1 uppercase">Insert:</span>
+                    <div className="flex flex-wrap items-center gap-1 mb-1.5 p-1 bg-muted rounded-md border border-border text-xs">
+                      <span className="text-xs text-muted-foreground font-bold px-1 uppercase">Insert:</span>
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, message: form.message + "<b>Bold Text</b>" })}
-                        className="px-1.5 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 font-bold text-slate-700"
+                        className="px-1.5 py-0.5 rounded bg-card hover:bg-border border border-border font-bold text-foreground"
                         title="Bold Text"
                       >
                         B
@@ -535,7 +535,7 @@ export function SocialOutreachView() {
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, message: form.message + "<i>Italic Text</i>" })}
-                        className="px-1.5 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 italic font-serif text-slate-700"
+                        className="px-1.5 py-0.5 rounded bg-card hover:bg-border border border-border italic font-serif text-foreground"
                         title="Italic Text"
                       >
                         I
@@ -554,7 +554,7 @@ export function SocialOutreachView() {
                           key={item.label}
                           type="button"
                           onClick={() => setForm({ ...form, message: form.message + " " + item.icon + " " })}
-                          className="px-1.5 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs"
+                          className="px-1.5 py-0.5 rounded bg-card hover:bg-border border border-border text-foreground text-xs"
                         >
                           {item.icon}
                         </button>
@@ -567,12 +567,12 @@ export function SocialOutreachView() {
                       placeholder="Write message copy with emojis and details..."
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      className="w-full rounded-lg border border-slate-300 p-3 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 font-mono leading-relaxed"
+                      className="w-full rounded-lg border border-border p-3 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 font-mono leading-relaxed"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                   <Button
                     type="button"
                     variant="outline"
@@ -585,7 +585,7 @@ export function SocialOutreachView() {
                     type="submit"
                     size="sm"
                     disabled={sending || form.channel !== "TELEGRAM"}
-                    className="font-semibold text-xs px-5 shadow-sm gap-1.5"
+                    className="font-semibold text-xs px-5 gap-1.5"
                   >
                     <Send className="size-3.5" />
                     {sending
@@ -599,19 +599,19 @@ export function SocialOutreachView() {
 
               {/* Live Telegram Channel Preview */}
               <div className="lg:col-span-5 flex flex-col">
-                <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-bold text-foreground mb-1.5 flex items-center justify-between">
                   <span>Live Telegram Channel Preview</span>
-                  <span className="text-[10px] text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded font-medium">
+                  <span className="text-xs text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded font-medium">
                     WYSIWYG
                   </span>
                 </label>
 
                 {/* Telegram App Container */}
-                <div className="flex-1 rounded-xl bg-[#0e1621] text-white p-3.5 flex flex-col justify-between border border-slate-800 shadow-inner min-h-[300px]">
+                <div className="flex-1 rounded-xl bg-[#0e1621] text-white p-3.5 flex flex-col justify-between border border-border min-h-[300px]">
                   <div>
                     {/* Telegram Header */}
-                    <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800/80 mb-3">
-                      <div className="size-8 rounded-full bg-primary flex items-center justify-center font-bold text-xs text-primary-foreground shadow-xs">
+                    <div className="flex items-center gap-2.5 pb-3 border-b border-border mb-3">
+                      <div className="size-8 rounded-full bg-primary flex items-center justify-center font-bold text-xs text-primary-foreground">
                         UE
                       </div>
                       <div>
@@ -619,12 +619,12 @@ export function SocialOutreachView() {
                           Ultima Real Estate
                           <CheckCircle2 className="size-3 text-primary fill-primary" />
                         </p>
-                        <p className="text-[10px] text-slate-400">channel · 3 subscribers</p>
+                        <p className="text-xs text-muted-foreground">channel · 3 subscribers</p>
                       </div>
                     </div>
 
                     {/* Telegram Post Bubble */}
-                    <div className="bg-[#182533] rounded-xl p-3 text-xs leading-relaxed border border-slate-800 shadow-sm max-w-full">
+                    <div className="bg-[#182533] rounded-xl p-3 text-xs leading-relaxed border border-border max-w-full">
                       {form.message ? (
                         <div
                           className="whitespace-pre-line text-slate-200 break-words"
@@ -633,13 +633,13 @@ export function SocialOutreachView() {
                           }}
                         />
                       ) : (
-                        <p className="text-slate-500 italic text-xs">
+                        <p className="text-muted-foreground italic text-xs">
                           Your formatted message will appear here in real-time...
                         </p>
                       )}
 
                       {/* Post Metadata Footer */}
-                      <div className="flex items-center justify-end gap-1.5 mt-2 text-[10px] text-slate-400">
+                      <div className="flex items-center justify-end gap-1.5 mt-2 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
                           👁️ 1
                         </span>
@@ -649,7 +649,7 @@ export function SocialOutreachView() {
                     </div>
                   </div>
 
-                  <div className="pt-3 text-[10px] text-slate-400 text-center border-t border-slate-800/80 mt-3">
+                  <div className="pt-3 text-xs text-muted-foreground text-center border-t border-border mt-3">
                     Subscribers will receive instant push notifications for this post.
                   </div>
                 </div>
@@ -660,7 +660,7 @@ export function SocialOutreachView() {
       )}
 
       {/* Main Campaign List */}
-      <section className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
         {filteredCampaigns.length === 0 ? (
           <div className="p-8">
             <EmptyState
@@ -673,7 +673,7 @@ export function SocialOutreachView() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="border-b border-border bg-muted text-foreground font-bold uppercase tracking-wider text-xs">
                 <tr>
                   <th className="px-4 py-3">{t("socialOutreach.campaignTitle")}</th>
                   <th className="px-4 py-3">{t("socialOutreach.channel")}</th>
@@ -684,7 +684,7 @@ export function SocialOutreachView() {
                   <th className="px-4 py-3 text-right">{t("actions.status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className="divide-y divide-border font-medium">
                 {filteredCampaigns.map((c) => {
                   const conf = channelConfig[c.channel] || channelConfig.TELEGRAM;
                   const Icon = conf.icon;
@@ -692,18 +692,18 @@ export function SocialOutreachView() {
                   return (
                     <tr
                       key={c.id}
-                      className="transition-colors hover:bg-slate-50/80 group"
+                      className="transition-colors duration-150 hover:bg-muted group"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-primary font-bold">
+                          <div className="flex size-7 items-center justify-center rounded-lg bg-muted text-primary font-bold">
                             <Icon className="size-4" />
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 max-w-xs truncate">
+                            <p className="font-bold text-foreground max-w-xs truncate">
                               {c.title}
                             </p>
-                            <p className="text-[10px] text-slate-400">
+                            <p className="text-xs text-muted-foreground">
                               Published: {new Date(c.sentAt).toLocaleDateString()}
                             </p>
                           </div>
@@ -713,7 +713,7 @@ export function SocialOutreachView() {
                       <td className="px-4 py-3">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px]",
+                            "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs",
                             conf.badge,
                           )}
                         >
@@ -721,40 +721,40 @@ export function SocialOutreachView() {
                         </span>
                       </td>
 
-                      <td className="px-4 py-3 text-slate-600 max-w-xs truncate">
+                      <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">
                         {c.segment}
                       </td>
 
-                      <td className="px-4 py-3 font-bold text-slate-900">
+                      <td className="px-4 py-3 font-bold text-foreground">
                         {c.channel === "TELEGRAM" || c.recipients > 0 ? (
                           c.recipients.toLocaleString()
                         ) : (
-                          <span className="text-slate-400 font-normal text-xs">— (Not Connected)</span>
+                          <span className="text-muted-foreground font-normal text-xs">— (Not Connected)</span>
                         )}
                       </td>
 
-                      <td className="px-4 py-3 font-medium text-slate-500">
+                      <td className="px-4 py-3 font-medium text-muted-foreground">
                         {c.clicks > 0 ? `${c.clicks.toLocaleString()} Link Clicks` : "0 clicks"}
                       </td>
 
                       <td className="px-4 py-3">
                         {c.status === "SENT" ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-[11px] font-bold text-success-strong">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-2 py-0.5 text-xs font-bold text-success-strong">
                             <CheckCircle2 className="size-3 text-success-strong" />
                             SENT
                           </span>
                         ) : c.status === "FAILED" ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-destructive/10 border border-destructive/20 px-2 py-0.5 text-[11px] font-bold text-destructive">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-destructive/10 border border-destructive/20 px-2 py-0.5 text-xs font-bold text-destructive">
                             <AlertCircle className="size-3 text-destructive" />
                             FAILED
                           </span>
                         ) : c.status === "SCHEDULED" ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-[11px] font-bold text-warning-strong">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 border border-warning/20 px-2 py-0.5 text-xs font-bold text-warning-strong">
                             <Clock className="size-3 text-warning-strong" />
                             SCHEDULED
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-muted border border-border px-2 py-0.5 text-xs font-bold text-muted-foreground">
                             DRAFT
                           </span>
                         )}
@@ -765,7 +765,7 @@ export function SocialOutreachView() {
                           size="xs"
                           variant="outline"
                           onClick={() => setActivePreviewModal(c)}
-                          className="h-7 text-[11px] border-slate-200 text-slate-700 hover:bg-slate-100"
+                          className="h-7 text-xs border-border text-foreground hover:bg-muted"
                         >
                           View Details
                         </Button>
@@ -782,43 +782,43 @@ export function SocialOutreachView() {
       {/* Broadcast Preview Modal */}
       {activePreviewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl transition-all">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl transition-colors duration-150">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Megaphone className="size-5 text-primary" />
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-foreground">
                   Broadcast Post Details
                 </h3>
               </div>
               <button
                 onClick={() => setActivePreviewModal(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors duration-150"
               >
                 <X className="size-5" />
               </button>
             </div>
 
             <div className="mt-4 space-y-4 text-xs">
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200/80">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="rounded-xl bg-muted p-3.5 border border-border">
+                <p className="text-xs font-semibold text-muted-foreground">
                   Broadcast Title
                 </p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">
+                <p className="text-sm font-bold text-foreground mt-0.5">
                   {activePreviewModal.title}
                 </p>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="rounded-xl bg-muted p-3 border border-border">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     Channel
                   </p>
                   <p className="text-xs font-bold text-slate-800 mt-0.5">
                     {activePreviewModal.channel}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="rounded-xl bg-muted p-3 border border-border">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     Audience
                   </p>
                   <p className="text-xs font-bold text-slate-800 mt-0.5">
@@ -827,23 +827,23 @@ export function SocialOutreachView() {
                       : "Not Connected (0)"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="rounded-xl bg-muted p-3 border border-border">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     Outcome Status
                   </p>
                   <div className="mt-0.5">
                     {activePreviewModal.status === "SENT" ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-1.5 py-0.5 text-[10px] font-bold text-success-strong">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-success/10 border border-success/20 px-1.5 py-0.5 text-xs font-bold text-success-strong">
                         <CheckCircle2 className="size-3 text-success-strong" />
                         SENT
                       </span>
                     ) : activePreviewModal.status === "FAILED" ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-destructive/10 border border-destructive/20 px-1.5 py-0.5 text-[10px] font-bold text-destructive">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-destructive/10 border border-destructive/20 px-1.5 py-0.5 text-xs font-bold text-destructive">
                         <AlertCircle className="size-3 text-destructive" />
                         FAILED
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted border border-border px-1.5 py-0.5 text-xs font-bold text-muted-foreground">
                         {activePreviewModal.status}
                       </span>
                     )}
@@ -852,26 +852,26 @@ export function SocialOutreachView() {
               </div>
 
               <div className="rounded-xl border border-info/20 bg-info/10 p-4">
-                <p className="text-[11px] font-bold text-info-strong mb-1.5">
+                <p className="text-xs font-bold text-info-strong mb-1.5">
                   Message Body Sent to Channel:
                 </p>
-                <p className="text-xs font-mono text-slate-800 leading-relaxed whitespace-pre-line bg-white p-3 rounded-lg border border-info/20">
+                <p className="text-xs font-mono text-slate-800 leading-relaxed whitespace-pre-line bg-card p-3 rounded-lg border border-info/20">
                   {activePreviewModal.messagePreview ||
                     "No text preview recorded."}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 border border-slate-200/80 text-slate-700">
+              <div className="flex items-center justify-between rounded-xl bg-muted px-4 py-3 border border-border text-foreground">
                 <div>
-                  <p className="text-[11px] font-bold text-slate-900">Link Engagement</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs font-bold text-foreground">Link Engagement</p>
+                  <p className="text-xs text-muted-foreground">
                     {activePreviewModal.clicks > 0
                       ? `${activePreviewModal.clicks.toLocaleString()} Link Clicks`
                       : "0 link clicks recorded"}
                   </p>
                 </div>
                 {activePreviewModal.clicks > 0 && activePreviewModal.recipients > 0 && (
-                  <span className="text-base font-bold text-slate-900">
+                  <span className="text-base font-bold text-foreground">
                     {Math.round(
                       (activePreviewModal.clicks /
                         Math.max(1, activePreviewModal.recipients)) *

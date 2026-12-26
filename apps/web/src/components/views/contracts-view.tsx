@@ -345,7 +345,7 @@ export function ContractsView() {
   return (
     <div className="space-y-6">
       {/* Section Header & Toolbar */}
-      <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+      <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -353,10 +353,10 @@ export function ContractsView() {
                 <ScrollText className="size-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-foreground">
                   Real Estate Sales Contracts & Legal Agreements
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Generate binding ETB sales contracts, manage 30/70 payment plans, and track buyer signatures.
                 </p>
               </div>
@@ -366,19 +366,19 @@ export function ContractsView() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Search Bar */}
             <div className="relative min-w-[240px] flex-1 sm:flex-none">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Search buyer, unit #, contract #…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-9.5 w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#233b66] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#233b66] transition-all"
+                className="h-9.5 w-full rounded-lg border border-border bg-muted pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-[#233b66] focus:bg-card focus:outline-none focus:ring-1 focus:ring-[#233b66] transition-colors duration-150"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -386,7 +386,7 @@ export function ContractsView() {
             </div>
 
             {/* Filter Pills */}
-            <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-1">
+            <div className="flex items-center rounded-lg border border-border bg-muted p-1">
               {(
                 [
                   { id: "ACTIVE_ONLY", label: "Active Deals" },
@@ -400,10 +400,10 @@ export function ContractsView() {
                   type="button"
                   onClick={() => setFilter(item.id)}
                   className={cn(
-                    "rounded-md px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                    "rounded-md px-3 py-1 text-xs font-bold transition-colors duration-150 cursor-pointer",
                     filter === item.id
-                      ? "bg-white text-[#233b66] shadow-xs"
-                      : "text-slate-600 hover:text-slate-900",
+                      ? "bg-card text-[#233b66]"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {item.label}
@@ -423,7 +423,7 @@ export function ContractsView() {
 
             <Button
               onClick={() => setShowForm(true)}
-              className="h-9.5 font-semibold text-xs px-4 shadow-sm gap-1.5"
+              className="h-9.5 font-semibold text-xs px-4 gap-1.5"
             >
               <Plus className="size-4" />
               Generate Sales Contract
@@ -435,16 +435,16 @@ export function ContractsView() {
       {/* Creation Modal / Form */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <ScrollText className="size-5 text-[#233b66]" />
                 Generate New Sales Agreement Contract
               </h3>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
               >
                 <X className="size-4" />
               </button>
@@ -453,7 +453,7 @@ export function ContractsView() {
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Contract Agreement #
                   </label>
                   <input
@@ -463,12 +463,12 @@ export function ContractsView() {
                       setForm({ ...form, contractNumber: e.target.value })
                     }
                     placeholder="e.g. CNT-2026-089 (Auto if blank)"
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-[#233b66]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Agreement Type *
                   </label>
                   <select
@@ -477,7 +477,7 @@ export function ContractsView() {
                     onChange={(e) =>
                       setForm({ ...form, contractType: e.target.value })
                     }
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-[#233b66]"
                   >
                     {Object.entries(contractTypeLabels).map(([key, label]) => (
                       <option key={key} value={key}>
@@ -490,7 +490,7 @@ export function ContractsView() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Property Buyer / Customer *
                   </label>
                   <select
@@ -499,7 +499,7 @@ export function ContractsView() {
                     onChange={(e) =>
                       setForm({ ...form, customerId: e.target.value })
                     }
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-[#233b66]"
                   >
                     <option value="">Select customer…</option>
                     {customers.map((c) => (
@@ -511,7 +511,7 @@ export function ContractsView() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Linked Unit *
                   </label>
                   <select
@@ -520,7 +520,7 @@ export function ContractsView() {
                     onChange={(e) =>
                       setForm({ ...form, unitId: e.target.value })
                     }
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-[#233b66]"
                   >
                     <option value="">Select property unit…</option>
                     {units.map((u) => (
@@ -538,14 +538,14 @@ export function ContractsView() {
                   <AlertCircle className="size-4 text-warning-strong shrink-0 mt-0.5" />
                   <div className="flex-1 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-1">
-                      <span className="font-bold text-slate-900">
+                      <span className="font-bold text-foreground">
                         Notice: Customer KYC Incomplete ({kycStatus.buyerType === "DIASPORA" ? "✈️ Diaspora Preset" : "🇪🇹 Local Preset"})
                       </span>
-                      <span className="font-bold text-warning-strong text-[11px] bg-warning/20 px-2 py-0.5 rounded-md border border-warning/30">
+                      <span className="font-bold text-warning-strong text-xs bg-warning/20 px-2 py-0.5 rounded-md border border-warning/30">
                         {kycStatus.verifiedCount}/{kycStatus.totalRequired} Verified
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600">
+                    <p className="text-xs text-muted-foreground">
                       Unverified documents: {kycStatus.requirements.filter((r) => r.status !== "VERIFIED").map((r) => r.label).join(", ")}. You may still proceed with generating the contract.
                     </p>
                   </div>
@@ -560,13 +560,13 @@ export function ContractsView() {
                       ✓ Customer KYC Fully Verified ({kycStatus.buyerType === "DIASPORA" ? "Diaspora Preset" : "Local Preset"})
                     </span>
                   </div>
-                  <span className="text-[11px] font-semibold">100% Complete</span>
+                  <span className="text-xs font-semibold">100% Complete</span>
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Total Contract Price (ETB) *
                   </label>
                   <input
@@ -579,12 +579,12 @@ export function ContractsView() {
                       setForm({ ...form, totalAmt: e.target.value })
                     }
                     placeholder="Total agreement amount"
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-extrabold text-primary outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-primary outline-none focus:border-[#233b66]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Down Payment Commitment (ETB)
                   </label>
                   <input
@@ -596,14 +596,14 @@ export function ContractsView() {
                       setForm({ ...form, downPaymentAmt: e.target.value })
                     }
                     placeholder="e.g. 30% initial deposit"
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-extrabold text-success-strong outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-success-strong outline-none focus:border-[#233b66]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Payment Plan Schedule *
                   </label>
                   <select
@@ -612,7 +612,7 @@ export function ContractsView() {
                     onChange={(e) =>
                       setForm({ ...form, paymentPlan: e.target.value })
                     }
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-[#233b66]"
                   >
                     {Object.entries(paymentPlanLabels).map(([key, label]) => (
                       <option key={key} value={key}>
@@ -623,7 +623,7 @@ export function ContractsView() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-foreground mb-1">
                     Contract Start Date *
                   </label>
                   <input
@@ -633,13 +633,13 @@ export function ContractsView() {
                     onChange={(e) =>
                       setForm({ ...form, startDate: e.target.value })
                     }
-                    className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#233b66]"
+                    className="w-full h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-[#233b66]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-foreground mb-1">
                   Special Provisions & Notes
                 </label>
                 <textarea
@@ -647,11 +647,11 @@ export function ContractsView() {
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   placeholder="Additional contract terms..."
-                  className="w-full rounded-lg border border-slate-300 p-2.5 text-xs outline-none focus:border-[#233b66]"
+                  className="w-full rounded-lg border border-border p-2.5 text-xs outline-none focus:border-[#233b66]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -681,7 +681,7 @@ export function ContractsView() {
       )}
 
       {/* Contracts Table Section */}
-      <section className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
         {loading ? (
           <TableSkeleton rows={5} cols={6} />
         ) : groupedContracts.length === 0 ? (
@@ -696,7 +696,7 @@ export function ContractsView() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="border-b border-border bg-muted text-foreground font-bold uppercase tracking-wider text-xs">
                 <tr>
                   <th className="px-4 py-3">Contract Ref #</th>
                   <th className="px-4 py-3">Buyer Account</th>
@@ -707,7 +707,7 @@ export function ContractsView() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className="divide-y divide-border font-medium">
                 {groupedContracts.map(({ primary, revisions }) => {
                   const hasRevisions = revisions.length > 0;
                   const isExpanded =
@@ -716,22 +716,22 @@ export function ContractsView() {
                   return (
                     <tr
                       key={primary.id}
-                      className="transition-colors hover:bg-slate-50/80 group"
+                      className="transition-colors duration-150 hover:bg-muted group"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary font-extrabold text-[11px]">
+                          <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary font-semibold text-xs">
                             📜
                           </div>
                           <div>
                             <Link
                               href={`/contracts/${primary.id}`}
-                              className="font-extrabold text-[#233b66] hover:underline"
+                              className="font-semibold text-[#233b66] hover:underline"
                             >
                               {primary.contractNumber ||
                                 `CNT-${primary.id.slice(0, 8)}`}
                             </Link>
-                            <p className="text-[10px] text-slate-400">
+                            <p className="text-xs text-muted-foreground">
                               Date: {fmtDate(primary.startDate)}
                             </p>
                           </div>
@@ -741,7 +741,7 @@ export function ContractsView() {
                       <td className="px-4 py-3">
                         <Link
                           href={`/customers/${primary.customer?.id}`}
-                          className="font-bold text-slate-900 hover:text-[#233b66] hover:underline"
+                          className="font-bold text-foreground hover:text-[#233b66] hover:underline"
                         >
                           {primary.customer?.firstName}{" "}
                           {primary.customer?.lastName}
@@ -749,16 +749,16 @@ export function ContractsView() {
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1 font-bold text-slate-900 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded text-xs">
+                        <span className="inline-flex items-center gap-1 font-bold text-foreground bg-muted border border-border px-2 py-0.5 rounded text-xs">
                           🏢 Unit {primary.unit?.unitNumber || "N/A"}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3 font-extrabold text-primary">
+                      <td className="px-4 py-3 font-semibold text-primary">
                         {formatCurrency(primary.totalAmt)}
                       </td>
 
-                      <td className="px-4 py-3 text-slate-600 text-[11px]">
+                      <td className="px-4 py-3 text-muted-foreground text-xs">
                         {paymentPlanLabels[primary.paymentPlan || ""] ||
                           primary.paymentPlan ||
                           "Standard Plan"}
@@ -772,7 +772,7 @@ export function ContractsView() {
                         <div className="flex items-center justify-end gap-1.5">
                           <Link
                             href={`/contracts/${primary.id}`}
-                            className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-primary hover:text-primary-foreground transition-colors inline-flex items-center justify-center"
+                            className="rounded-lg bg-muted p-1.5 text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors duration-150 inline-flex items-center justify-center"
                             title="View Full Contract Details & Documents"
                           >
                             <Eye className="size-3.5" />
@@ -784,7 +784,7 @@ export function ContractsView() {
                               onClick={() =>
                                 handleStatusChange(primary.id, "SIGNED")
                               }
-                              className="h-7 text-[11px] px-2.5 shadow-2xs gap-1"
+                              className="h-7 text-xs px-2.5 shadow-2xs gap-1"
                             >
                               <FileCheck2 className="size-3" />
                               Mark Signed
@@ -794,7 +794,7 @@ export function ContractsView() {
                           <button
                             type="button"
                             onClick={() => handleDelete(primary.id)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-destructive/10 hover:text-destructive transition-colors"
+                            className="rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors duration-150"
                             title="Delete Contract"
                           >
                             <Trash2 className="size-3.5" />
@@ -813,52 +813,52 @@ export function ContractsView() {
       {/* View Contract Modal */}
       {activeModalContract && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                 <ScrollText className="size-5 text-[#233b66]" />
                 Contract Details — {activeModalContract.contractNumber}
               </h3>
               <button
                 type="button"
                 onClick={() => setActiveModalContract(null)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
               >
                 <X className="size-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 border border-slate-100">
+              <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted p-3 border border-border">
                 <div>
-                  <span className="text-slate-400 block font-semibold">Buyer Name</span>
-                  <span className="font-bold text-slate-900">
+                  <span className="text-muted-foreground block font-semibold">Buyer Name</span>
+                  <span className="font-bold text-foreground">
                     {activeModalContract.customer?.firstName}{" "}
                     {activeModalContract.customer?.lastName}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-semibold">Property Unit</span>
-                  <span className="font-bold text-slate-900">
+                  <span className="text-muted-foreground block font-semibold">Property Unit</span>
+                  <span className="font-bold text-foreground">
                     Unit {activeModalContract.unit?.unitNumber}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-semibold">Total Price</span>
-                  <span className="font-extrabold text-primary">
+                  <span className="text-muted-foreground block font-semibold">Total Price</span>
+                  <span className="font-semibold text-primary">
                     {formatCurrency(activeModalContract.totalAmt)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-semibold">Down Payment</span>
-                  <span className="font-extrabold text-success-strong">
+                  <span className="text-muted-foreground block font-semibold">Down Payment</span>
+                  <span className="font-semibold text-success-strong">
                     {formatCurrency(activeModalContract.downPaymentAmt || 0)}
                   </span>
                 </div>
               </div>
 
               <div>
-                <span className="text-slate-400 block font-semibold">Payment Plan</span>
+                <span className="text-muted-foreground block font-semibold">Payment Plan</span>
                 <p className="font-medium text-slate-800">
                   {paymentPlanLabels[activeModalContract.paymentPlan || ""] ||
                     activeModalContract.paymentPlan}
@@ -866,7 +866,7 @@ export function ContractsView() {
               </div>
 
               <div>
-                <span className="text-slate-400 block font-semibold">Start Date</span>
+                <span className="text-muted-foreground block font-semibold">Start Date</span>
                 <p className="font-medium text-slate-800">
                   {fmtDate(activeModalContract.startDate)}
                 </p>
@@ -874,7 +874,7 @@ export function ContractsView() {
 
               {activeModalContract.notes && (
                 <div>
-                  <span className="text-slate-400 block font-semibold">Special Terms</span>
+                  <span className="text-muted-foreground block font-semibold">Special Terms</span>
                   <p className="font-medium text-slate-800 bg-warning/10 p-2.5 rounded border border-warning/20">
                     {activeModalContract.notes}
                   </p>
@@ -882,7 +882,7 @@ export function ContractsView() {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
               <Button
                 variant="outline"
                 size="sm"

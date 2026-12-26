@@ -95,7 +95,7 @@ const metricToneClasses = {
 const metricStatusClasses = {
   positive: "bg-success/10 text-success-strong",
   attention: "bg-warning/10 text-warning-strong",
-  neutral: "bg-slate-100 text-slate-600",
+  neutral: "bg-muted text-muted-foreground",
 };
 
 function CampaignMetricCard({
@@ -108,9 +108,9 @@ function CampaignMetricCard({
   statusTone = "neutral",
 }: CampaignMetricCardProps) {
   return (
-    <article className="flex min-h-36 flex-col rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex min-h-36 flex-col rounded-xl border border-border bg-card px-5 py-4 transition-shadow">
       <div className="flex items-start justify-between gap-4">
-        <p className="text-sm font-medium text-slate-600">{label}</p>
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
         <span
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-xl",
@@ -137,7 +137,7 @@ function CampaignMetricCard({
             {status}
           </span>
         )}
-        <span className="truncate text-slate-500">{helper}</span>
+        <span className="truncate text-muted-foreground">{helper}</span>
       </div>
     </article>
   );
@@ -746,20 +746,20 @@ export function SmsAutomationView() {
       ) : (
         <div className="space-y-6">
           {/* Top Section Header & Actions */}
-          <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs">
+          <section className="rounded-xl border border-border bg-card p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
                   <MessageSquare className="size-5 text-primary" />
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-bold text-foreground">
                     Ethio Telecom Bulk SMS & Drip Engine
                   </h2>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success-strong border border-success/20">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-bold text-success-strong border border-success/20">
                     <span className="size-1.5 rounded-full bg-success animate-pulse" />
                     SHORTCODE {stats.shortcode}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {stats.gatewayProvider} · Connected to {contacts.length} CRM
                   database contacts.
                 </p>
@@ -771,11 +771,11 @@ export function SmsAutomationView() {
                   variant="outline"
                   onClick={() => loadData(true)}
                   disabled={refreshing}
-                  className="h-9 px-3 text-xs font-semibold border-slate-300 text-slate-700 hover:bg-slate-50"
+                  className="h-9 px-3 text-xs font-semibold border-border text-foreground hover:bg-muted"
                 >
                   <RefreshCw
                     className={cn(
-                      "size-3.5 mr-1.5 text-slate-500",
+                      "size-3.5 mr-1.5 text-muted-foreground",
                       refreshing && "animate-spin",
                     )}
                   />
@@ -785,7 +785,7 @@ export function SmsAutomationView() {
                 <Button
                   type="button"
                   onClick={() => setShowComposer(true)}
-                  className="font-medium text-xs h-9 px-4 shadow-xs flex items-center gap-1.5"
+                  className="font-medium text-xs h-9 px-4 flex items-center gap-1.5"
                 >
                   <Send className="size-3.5" />
                   <span>Compose Quick SMS</span>
@@ -879,16 +879,16 @@ export function SmsAutomationView() {
             </div>
           )}
 
-          <div className="flex items-center justify-between border-b border-slate-200 overflow-x-auto">
+          <div className="flex items-center justify-between border-b border-border overflow-x-auto">
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveTab("rules")}
                 className={cn(
-                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all shrink-0 cursor-pointer",
+                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-colors duration-150 shrink-0 cursor-pointer",
                   activeTab === "rules"
                     ? "border-primary text-primary"
-                    : "border-transparent text-slate-500 hover:text-slate-900",
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Zap className="size-4" />
@@ -899,10 +899,10 @@ export function SmsAutomationView() {
                 type="button"
                 onClick={() => setActiveTab("drip")}
                 className={cn(
-                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all shrink-0 cursor-pointer",
+                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-colors duration-150 shrink-0 cursor-pointer",
                   activeTab === "drip"
                     ? "border-primary text-primary"
-                    : "border-transparent text-slate-500 hover:text-slate-900",
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Layers className="size-4" />
@@ -913,10 +913,10 @@ export function SmsAutomationView() {
                 type="button"
                 onClick={() => setActiveTab("templates")}
                 className={cn(
-                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all shrink-0 cursor-pointer",
+                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-colors duration-150 shrink-0 cursor-pointer",
                   activeTab === "templates"
                     ? "border-primary text-primary"
-                    : "border-transparent text-slate-500 hover:text-slate-900",
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Sparkles className="size-4" />
@@ -927,10 +927,10 @@ export function SmsAutomationView() {
                 type="button"
                 onClick={() => setActiveTab("outbox")}
                 className={cn(
-                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-all shrink-0 cursor-pointer",
+                  "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition-colors duration-150 shrink-0 cursor-pointer",
                   activeTab === "outbox"
                     ? "border-primary text-primary"
-                    : "border-transparent text-slate-500 hover:text-slate-900",
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Clock className="size-4" />
@@ -950,7 +950,7 @@ export function SmsAutomationView() {
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* Rule 1: Site Visit Reminder */}
-                <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-primary/30">
+                <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition hover:border-primary/30">
                   <div>
                     <div className="flex items-center justify-between">
                       <div className="flex size-9 items-center justify-center rounded-lg bg-info/10 text-info-strong">
@@ -963,12 +963,12 @@ export function SmsAutomationView() {
                           "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
                           rules.siteVisit.enabled
                             ? "bg-success"
-                            : "bg-slate-300",
+                            : "bg-brand-100",
                         )}
                       >
                         <span
                           className={cn(
-                            "pointer-events-none inline-block size-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out",
+                            "pointer-events-none inline-block size-4 transform rounded-full bg-card ring-0 transition duration-200 ease-in-out",
                             rules.siteVisit.enabled
                               ? "translate-x-4"
                               : "translate-x-0",
@@ -977,20 +977,20 @@ export function SmsAutomationView() {
                       </button>
                     </div>
 
-                    <h3 className="mt-3 text-sm font-bold text-slate-900">
+                    <h3 className="mt-3 text-sm font-bold text-foreground">
                       1. Site Visit Confirmation & Reminder
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Triggers automated SMS 2 hours prior to scheduled property tour.
                     </p>
 
-                    <div className="mt-4 rounded-lg bg-slate-50 p-3 border border-slate-200/80 font-mono text-[11px] text-slate-700 leading-relaxed">
+                    <div className="mt-4 rounded-lg bg-muted p-3 border border-border font-mono text-xs text-foreground leading-relaxed">
                       "{rules.siteVisit.template}"
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100">
-                    <span className="text-[11px] font-bold text-slate-500">
+                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-border">
+                    <span className="text-xs font-bold text-muted-foreground">
                       Timing: {rules.siteVisit.timing}
                     </span>
                     <button
@@ -1004,7 +1004,7 @@ export function SmsAutomationView() {
                 </div>
 
                 {/* Rule 2: Hold Expiry Warning */}
-                <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-primary/30">
+                <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition hover:border-primary/30">
                   <div>
                     <div className="flex items-center justify-between">
                       <div className="flex size-9 items-center justify-center rounded-lg bg-warning/10 text-warning-strong">
@@ -1017,12 +1017,12 @@ export function SmsAutomationView() {
                           "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
                           rules.holdExpiry.enabled
                             ? "bg-success"
-                            : "bg-slate-300",
+                            : "bg-brand-100",
                         )}
                       >
                         <span
                           className={cn(
-                            "pointer-events-none inline-block size-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out",
+                            "pointer-events-none inline-block size-4 transform rounded-full bg-card ring-0 transition duration-200 ease-in-out",
                             rules.holdExpiry.enabled
                               ? "translate-x-4"
                               : "translate-x-0",
@@ -1031,20 +1031,20 @@ export function SmsAutomationView() {
                       </button>
                     </div>
 
-                    <h3 className="mt-3 text-sm font-bold text-slate-900">
+                    <h3 className="mt-3 text-sm font-bold text-foreground">
                       2. 14-Day Unit Hold Expiration Alert
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Alerts buyer 48h and 24h before unit inventory auto-release.
                     </p>
 
-                    <div className="mt-4 rounded-lg bg-slate-50 p-3 border border-slate-200/80 font-mono text-[11px] text-slate-700 leading-relaxed">
+                    <div className="mt-4 rounded-lg bg-muted p-3 border border-border font-mono text-xs text-foreground leading-relaxed">
                       "{rules.holdExpiry.template}"
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100">
-                    <span className="text-[11px] font-bold text-slate-500">
+                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-border">
+                    <span className="text-xs font-bold text-muted-foreground">
                       Timing: {rules.holdExpiry.timing}
                     </span>
                     <button
@@ -1058,7 +1058,7 @@ export function SmsAutomationView() {
                 </div>
 
                 {/* Rule 3: Payment Milestone Due */}
-                <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-primary/30">
+                <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition hover:border-primary/30">
                   <div>
                     <div className="flex items-center justify-between">
                       <div className="flex size-9 items-center justify-center rounded-lg bg-success/10 text-success-strong">
@@ -1071,12 +1071,12 @@ export function SmsAutomationView() {
                           "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
                           rules.paymentDue.enabled
                             ? "bg-success"
-                            : "bg-slate-300",
+                            : "bg-brand-100",
                         )}
                       >
                         <span
                           className={cn(
-                            "pointer-events-none inline-block size-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out",
+                            "pointer-events-none inline-block size-4 transform rounded-full bg-card ring-0 transition duration-200 ease-in-out",
                             rules.paymentDue.enabled
                               ? "translate-x-4"
                               : "translate-x-0",
@@ -1085,20 +1085,20 @@ export function SmsAutomationView() {
                       </button>
                     </div>
 
-                    <h3 className="mt-3 text-sm font-bold text-slate-900">
+                    <h3 className="mt-3 text-sm font-bold text-foreground">
                       3. Construction Installment Due Notice
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Reminds buyers 3 days prior to milestone payment due date.
                     </p>
 
-                    <div className="mt-4 rounded-lg bg-slate-50 p-3 border border-slate-200/80 font-mono text-[11px] text-slate-700 leading-relaxed">
+                    <div className="mt-4 rounded-lg bg-muted p-3 border border-border font-mono text-xs text-foreground leading-relaxed">
                       "{rules.paymentDue.template}"
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-slate-100">
-                    <span className="text-[11px] font-bold text-slate-500">
+                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-border">
+                    <span className="text-xs font-bold text-muted-foreground">
                       Timing: {rules.paymentDue.timing}
                     </span>
                     <button
@@ -1125,10 +1125,10 @@ export function SmsAutomationView() {
               )}
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-sm font-bold text-foreground">
                     Automated Buyer Nurture Drip Sequences
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     Multi-touch SMS campaigns dispatched over specified day intervals.
                   </p>
                 </div>
@@ -1144,28 +1144,28 @@ export function SmsAutomationView() {
                 {dripCampaigns.map((camp) => (
                   <div
                     key={camp.id}
-                    className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4"
+                    className="rounded-xl border border-border bg-card p-5 space-y-4"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-base font-bold text-slate-900">
+                          <h4 className="text-base font-bold text-foreground">
                             {camp.name}
                           </h4>
                           <span
                             className={cn(
-                              "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase border",
+                              "rounded-full px-2 py-0.5 text-xs font-bold uppercase border",
                               camp.status === "ACTIVE"
                                 ? "bg-success/10 text-success-strong border-success/20"
-                                : "bg-slate-100 text-slate-600 border-slate-200",
+                                : "bg-muted text-muted-foreground border-border",
                             )}
                           >
                             {camp.status}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Automated drip sequence · Segment:{" "}
-                          <span className="font-semibold text-slate-700">
+                          <span className="font-semibold text-foreground">
                             {camp.targetSegment}
                           </span>
                         </p>
@@ -1213,26 +1213,26 @@ export function SmsAutomationView() {
 
                     {/* Steps list */}
                     <div className="space-y-2">
-                      <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      <p className="text-xs font-bold text-foreground uppercase tracking-wider">
                         Sequence Steps ({camp.steps.length})
                       </p>
                       <div className="grid gap-2 sm:grid-cols-3">
                         {camp.steps.map((st, idx) => (
                           <div
                             key={st.id}
-                            className="relative rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5"
+                            className="relative rounded-lg border border-border bg-muted p-3 text-xs space-y-1.5"
                           >
-                            <div className="flex items-center justify-between text-[11px] font-bold text-primary">
+                            <div className="flex items-center justify-between text-xs font-bold text-primary">
                               <span>Step {st.stepNumber || idx + 1}: Day {st.delayDays}</span>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteStep(camp.id, st.id)}
-                                className="text-slate-400 hover:text-destructive cursor-pointer"
+                                className="text-muted-foreground hover:text-destructive cursor-pointer"
                               >
                                 <X className="size-3" />
                               </button>
                             </div>
-                            <p className="font-mono text-[11px] text-slate-700 line-clamp-3">
+                            <p className="font-mono text-xs text-foreground line-clamp-3">
                               "{st.smsTemplate}"
                             </p>
                           </div>
@@ -1241,7 +1241,7 @@ export function SmsAutomationView() {
                         <button
                           type="button"
                           onClick={() => setShowAddStepModal(camp.id)}
-                          className="flex min-h-[90px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs font-bold text-slate-500 hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                          className="flex min-h-[90px] flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card p-3 text-xs font-bold text-muted-foreground hover:border-primary hover:text-primary transition-colors duration-150 cursor-pointer"
                         >
                           <Plus className="size-4 mb-1" />
                           Add Step
@@ -1257,27 +1257,27 @@ export function SmsAutomationView() {
           {/* TAB 3: LOCALIZED TEMPLATES */}
           {activeTab === "templates" && (
             <div className="space-y-6">
-              <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">
+                    <h3 className="text-sm font-bold text-foreground">
                       Ethio Telecom Approved SMS Templates (Amharic & English)
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       Standardized templates for site visits, pro-forma deadlines, and construction milestones.
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-600">Language:</span>
+                    <span className="text-xs font-bold text-muted-foreground">Language:</span>
                     <button
                       type="button"
                       onClick={() => setTemplateLang("am")}
                       className={cn(
-                        "rounded-md px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                        "rounded-md px-3 py-1 text-xs font-bold transition-colors duration-150 cursor-pointer",
                         templateLang === "am"
                           ? "bg-primary text-primary-foreground"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                          : "bg-muted text-muted-foreground hover:bg-border",
                       )}
                     >
                       አማርኛ (Amharic)
@@ -1286,10 +1286,10 @@ export function SmsAutomationView() {
                       type="button"
                       onClick={() => setTemplateLang("en")}
                       className={cn(
-                        "rounded-md px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                        "rounded-md px-3 py-1 text-xs font-bold transition-colors duration-150 cursor-pointer",
                         templateLang === "en"
                           ? "bg-primary text-primary-foreground"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                          : "bg-muted text-muted-foreground hover:bg-border",
                       )}
                     >
                       English
@@ -1301,17 +1301,17 @@ export function SmsAutomationView() {
                   {templates.map((tpl) => (
                     <div
                       key={tpl.category}
-                      className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs space-y-2"
+                      className="rounded-lg border border-border bg-muted p-4 text-xs space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-primary text-xs">
                           {tpl.title}
                         </span>
-                        <span className="font-mono text-[10px] text-slate-400">
+                        <span className="font-mono text-xs text-muted-foreground">
                           {tpl.category}
                         </span>
                       </div>
-                      <p className="font-mono text-[11px] text-slate-800 leading-relaxed bg-white p-3 rounded border border-slate-200">
+                      <p className="font-mono text-xs text-slate-800 leading-relaxed bg-card p-3 rounded border border-border">
                         {templateLang === "am" ? tpl.am : tpl.en}
                       </p>
                       <div className="flex justify-end pt-1">
@@ -1327,7 +1327,7 @@ export function SmsAutomationView() {
                             }));
                             setShowComposer(true);
                           }}
-                          className="h-7 text-[11px] font-semibold text-primary"
+                          className="h-7 text-xs font-semibold text-primary"
                         >
                           Use Template in Composer
                         </Button>
@@ -1351,22 +1351,22 @@ export function SmsAutomationView() {
               {/* Outbox Filters */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="relative flex-1 max-w-md">
-                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="text"
                     placeholder="Search recipient name, phone, or message body…"
                     value={outboxSearch}
                     onChange={(e) => setOutboxSearch(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-primary"
+                    className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-xs outline-none focus:border-primary"
                   />
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-600">Status:</span>
+                  <span className="text-xs font-bold text-muted-foreground">Status:</span>
                   <select
                     value={outboxStatusFilter}
                     onChange={(e) => setOutboxStatusFilter(e.target.value)}
-                    className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-primary"
+                    className="h-9 rounded-lg border border-border bg-card px-3 text-xs outline-none focus:border-primary"
                   >
                     <option value="ALL">All Statuses</option>
                     <option value="DELIVERED">Delivered</option>
@@ -1377,10 +1377,10 @@ export function SmsAutomationView() {
               </div>
 
               {/* Logs Table */}
-              <div className="rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+              <div className="rounded-xl border border-border bg-card overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+                    <thead className="border-b border-border bg-muted text-foreground font-bold uppercase tracking-wider text-xs">
                       <tr>
                         <th className="px-4 py-3">Recipient</th>
                         <th className="px-4 py-3">Phone Number</th>
@@ -1390,29 +1390,29 @@ export function SmsAutomationView() {
                         <th className="px-4 py-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 font-medium">
+                    <tbody className="divide-y divide-border font-medium">
                       {filteredLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-3 font-bold text-slate-900">
+                        <tr key={log.id} className="hover:bg-muted">
+                          <td className="px-4 py-3 font-bold text-foreground">
                             {log.recipientName}
                           </td>
-                          <td className="px-4 py-3 font-mono text-slate-700">
+                          <td className="px-4 py-3 font-mono text-foreground">
                             +{formatEthioPhone(log.recipientPhone)}
                           </td>
-                          <td className="px-4 py-3 max-w-xs font-mono text-[11px] text-slate-800 truncate">
+                          <td className="px-4 py-3 max-w-xs font-mono text-xs text-slate-800 truncate">
                             {log.body}
                           </td>
-                          <td className="px-4 py-3 text-slate-600 font-semibold">
+                          <td className="px-4 py-3 text-muted-foreground font-semibold">
                             {log.triggerType}
                           </td>
-                          <td className="px-4 py-3 text-slate-500">
+                          <td className="px-4 py-3 text-muted-foreground">
                             {new Date(log.sentAt).toLocaleString()}
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex flex-col items-start gap-0.5">
                               <span
                                 className={cn(
-                                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase border",
+                                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold uppercase border",
                                   log.status === "DELIVERED"
                                     ? "bg-success/10 text-success-strong border-success/20"
                                     : log.status === "FAILED"
@@ -1424,7 +1424,7 @@ export function SmsAutomationView() {
                               </span>
                               {log.gatewayUsed ? (
                                 <span
-                                  className="text-[10px] text-slate-400 font-medium max-w-[170px] truncate"
+                                  className="text-xs text-muted-foreground font-medium max-w-[170px] truncate"
                                   title={log.gatewayUsed}
                                 >
                                   {log.gatewayUsed}
@@ -1444,17 +1444,17 @@ export function SmsAutomationView() {
           {/* Quick SMS Composer Modal */}
           {showComposer && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-border pb-3">
                   <div className="flex items-center gap-2">
                     <Send className="size-5 text-primary" />
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="text-base font-bold text-foreground">
                       Ethio Telecom Direct SMS Composer
                     </h3>
                   </div>
                   <button
                     onClick={() => setShowComposer(false)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
                   >
                     <X className="size-5" />
                   </button>
@@ -1463,13 +1463,13 @@ export function SmsAutomationView() {
                 <form onSubmit={handleSendSms} className="space-y-4">
                   {/* Template Selection */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       SMS Template Preset
                     </label>
                     <select
                       value={composerForm.templateKey}
                       onChange={(e) => handleTemplateSelect(e.target.value)}
-                      className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary bg-white"
+                      className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary bg-card"
                     >
                       <option value="CUSTOM">Custom Free-Text Message</option>
                       <option value="SITE_VISIT_REMINDER">
@@ -1487,13 +1487,13 @@ export function SmsAutomationView() {
                   {/* Dynamic Record Picker */}
                   {composerForm.templateKey === "CUSTOM" && (
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Select Contact from CRM Database
                       </label>
                       <select
                         value={composerForm.selectedContactId}
                         onChange={(e) => handleContactSelect(e.target.value)}
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                       >
                         <option value="">Custom Manual Phone Entry…</option>
                         {contacts.map((c) => (
@@ -1507,14 +1507,14 @@ export function SmsAutomationView() {
 
                   {composerForm.templateKey === "SITE_VISIT_REMINDER" && (
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Select Scheduled Site Visit *
                       </label>
                       <select
                         required
                         value={selectedRecordId}
                         onChange={(e) => handleSiteVisitSelect(e.target.value)}
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary bg-white"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary bg-card"
                       >
                         <option value="">Choose a scheduled site visit…</option>
                         {siteVisitsList.map((v) => (
@@ -1529,7 +1529,7 @@ export function SmsAutomationView() {
 
                   {composerForm.templateKey === "HOLD_EXPIRY_ALERT" && (
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Select Active Hold Reservation *
                       </label>
                       <select
@@ -1538,7 +1538,7 @@ export function SmsAutomationView() {
                         onChange={(e) =>
                           handleReservationSelect(e.target.value)
                         }
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary bg-white"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary bg-card"
                       >
                         <option value="">Choose an active reservation…</option>
                         {reservationsList.map((r) => (
@@ -1553,7 +1553,7 @@ export function SmsAutomationView() {
 
                   {composerForm.templateKey === "PAYMENT_DUE_ALERT" && (
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Select Due Payment Schedule *
                       </label>
                       <select
@@ -1562,7 +1562,7 @@ export function SmsAutomationView() {
                         onChange={(e) =>
                           handlePaymentScheduleSelect(e.target.value)
                         }
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary bg-white"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary bg-card"
                       >
                         <option value="">
                           Choose a due payment schedule…
@@ -1579,7 +1579,7 @@ export function SmsAutomationView() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Recipient Name *
                       </label>
                       <input
@@ -1592,12 +1592,12 @@ export function SmsAutomationView() {
                             recipientName: e.target.value,
                           })
                         }
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Phone (2519... or 09...) *
                       </label>
                       <input
@@ -1611,13 +1611,13 @@ export function SmsAutomationView() {
                             recipientPhone: e.target.value,
                           })
                         }
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary font-mono"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary font-mono"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Message Body *
                     </label>
                     <textarea
@@ -1625,9 +1625,9 @@ export function SmsAutomationView() {
                       rows={4}
                       value={composerForm.body}
                       onChange={(e) => handleBodyChange(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 p-3 text-xs outline-none focus:border-primary font-mono"
+                      className="w-full rounded-lg border border-border p-3 text-xs outline-none focus:border-primary font-mono"
                     />
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
                       <span>
                         {charCount} characters · {segmentCount} SMS Segment(s)
                       </span>
@@ -1643,7 +1643,7 @@ export function SmsAutomationView() {
                         <p className="font-bold text-warning-strong">
                           Unfilled template placeholder(s) detected:
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                           Missing values for:{" "}
                           <span className="font-mono font-bold text-foreground">
                             {missingFields.map((f) => `{${f}}`).join(", ")}
@@ -1655,7 +1655,7 @@ export function SmsAutomationView() {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                     <Button
                       type="button"
                       variant="outline"
@@ -1673,7 +1673,7 @@ export function SmsAutomationView() {
                         !composerForm.recipientPhone ||
                         !composerForm.body.trim()
                       }
-                      className="font-bold text-xs px-5 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="font-bold text-xs px-5 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {sendingSms ? "Sending..." : "Send SMS (ETB 0.35)"}
                     </Button>
@@ -1686,14 +1686,14 @@ export function SmsAutomationView() {
           {/* New Drip Campaign Modal */}
           {showNewCampaignModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-base font-bold text-slate-900">
+              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h3 className="text-base font-bold text-foreground">
                     Create New Buyer Drip Sequence
                   </h3>
                   <button
                     onClick={() => setShowNewCampaignModal(false)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
                   >
                     <X className="size-5" />
                   </button>
@@ -1701,7 +1701,7 @@ export function SmsAutomationView() {
 
                 <form onSubmit={handleCreateCampaign} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Sequence Name *
                     </label>
                     <input
@@ -1715,12 +1715,12 @@ export function SmsAutomationView() {
                           name: e.target.value,
                         })
                       }
-                      className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                      className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Target Audience Segment *
                     </label>
                     <select
@@ -1732,7 +1732,7 @@ export function SmsAutomationView() {
                             .value as DripCampaign["targetSegment"],
                         })
                       }
-                      className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                      className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                     >
                       <option value="COLD_LEADS">Cold Leads (New Inquiries)</option>
                       <option value="WARM_LEADS">Warm Leads (Active Prospects)</option>
@@ -1742,7 +1742,7 @@ export function SmsAutomationView() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Description & Goal
                     </label>
                     <textarea
@@ -1755,11 +1755,11 @@ export function SmsAutomationView() {
                         })
                       }
                       placeholder="Brief overview of campaign objective..."
-                      className="w-full rounded-lg border border-slate-300 p-2.5 text-xs outline-none focus:border-primary"
+                      className="w-full rounded-lg border border-border p-2.5 text-xs outline-none focus:border-primary"
                     />
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                     <Button
                       type="button"
                       variant="outline"
@@ -1771,7 +1771,7 @@ export function SmsAutomationView() {
                     <Button
                       type="submit"
                       size="sm"
-                      className="font-bold text-xs px-5 shadow-xs"
+                      className="font-bold text-xs px-5"
                     >
                       Save Drip Campaign
                     </Button>
@@ -1784,14 +1784,14 @@ export function SmsAutomationView() {
           {/* Add Drip Step Modal */}
           {showAddStepModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-base font-bold text-slate-900">
+              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h3 className="text-base font-bold text-foreground">
                     Add Sequence Step
                   </h3>
                   <button
                     onClick={() => setShowAddStepModal(null)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
                   >
                     <X className="size-5" />
                   </button>
@@ -1800,7 +1800,7 @@ export function SmsAutomationView() {
                 <form onSubmit={handleAddStep} className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Day Offset (Days after trigger) *
                       </label>
                       <input
@@ -1814,12 +1814,12 @@ export function SmsAutomationView() {
                             dayOffset: Number(e.target.value),
                           })
                         }
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-bold text-foreground mb-1">
                         Time of Day *
                       </label>
                       <input
@@ -1832,16 +1832,16 @@ export function SmsAutomationView() {
                             timeOfDay: e.target.value,
                           })
                         }
-                        className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                        className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Step SMS Body *
                     </label>
-                    <p className="text-[11px] text-slate-500 mb-1.5">
+                    <p className="text-xs text-muted-foreground mb-1.5">
                       Available dynamic placeholders:{" "}
                       <span className="font-mono font-semibold text-primary">
                         {`{clientName}`}
@@ -1870,11 +1870,11 @@ export function SmsAutomationView() {
                         })
                       }
                       placeholder="e.g. Selam {clientName}! Thank you for inquiring about {projectName}..."
-                      className="w-full rounded-lg border border-slate-300 p-3 text-xs outline-none focus:border-primary font-mono"
+                      className="w-full rounded-lg border border-border p-3 text-xs outline-none focus:border-primary font-mono"
                     />
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                     <Button
                       type="button"
                       variant="outline"
@@ -1886,7 +1886,7 @@ export function SmsAutomationView() {
                     <Button
                       type="submit"
                       size="sm"
-                      className="font-bold text-xs px-5 shadow-xs"
+                      className="font-bold text-xs px-5"
                     >
                       Add Step to Sequence
                     </Button>
@@ -1899,14 +1899,14 @@ export function SmsAutomationView() {
           {/* Enroll Lead Modal */}
           {showEnrollModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-base font-bold text-slate-900">
+              <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h3 className="text-base font-bold text-foreground">
                     Enroll Buyer into Drip Sequence
                   </h3>
                   <button
                     onClick={() => setShowEnrollModal(null)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
                   >
                     <X className="size-5" />
                   </button>
@@ -1914,7 +1914,7 @@ export function SmsAutomationView() {
 
                 <form onSubmit={handleEnrollLead} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Select Contact from CRM Database
                     </label>
                     <select
@@ -1922,7 +1922,7 @@ export function SmsAutomationView() {
                       onChange={(e) =>
                         handleEnrollContactSelect(e.target.value)
                       }
-                      className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                      className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                     >
                       <option value="">Manual Entry…</option>
                       {contacts.map((c) => (
@@ -1934,7 +1934,7 @@ export function SmsAutomationView() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Buyer Name *
                     </label>
                     <input
@@ -1944,12 +1944,12 @@ export function SmsAutomationView() {
                       onChange={(e) =>
                         setEnrollForm({ ...enrollForm, name: e.target.value })
                       }
-                      className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                      className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Phone Number *
                     </label>
                     <input
@@ -1960,11 +1960,11 @@ export function SmsAutomationView() {
                       onChange={(e) =>
                         setEnrollForm({ ...enrollForm, phone: e.target.value })
                       }
-                      className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary font-mono"
+                      className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary font-mono"
                     />
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                     <Button
                       type="button"
                       variant="outline"
@@ -1976,7 +1976,7 @@ export function SmsAutomationView() {
                     <Button
                       type="submit"
                       size="sm"
-                      className="font-bold text-xs px-5 shadow-xs"
+                      className="font-bold text-xs px-5"
                     >
                       Enroll Buyer Now
                     </Button>
@@ -1989,22 +1989,22 @@ export function SmsAutomationView() {
           {/* Edit Rule Modal */}
           {editingRuleKey && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="text-base font-bold text-slate-900">
+              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h3 className="text-base font-bold text-foreground">
                     Edit Trigger Rule: {editingRuleKey}
                   </h3>
                   <button
                     onClick={() => setEditingRuleKey(null)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground"
                   >
                     <X className="size-5" />
                   </button>
                 </div>
 
                 <form onSubmit={handleSaveRule} className="space-y-4">
-                  <div className="flex items-center justify-between bg-slate-50 p-3 rounded-lg border border-slate-200">
-                    <span className="text-xs font-bold text-slate-700">
+                  <div className="flex items-center justify-between bg-muted p-3 rounded-lg border border-border">
+                    <span className="text-xs font-bold text-foreground">
                       Enable Automated Rule Trigger
                     </span>
                     <button
@@ -2017,12 +2017,12 @@ export function SmsAutomationView() {
                       }
                       className={cn(
                         "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                        ruleEditForm.enabled ? "bg-success" : "bg-slate-300",
+                        ruleEditForm.enabled ? "bg-success" : "bg-brand-100",
                       )}
                     >
                       <span
                         className={cn(
-                          "pointer-events-none inline-block size-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out",
+                          "pointer-events-none inline-block size-4 transform rounded-full bg-card ring-0 transition duration-200 ease-in-out",
                           ruleEditForm.enabled
                             ? "translate-x-4"
                             : "translate-x-0",
@@ -2032,7 +2032,7 @@ export function SmsAutomationView() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-foreground mb-1">
                       Dispatch Timing Offset
                     </label>
                     <input
@@ -2044,13 +2044,13 @@ export function SmsAutomationView() {
                           timing: e.target.value,
                         })
                       }
-                      className="w-full h-9.5 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-primary"
+                      className="w-full h-9.5 rounded-lg border border-border px-3 text-xs outline-none focus:border-primary"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label className="block text-xs font-bold text-foreground">
                         Template Body (with placeholders)
                       </label>
                       <div className="flex items-center gap-1.5">
@@ -2075,7 +2075,7 @@ export function SmsAutomationView() {
                                 })),
                               )
                             }
-                            className="text-[10px] text-info-strong hover:underline font-mono"
+                            className="text-xs text-info-strong hover:underline font-mono"
                           >
                             + {tag}
                           </button>
@@ -2091,17 +2091,17 @@ export function SmsAutomationView() {
                           template: e.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-slate-300 p-3 text-xs outline-none focus:border-primary font-mono leading-relaxed"
+                      className="w-full rounded-lg border border-border p-3 text-xs outline-none focus:border-primary font-mono leading-relaxed"
                       required
                     />
                   </div>
 
-                  <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3">
+                  <div className="flex items-center justify-end gap-2.5 border-t border-border pt-3">
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => setEditingRuleKey(null)}
-                      className="h-9 px-4 text-xs font-semibold text-slate-700"
+                      className="h-9 px-4 text-xs font-semibold text-foreground"
                     >
                       Cancel
                     </Button>
